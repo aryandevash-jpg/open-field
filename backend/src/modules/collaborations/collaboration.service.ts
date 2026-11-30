@@ -1,5 +1,6 @@
 import { CollaborationStatus, Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { pushReportChanged, transaction } from "../../lib/realtime.js";
 import { notify, organizationUserIds } from "../notifications/notification.service.js";
 import { getActiveMembership, requireOrganizationCoordinator } from "../organizations/organization.service.js";
 
@@ -51,7 +52,7 @@ export const inviteOrganization = async (userId: string, assignmentId: string, o
     return existing;
   }
 
-  return prisma.$transaction(async (tx) => {
+  return transaction(async (tx) => {
     const collaboration = await tx.assignmentCollaboration.upsert({
       where: { assignmentId_organizationId: { assignmentId, organizationId } },
       create: { assignmentId, organizationId, invitedByUserId: userId },
@@ -63,6 +64,7 @@ export const inviteOrganization = async (userId: string, assignmentId: string, o
       title: `You were invited to help with "${await reportTitle(assignmentId, tx)}"`,
       reportId: assignment.reportId,
     });
+    pushReportChanged(assignment.reportId);
     return collaboration;
   });
 };
@@ -81,7 +83,7 @@ export const respondToInvitation = async (userId: string, collaborationId: strin
   const collaboration = await loadForInvitee(userId, collaborationId);
   const status = accept ? CollaborationStatus.ACCEPTED : CollaborationStatus.DECLINED;
 
-  await prisma.$transaction(async (tx) => {
+  await transaction(async (tx) => {
     const { count } = await tx.assignmentCollaboration.updateMany({
       where: { id: collaborationId, status: CollaborationStatus.INVITED, assignment: { endedAt: null } },
       data: { status, respondedByUserId: userId, respondedAt: new Date() },
@@ -97,6 +99,7 @@ export const respondToInvitation = async (userId: string, collaborationId: strin
       title: `An organization ${accept ? "accepted" : "declined"} your invitation on "${assignment.report.title}"`,
       reportId: assignment.reportId,
     });
+    pushReportChanged(assignment.reportId);
   });
 
   return prisma.assignmentCollaboration.findUniqueOrThrow({ where: { id: collaborationId }, include: collaborationInclude });
@@ -117,6 +120,8 @@ export const nominateTeam = async (userId: string, collaborationId: string, team
     data: [{ collaborationId, teamId, organizationId: collaboration.organizationId }],
     skipDuplicates: true,
   });
+  const { reportId } = await prisma.assignment.findUniqueOrThrow({ where: { id: collaboration.assignmentId }, select: { reportId: true } });
+  pushReportChanged(reportId);
   return prisma.assignmentCollaboration.findUniqueOrThrow({ where: { id: collaborationId }, include: collaborationInclude });
 };
 

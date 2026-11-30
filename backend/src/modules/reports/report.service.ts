@@ -8,6 +8,9 @@ import {
   type Report,
 } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { pushReportChanged, transaction } from "../../lib/realtime.js";
+import { presentMedia, resolveMedia } from "./media.js";
+import type { MediaInput } from "./report.schema.js";
 import { canViewEventReports } from "../events/event.service.js";
 import { notify, organizationUserIds } from "../notifications/notification.service.js";
 import { findOrganizationsServing } from "../organizations/organization.service.js";
@@ -43,7 +46,7 @@ export const createReport = async (
     categoryId: string;
     location: { lat: number; lng: number };
     eventId?: string;
-    media: { url: string; contentType?: string }[];
+    media: MediaInput[];
   }
 ) => {
   // "Only active categories / active events accept new reports" is a rule
@@ -58,8 +61,9 @@ export const createReport = async (
     if (event.status !== EventStatus.ACTIVE) throw new Error("EVENT_NOT_ACTIVE");
   }
 
+  const media = await resolveMedia(userId, data.media);
   const reportId = randomUUID();
-  await prisma.$transaction(async (tx) => {
+  await transaction(async (tx) => {
     // Raw insert: Prisma's @default(uuid()) / @updatedAt don't apply, so set them here.
     await tx.$executeRaw`
       INSERT INTO "Report" ("id", "title", "description", "categoryId", "location", "eventId", "submittedByUserId", "updatedAt")
@@ -69,8 +73,8 @@ export const createReport = async (
         ${data.eventId ?? null}, ${userId}, now()
       )
     `;
-    if (data.media.length > 0) {
-      await tx.reportMedia.createMany({ data: data.media.map((media) => ({ ...media, reportId })) });
+    if (media.length > 0) {
+      await tx.reportMedia.createMany({ data: media.map((item) => ({ ...item, reportId })) });
     }
     await tx.reportHistory.create({
       data: { reportId, actorUserId: userId, action: "SUBMITTED", toStatus: ReportStatus.SUBMITTED },
@@ -88,7 +92,7 @@ const getReportDetail = async (reportId: string) => {
   const report = await findReport(reportId);
   if (!report) throw new Error("REPORT_NOT_FOUND");
   const media = await prisma.reportMedia.findMany({ where: { reportId }, orderBy: { createdAt: "asc" } });
-  return { ...report, media };
+  return { ...report, media: await presentMedia(media) };
 };
 
 const isPlatformAdmin = async (userId: string) =>
@@ -243,7 +247,7 @@ export const listComments = async (userId: string, reportId: string) => {
 
 export const addComment = async (userId: string, reportId: string, body: string) => {
   const report = await assertCanViewReport(userId, reportId);
-  return prisma.$transaction(async (tx) => {
+  return transaction(async (tx) => {
     const comment = await tx.reportComment.create({
       data: { reportId, authorUserId: userId, body },
       include: { author: { select: { id: true, name: true } } },
@@ -254,6 +258,7 @@ export const addComment = async (userId: string, reportId: string, body: string)
       { type: "REPORT_COMMENT", title: `New comment on "${report.title}"`, reportId },
       { exceptUserId: userId }
     );
+    pushReportChanged(reportId);
     return comment;
   });
 };
@@ -266,7 +271,7 @@ export const transitionReport = async (
 ) => {
   const { from, to } = TRANSITIONS[command];
 
-  await prisma.$transaction(async (tx) => {
+  await transaction(async (tx) => {
     // Row lock: a second verifier acting on the same report waits here, then
     // sees the new status and gets REPORT_INVALID_TRANSITION.
     const [current] = await tx.$queryRaw<
@@ -327,7 +332,47 @@ export const transitionReport = async (
       { type: `REPORT_${to}`, title: `Your report "${current.title}" ${STATUS_PHRASES[to]}`, reportId },
       { exceptUserId: actorUserId }
     );
+    pushReportChanged(reportId);
   });
 
   return getReportDetail(reportId);
+};
+
+// ------------------------------------
+// Duplicate suggestions (design doc phase 6, simplified)
+// ------------------------------------
+//
+// Open reports of the same category within NEARBY_RADIUS_METERS submitted in
+// the last NEARBY_DAYS days, closest first. Shown to a reporter before they
+// submit and to verifiers deciding MARK_DUPLICATE. Only a summary is
+// returned (no description, media or reporter), since the caller may not be
+// allowed to open the report itself. ST_DWithin on geography uses the GiST
+// index on "location".
+export const NEARBY_RADIUS_METERS = 150;
+export const NEARBY_DAYS = 30;
+const OPEN_STATUSES = [
+  ReportStatus.SUBMITTED,
+  ReportStatus.UNDER_REVIEW,
+  ReportStatus.VERIFIED,
+  ReportStatus.RESOLUTION_PENDING,
+  ReportStatus.REOPENED,
+];
+
+export const findNearbyReports = (query: { lat: number; lng: number; categoryId: string; excludeReportId?: string }) => {
+  const point = Prisma.sql`ST_SetSRID(ST_MakePoint(${query.lng}::double precision, ${query.lat}::double precision), 4326)::geography`;
+  return prisma.$queryRaw<
+    { id: string; title: string; status: ReportStatus; createdAt: Date; distanceMeters: number; location: { lat: number; lng: number } }[]
+  >`
+    SELECT r."id", r."title", r."status", r."createdAt",
+           round(ST_Distance(r."location", ${point}))::int AS "distanceMeters",
+           json_build_object('lat', ST_Y(r."location"::geometry), 'lng', ST_X(r."location"::geometry)) AS "location"
+    FROM "Report" r
+    WHERE r."categoryId" = ${query.categoryId}
+      AND r."status"::text IN (${Prisma.join(OPEN_STATUSES)})
+      AND r."createdAt" > now() - make_interval(days => ${NEARBY_DAYS})
+      AND r."id" IS DISTINCT FROM ${query.excludeReportId ?? null}::text
+      AND ST_DWithin(r."location", ${point}, ${NEARBY_RADIUS_METERS})
+    ORDER BY ST_Distance(r."location", ${point}), r."createdAt" DESC
+    LIMIT 10
+  `;
 };

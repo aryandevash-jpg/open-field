@@ -7,6 +7,8 @@ import categoryRoutes from "./modules/category/category.routes.js";
 import eventRoutes from "./modules/events/event.routes.js";
 import organizationRoutes from "./modules/organizations/organization.routes.js";
 import reportRoutes from "./modules/reports/report.routes.js";
+import uploadRoutes from "./modules/uploads/upload.routes.js";
+import feedRoutes from "./modules/feed/feed.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 
 const app = express();
@@ -30,6 +32,8 @@ app.use("/api/v1/reports", reportRoutes);
 app.use("/api/v1/assignments", assignmentRoutes);
 app.use("/api/v1/collaborations", collaborationRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
+app.use("/api/v1/uploads", uploadRoutes);
+app.use("/api/v1/feed", feedRoutes);
 
 // Must come after all routes.
 app.use(notFoundHandler);

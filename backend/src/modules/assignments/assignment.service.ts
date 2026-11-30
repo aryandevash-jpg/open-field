@@ -7,6 +7,9 @@ import {
   type Assignment,
 } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { pushReportChanged, transaction } from "../../lib/realtime.js";
+import { resolveMedia } from "../reports/media.js";
+import type { MediaInput } from "../reports/report.schema.js";
 import {
   coordinators,
   getActiveMembership,
@@ -69,7 +72,7 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
   await requireOrganizationCoordinator(userId, team.organizationId);
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    return await transaction(async (tx) => {
       // Lock the report so a concurrent verifier action or claim waits.
       const [report] = await tx.$queryRaw<
         { id: string; status: ReportStatus; eventId: string | null; title: string; submittedByUserId: string }[]
@@ -97,6 +100,7 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
         { type: "REPORT_CLAIMED", title: `A team is taking on your report "${report.title}"`, reportId },
         { exceptUserId: userId }
       );
+      pushReportChanged(reportId);
       return assignment;
     });
   } catch (error) {
@@ -134,7 +138,7 @@ const transitionError = async (assignmentId: string) => {
 };
 
 export const startAssignment = async (userId: string, assignmentId: string): Promise<Assignment> => {
-  await loadForWorker(userId, assignmentId);
+  const assignment = await loadForWorker(userId, assignmentId);
   await expireOverdueClaims({ id: assignmentId });
 
   const { count } = await prisma.assignment.updateMany({
@@ -142,6 +146,7 @@ export const startAssignment = async (userId: string, assignmentId: string): Pro
     data: { status: AssignmentStatus.IN_PROGRESS, startedAt: new Date() },
   });
   if (count === 0) throw await transitionError(assignmentId);
+  pushReportChanged(assignment.reportId);
   return prisma.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
 };
 
@@ -150,12 +155,13 @@ export const startAssignment = async (userId: string, assignmentId: string): Pro
 export const completeAssignment = async (
   userId: string,
   assignmentId: string,
-  evidence: { note?: string; media: { url: string; contentType?: string }[] }
+  evidence: { note?: string; media: MediaInput[] }
 ): Promise<Assignment> => {
   const assignment = await loadForWorker(userId, assignmentId);
+  const media = await resolveMedia(userId, evidence.media);
   const now = new Date();
 
-  await prisma.$transaction(async (tx) => {
+  await transaction(async (tx) => {
     const { count } = await tx.assignment.updateMany({
       where: { id: assignmentId, status: AssignmentStatus.IN_PROGRESS },
       data: { status: AssignmentStatus.COMPLETED, completedAt: now, endedAt: now, completionNote: evidence.note },
@@ -178,11 +184,10 @@ export const completeAssignment = async (
         reason: evidence.note,
       },
     });
-    if (evidence.media.length > 0) {
-      await tx.reportMedia.createMany({
-        data: evidence.media.map((media) => ({ ...media, reportId: assignment.reportId })),
-      });
+    if (media.length > 0) {
+      await tx.reportMedia.createMany({ data: media.map((item) => ({ ...item, reportId: assignment.reportId })) });
     }
+    pushReportChanged(assignment.reportId);
   });
 
   return prisma.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
@@ -201,6 +206,7 @@ export const cancelAssignment = async (userId: string, assignmentId: string): Pr
     data: { status: AssignmentStatus.CANCELLED, endedAt: new Date() },
   });
   if (count === 0) throw await transitionError(assignmentId);
+  pushReportChanged(assignment.reportId);
   return prisma.assignment.findUniqueOrThrow({ where: { id: assignmentId } });
 };
 
@@ -227,7 +233,7 @@ export const transferAssignment = async (userId: string, assignmentId: string, n
   await expireOverdueClaims({ id: assignmentId });
 
   try {
-    return await prisma.$transaction(async (tx) => {
+    return await transaction(async (tx) => {
       const [report] = await tx.$queryRaw<{ id: string; eventId: string | null }[]>`
         SELECT "id", "eventId" FROM "Report" WHERE "id" = ${assignment.reportId} FOR UPDATE
       `;
@@ -246,6 +252,7 @@ export const transferAssignment = async (userId: string, assignmentId: string, n
         data: { status: CollaborationStatus.REVOKED },
       });
 
+      pushReportChanged(assignment.reportId);
       return tx.assignment.create({
         data: {
           reportId: assignment.reportId,

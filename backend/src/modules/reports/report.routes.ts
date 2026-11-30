@@ -4,6 +4,7 @@ import { claimReport, getOpportunities, listReportAssignments } from "../assignm
 import {
   addComment,
   createReport,
+  getNearbyReports,
   getReport,
   getReportHistory,
   listComments,
@@ -24,6 +25,7 @@ router.post("/", requireAuth, createReport);
 router.get("/", requireAuth, listReports);
 // Before "/:reportId" so "opportunities" is not read as an id.
 router.get("/opportunities", requireAuth, getOpportunities);
+router.get("/nearby", requireAuth, getNearbyReports);
 router.get("/:reportId", requireAuth, getReport);
 router.get("/:reportId/history", requireAuth, getReportHistory);
 router.get("/:reportId/comments", requireAuth, listComments);

@@ -269,21 +269,19 @@ npx prisma generate
 
 ### 5. Apply database migrations
 
-For an existing development database, inspect the current migration history first.
-
-Apply development migrations:
+Check which migrations the database already has:
 
 ```bash
-npx prisma migrate dev
+npx prisma migrate status
 ```
 
-For deployment environments:
+Apply pending migrations (development and deployment alike):
 
 ```bash
 npx prisma migrate deploy
 ```
 
-Never reset a database containing data you need.
+Do not use `npx prisma migrate dev` against the shared Neon database: when it detects drift it offers to reset the database, which deletes all data. Never edit a migration that has already been applied; add a new one instead.
 
 ### 6. Start the development server
 
@@ -292,6 +290,24 @@ npm run dev
 ```
 
 The development server currently runs on port `5050` by default.
+
+Optionally create demo users and organizations (safe to re-run; accounts are listed in `backend/scripts/seed-demo.ts`):
+
+```bash
+npm run seed:demo
+```
+
+### 7. Start the web app
+
+In a second terminal, from the repository root:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. API calls are proxied to the backend at `http://localhost:5050` (change it with `BACKEND_URL`; see `frontend/.env.example`).
 
 ## 🔌 API
 
@@ -357,11 +373,8 @@ OpenField is being developed towards a broader collaborative ecosystem.
 
 Upcoming capabilities include:
 
-- Advanced organization and team collaboration.
-- Geographical organization discovery.
-- Report claiming and assignment workflows.
-- Assignment expiry and reassignment.
-- Cross-organization operational collaboration.
+Already implemented in the MVP: geographical organization discovery, report claiming and assignment (with expiry and transfer), cross-organization collaboration, comments, and in-app notifications. See `backend/docs/implementation-decisions.md`.
+
 - Realtime notifications.
 - Offline-first synchronization.
 - Advanced report similarity and duplicate analysis.

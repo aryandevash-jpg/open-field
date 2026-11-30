@@ -9,7 +9,7 @@ asking the product owner.**
 
 ### Accepted MVP simplifications (confirmed 2026-11-28)
 
-- Photos and evidence are stored as URLs; no upload service.
+- ~~Photos and evidence are stored as URLs; no upload service.~~ Upgraded in §9 (S3 uploads; URLs still accepted).
 - Lists return the newest results with a `limit`, not cursor pagination.
 - No endpoint for the reporter to edit a submitted report.
 - Reports require sign-in; no guest reports.
@@ -37,6 +37,126 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 
 ---
 
+## 10. Home feed: what is happening nearby (2026-11-28)
+
+**What it does:** the home page is now a feed of issues around the user:
+counts for the area (need attention / being fixed / fixed), a map with the
+search radius, recent reports with their latest activity and who is fixing
+them, the organizations covering the spot, the user's own updates and active
+events. The location is central Pune until the user shares theirs (remembered
+in the browser); radius 1, 5, 10 or 25 km.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/v1/feed?lat&lng[&radiusMeters=5000]` | signed in | Radius 500–25 000 m. Returns `{ radiusMeters, days, stats, items[≤30], organizations, events }`. |
+
+| Topic | Decision | Why |
+|---|---|---|
+| What is listed | Reports in the radius updated in the last 30 days, except REJECTED and DUPLICATE, newest activity first. Stats count the same set. | A feed is about what is going on now; rejected/duplicate rows are noise. |
+| Exposure | Each item is a summary: title, category, status, distance, latest history action and time, and the organization holding or having completed the assignment. No description, photos or reporter. | Same line as duplicate suggestions (§9): enough to know what is happening around you; details stay behind the report access rules. |
+| `canView` / `isMine` | Computed per item (own report, admin, or an involved organization/event via the same rules as `assertCanViewReport`); the web app only links items the user can open. | No dead links to 404 pages. |
+| Coverage | `organizations` = active organizations whose active service area covers the point (`ST_Covers`). | Shows who a verified report here will be offered to. |
+| Events | The next 5 active events (events have no location yet). | Gives the sidebar content without a schema change. |
+| Live | The feed and "Your updates" reload when a notification arrives over the socket. No per-area room. | Cheap; a per-area channel is a later upgrade. |
+| UI | Shared kit restyled in the existing emerald palette (rounded cards, sticky blurred nav with logo mark, Inter font, spinner, icon empty states). Overview maps no longer zoom on mouse wheel, so pages scroll normally. | The user asked for a more attractive app without changing the colours. |
+
+**Tests:** `tests/db/feed.test.ts`: nearby vs far, rejected hidden, stats,
+ordering, distance, latest action, no description, `canView`/`isMine` for a
+neighbour, the reporter and an admin; radius validation.
+
+**Upgrade later (ask before…):** event locations and nearby events;
+photo thumbnails in the feed (needs a decision on public photos); per-area live
+updates; "load more" pagination; following an area or category.
+
+---
+
+## 9. Upgrades: live updates, photo uploads, duplicate suggestions (2026-11-28)
+
+Approved upgrades (product owner chose: Socket.IO + Redis, S3-compatible
+storage, map + duplicate suggestions; not the offline mobile app or
+hardening/CI yet).
+
+### Live updates (Socket.IO + Redis)
+
+**What it does:** notifications and report changes reach open browser tabs
+immediately, replacing the 30-second unread poll. A report page refreshes
+itself when anyone verifies, claims, starts, completes, transfers, invites,
+comments, etc.
+
+| Piece | Where |
+|---|---|
+| Socket server, auth, rooms, after-commit queue | `src/lib/realtime.ts` |
+| Started on the HTTP server | `src/server.ts` |
+| Client connection + hooks (`useRealtime`, `useWatchReport`) | `frontend/src/lib/realtime.tsx` |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Auth | JWT in the Socket.IO handshake (`auth.token`), verified like `requireAuth`; bad token → `connect_error` `UNAUTHORIZED`. | Same identity as REST; no cookies, so no cross-site socket hijacking. |
+| Rooms | `user:<id>` joined on connect; `report:<id>` joined via `report:watch` only after `assertCanViewReport` (ack `true`/`false`). | A user only hears about reports they may already read. |
+| Payload | Ids only (`notification` → type/title/reportId; `report:changed` → reportId). The client refetches over REST. | Authorization stays in one place (REST); nothing sensitive is broadcast; a missed event only means a stale view until the next fetch. |
+| After commit | `transaction()` wraps `prisma.$transaction` with an `AsyncLocalStorage` queue. `notify()` and `pushReportChanged()` inside it are emitted only after commit and dropped on rollback. Outside a transaction they emit immediately. | Clients never hear about a change that rolled back. No signature changes to `notify`. |
+| Redis | `@socket.io/redis-adapter` with `REDIS_URL`; without it Socket.IO runs in-process (warning logged). | Any backend process can reach any socket once there is more than one. Local dev and tests can still run single-process. |
+| Transport | Browser connects straight to the backend (`NEXT_PUBLIC_REALTIME_URL`, WebSocket only). `CORS_ORIGINS` lists web origins (default `http://localhost:3000`). | The Next.js `/api` rewrite does not proxy WebSockets. |
+| Reconnect | `useRealtime` handlers also run on reconnect; `useWatchReport` re-joins rooms on every `connect`. | Rooms are per connection; anything missed while offline is refetched. |
+
+**Tests:** `tests/db/realtime-media-nearby.test.ts`: bad token refused;
+notification pushed after commit and not after rollback; a viewer receives
+`report:changed` and a non-viewer can neither watch nor receive it.
+
+### Photo uploads (private S3-compatible bucket)
+
+**What it does:** reporters and teams attach photos from their device. The
+browser asks for a signed upload URL, PUTs the file straight to the bucket, and
+sends the object key with the report or completion. Readers get short-lived
+signed GET URLs. Pasted links still work.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| POST | `/api/v1/uploads` | signed in | Body `{ contentType: image/jpeg\|png\|webp }` → `{ key, uploadUrl, expiresInSeconds: 300, maxBytes }`. 503 `STORAGE_NOT_CONFIGURED` without `S3_BUCKET`. |
+| — | `media: [{ key }]` or `[{ url }]` | | Accepted by `POST /reports` and `POST /assignments/:id/complete`. |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Schema | Migration `20261129090000_add_media_storage_key`: `ReportMedia.url` nullable, new unique `storageKey`, CHECK `ReportMedia_source_check` = exactly one of them. Rollback: drop CHECK/column, re-add NOT NULL on `url` (fails while key-only rows exist). | Additive; existing URL rows stay valid; a key can be attached once. |
+| Key ownership | Keys are `uploads/<userId>/<uuid>.<ext>`; attaching checks the prefix and shape (`isOwnUploadKey`). | Knowing someone else's key must not let you attach (and so read) their file. |
+| Size and type | A signed PUT cannot cap size, so attaching does `HeadObject` and rejects > 10 MB or a non-image type (`UPLOAD_TOO_LARGE`, `UPLOAD_INVALID`). | Checked before the row exists. |
+| Reuse | A key already attached → 409 `UPLOAD_ALREADY_USED` (plus the unique index). | One object belongs to one report. |
+| Reading | Detail responses replace `storageKey` with a 15-minute signed URL and add `uploaded: true`. | The bucket stays private; links expire. |
+| Config | `S3_BUCKET`, `S3_REGION`, optional `S3_ENDPOINT` + `S3_FORCE_PATH_STYLE` (MinIO/R2), credentials via `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` or the AWS default chain. The bucket must allow CORS `PUT` from the web origin. | Works with AWS S3, R2 or MinIO without code changes. |
+
+| Type enforcement | The upload URL signs `Content-Type` (`signableHeaders`), so storage rejects a PUT with any other type (403). The attach-time `HeadObject` check stays as a second guard. | Found in testing: by default the presigner signs only `host`, and MinIO accepted a `text/plain` PUT. |
+| Local dev | `npm run minio` (needs `brew install minio`) starts MinIO on :9000 (console :9001) with the `.env` AWS keys as root credentials, data in `backend/.minio-data/` (git-ignored), and creates `S3_BUCKET`. MinIO allows browser CORS from any origin. Also in `.claude/launch.json` as `minio`. | No cloud account needed to develop uploads. |
+
+**Tests:** `tests/db/uploads.test.ts` (skipped without `S3_BUCKET`), against
+MinIO: upload → attach → signed read returns the same bytes; unsigned read is
+403; re-attach 409; another user's key, a never-uploaded key and an 11 MB file
+are rejected; a PUT with the wrong content type is refused; GIF gets no URL.
+Browser check: a PNG uploaded from the web app's origin straight to MinIO and
+displayed through its signed URL.
+
+### Duplicate suggestions and report map
+
+**What it does:** while filling in a report, the reporter sees open reports of
+the same category within 150 m (on the map and as a list). Verifiers see the
+same candidates on a report under review with a one-click "Duplicate of this".
+The reports page map colours markers by status and opens a report on click.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| GET | `/api/v1/reports/nearby?lat&lng&categoryId[&excludeReportId]` | signed in | Up to 10, closest first: `{ id, title, status, createdAt, distanceMeters, location }`. |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Match rule | Same category, status open (SUBMITTED, UNDER_REVIEW, VERIFIED, RESOLUTION_PENDING, REOPENED), created in the last 30 days, `ST_DWithin(location, point, 150)` on geography. | Simple, explainable rule; uses the existing GiST index. No text similarity yet. |
+| Exposure | Summary only (no description, media or reporter) to any signed-in user. | Enough to recognise the same issue; opening the report still goes through normal access checks. |
+
+**Upgrade later (ask before…):** text similarity (trigram) and parent-category
+matching for duplicates; a dedicated map page with clustering and filters;
+image thumbnails/resizing and malware scanning for uploads; deleting orphaned
+uploads; socket rate limits and presence; a toast UI for pushed notifications.
+
+---
+
 ## 8. Web app (Next.js, 2026-11-28)
 
 **What it does:** one responsive web app in `/frontend` for every role:
@@ -56,7 +176,7 @@ accounts are listed in `backend/scripts/seed-demo.ts`.
 | JWT kept in `localStorage`; `GET /auth/me` on load | httpOnly cookie session | Matches the existing bearer-token API with no backend change. **Upgrade later:** cookie session (XSS-safer) and token refresh. |
 | UI hides actions the user can't take, but never decides permissions | Client-side rules | The API enforces every rule; the UI shows the API's error message if it refuses. |
 | Leaflet + OpenStreetMap tiles, circle markers, click-to-draw polygons | Google Maps / Mapbox; GeoJSON paste | Free, no API key. Circle markers avoid Leaflet's image-asset setup. |
-| Notifications badge polls every 30 s | WebSocket / Socket.IO | MVP choice; see section 7. |
+| Notifications badge polls every 30 s | WebSocket / Socket.IO | Done in §9. |
 | Tailwind with a few shared components (`components/ui.tsx`) | Component library | Small, no extra dependency to learn. |
 
 Backend endpoints added for the web app: `GET /auth/me`, `GET /organizations`
@@ -115,7 +235,7 @@ and `POST /organizations/:id/members` accepting `email` as well as `userId`.
 | Collaborators can view + comment, not start/complete/transfer | Full team rights | Design §6.7: collaborators cannot replace the lead or transfer. Finer collaborator actions can come later. |
 | Notifications written **in the same transaction** as the change, via `notify(tx, …)` | Outbox + worker | No notification for a change that rolled back, no extra infrastructure. |
 | Who gets notified: reporter on every status change and claim; coordinators on opportunities and invitations; managers on participation requests/decisions; reporter on comments | Subscriptions table | Small fixed rules cover the MVP; `report_subscriptions` is an upgrade. |
-| Notifications are polled | Socket.IO + Redis | Product owner chose no realtime for now. |
+| Notifications are polled | Socket.IO + Redis | Done in §9. |
 | Comments are append-only | Edit/delete | Audit-friendly and simplest. |
 | Prisma transaction limits raised (`maxWait` 10 s, `timeout` 20 s) in `src/lib/prisma.ts` | Defaults (2 s / 5 s) | Concurrent claims queue on a row lock over Neon's network latency; the defaults failed with P2028 under the race test. |
 

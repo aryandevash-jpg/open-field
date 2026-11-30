@@ -3,6 +3,8 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { PointPicker } from "@/components/maps";
+import { NearbyReportList, useNearbyReports } from "@/components/NearbyReports";
+import { PhotoUploader, type MediaInput } from "@/components/PhotoUploader";
 import { Button, Card, ErrorText, Field, Input, Loading, PageHeader, Select, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
@@ -22,7 +24,9 @@ function NewReportForm() {
   const [categoryId, setCategoryId] = useState("");
   const [eventId, setEventId] = useState(params.get("eventId") ?? "");
   const [location, setLocation] = useState<LatLng | null>(null);
-  const [photoUrls, setPhotoUrls] = useState("");
+  const [media, setMedia] = useState<MediaInput[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const nearby = useNearbyReports(location, categoryId);
 
   if (!user) return <Loading />;
 
@@ -51,11 +55,6 @@ function NewReportForm() {
             setError("Click the map to mark where the issue is.");
             return;
           }
-          const media = photoUrls
-            .split(/\s+/)
-            .map((url) => url.trim())
-            .filter(Boolean)
-            .map((url) => ({ url }));
           void run(async () => {
             const report = await api<Report>("POST", "/reports", {
               title,
@@ -97,21 +96,32 @@ function NewReportForm() {
                 ))}
               </Select>
             </Field>
-            <Field label="Photo URLs (optional)" hint="One per line, http(s) links. Uploads come later.">
-              <Textarea rows={2} value={photoUrls} onChange={(e) => setPhotoUrls(e.target.value)} placeholder="https://…" />
+            <Field label="Photos (optional)" hint="JPEG, PNG or WebP, up to 10 MB each.">
+              <PhotoUploader onChange={(next, pending) => { setMedia(next); setUploading(pending); }} />
             </Field>
           </div>
         </Card>
         <Card title="Location" actions={<Button type="button" variant="secondary" onClick={useMyLocation}>Use my location</Button>}>
-          <PointPicker value={location} onChange={setLocation} />
+          <PointPicker
+            value={location}
+            onChange={setLocation}
+            others={(nearby.data ?? []).map((n) => ({ id: n.id, label: `${n.title} (${n.distanceMeters} m)`, location: n.location }))}
+          />
           <p className="mt-2 text-xs text-slate-500">
             {location ? `Selected ${location.lat.toFixed(5)}, ${location.lng.toFixed(5)}` : "Click the map to place the issue."}
           </p>
         </Card>
+        {nearby.data && nearby.data.length > 0 && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-4 lg:col-span-2">
+            <p className="text-sm font-medium text-amber-900">Already reported? Similar open reports within 150 m:</p>
+            <p className="mb-1 text-xs text-amber-800">If one of these is the same issue, there is no need to report it again.</p>
+            <NearbyReportList reports={nearby.data} />
+          </div>
+        )}
         <div className="space-y-3 lg:col-span-2">
           <ErrorText>{error}</ErrorText>
-          <Button type="submit" disabled={busy}>
-            {busy ? "Submitting…" : "Submit report"}
+          <Button type="submit" disabled={busy || uploading}>
+            {busy ? "Submitting…" : uploading ? "Waiting for uploads…" : "Submit report"}
           </Button>
         </div>
       </form>

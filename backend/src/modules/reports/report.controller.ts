@@ -5,6 +5,7 @@ import {
   createReportSchema,
   listReportsSchema,
   markDuplicateSchema,
+  nearbyReportsSchema,
   optionalReasonSchema,
   reportParamsSchema,
   requiredReasonSchema,
@@ -21,6 +22,11 @@ export const createReport = async (req: AuthenticatedRequest, res: Response) => 
 export const listReports = async (req: AuthenticatedRequest, res: Response) => {
   const filter = listReportsSchema.parse(req.query);
   res.status(200).json({ success: true, data: await reportService.listReports(req.auth!.userId, filter) });
+};
+
+export const getNearbyReports = async (req: AuthenticatedRequest, res: Response) => {
+  const query = nearbyReportsSchema.parse(req.query);
+  res.status(200).json({ success: true, data: await reportService.findNearbyReports(query) });
 };
 
 export const getReport = async (req: AuthenticatedRequest, res: Response) => {

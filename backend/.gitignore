@@ -1,0 +1,3 @@
+
+# Local MinIO data (npm run minio)
+.minio-data/

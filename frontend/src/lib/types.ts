@@ -18,6 +18,16 @@ export type Me = { id: string; name: string; email: string; isPlatformAdmin: boo
 
 export type Category = { id: string; name: string; slug: string; parentId: string | null; isActive: boolean; description: string | null };
 
+// Duplicate suggestion: a summary of an open report near a point.
+export type NearbyReport = {
+  id: string;
+  title: string;
+  status: ReportStatus;
+  createdAt: string;
+  distanceMeters: number;
+  location: LatLng;
+};
+
 export type Report = {
   id: string;
   title: string;
@@ -30,7 +40,7 @@ export type Report = {
   duplicateOfReportId: string | null;
   createdAt: string;
   location: LatLng;
-  media?: { id: string; url: string; contentType: string | null }[];
+  media?: { id: string; url: string; contentType: string | null; uploaded: boolean }[];
 };
 
 export type HistoryEntry = {
@@ -129,3 +139,29 @@ export type Notification = {
 
 export const MANAGER_ROLES: Role[] = ["OWNER", "ADMIN"];
 export const COORDINATOR_ROLES: Role[] = ["OWNER", "ADMIN", "COORDINATOR"];
+
+// Home feed (GET /feed): activity around a point, as summaries.
+export type FeedItem = {
+  id: string;
+  title: string;
+  status: ReportStatus;
+  categoryName: string;
+  createdAt: string;
+  updatedAt: string;
+  distanceMeters: number;
+  location: LatLng;
+  lastAction: string | null;
+  lastActionAt: string | null;
+  workingOrganization: string | null;
+  isMine: boolean;
+  canView: boolean;
+};
+
+export type Feed = {
+  radiusMeters: number;
+  days: number;
+  stats: { reported: number; inProgress: number; resolved: number };
+  items: FeedItem[];
+  organizations: { id: string; name: string }[];
+  events: { id: string; title: string; startsAt: string; endsAt: string | null; hostOrganization: { name: string } }[];
+};

@@ -3,6 +3,17 @@ import { ReportStatus } from "../../generated/prisma/client.js";
 
 export const MAX_MEDIA_PER_REPORT = 10;
 
+// A photo is either an external URL or the key of a file uploaded through
+// POST /api/v1/uploads.
+export const mediaInputSchema = z.union([
+  z.object({ key: z.string().max(200) }),
+  z.object({
+    url: z.url({ protocol: /^https?$/ }).max(2_048),
+    contentType: z.string().trim().max(100).optional(),
+  }),
+]);
+export type MediaInput = z.infer<typeof mediaInputSchema>;
+
 export const createReportSchema = z.object({
   title: z.string().trim().min(3).max(160),
   description: z.string().trim().min(1).max(5_000),
@@ -12,16 +23,15 @@ export const createReportSchema = z.object({
     lng: z.number().min(-180).max(180),
   }),
   eventId: z.uuid().optional(),
-  // MVP: the client uploads elsewhere and sends the resulting URL.
-  media: z
-    .array(
-      z.object({
-        url: z.url({ protocol: /^https?$/ }).max(2_048),
-        contentType: z.string().trim().max(100).optional(),
-      })
-    )
-    .max(MAX_MEDIA_PER_REPORT)
-    .default([]),
+  media: z.array(mediaInputSchema).max(MAX_MEDIA_PER_REPORT).default([]),
+});
+
+// Duplicate suggestions: open reports of the same category near a point.
+export const nearbyReportsSchema = z.object({
+  lat: z.coerce.number().min(-90).max(90),
+  lng: z.coerce.number().min(-180).max(180),
+  categoryId: z.uuid(),
+  excludeReportId: z.uuid().optional(),
 });
 
 export const reportParamsSchema = z.object({ reportId: z.uuid() });

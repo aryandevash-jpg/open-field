@@ -243,7 +243,10 @@ model Report {
 model ReportMedia {
   id          String   @id @default(uuid())
   reportId    String
-  url         String
+  // Exactly one of url / storageKey (CHECK ReportMedia_source_check).
+  url         String?
+  // Object key in the private S3 bucket; served through short-lived signed URLs.
+  storageKey  String?  @unique
   contentType String?
   createdAt   DateTime @default(now())
 

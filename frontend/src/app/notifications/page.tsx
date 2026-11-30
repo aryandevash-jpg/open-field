@@ -5,11 +5,13 @@ import { Button, Card, Empty, Loading, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { formatDate, useApi } from "@/lib/hooks";
+import { useRealtime } from "@/lib/realtime";
 import type { Notification } from "@/lib/types";
 
 export default function NotificationsPage() {
   const user = useRequireUser();
   const notifications = useApi<{ items: Notification[]; unread: number }>(user ? "/notifications?limit=100" : null);
+  useRealtime("notification", () => void notifications.reload());
 
   if (!user || !notifications.data) return <Loading />;
 

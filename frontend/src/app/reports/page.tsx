@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OverviewMap } from "@/components/maps";
 import { ReportList } from "@/components/ReportList";
@@ -10,8 +11,21 @@ import type { Report, ReportStatus } from "@/lib/types";
 
 const STATUSES: ReportStatus[] = ["SUBMITTED", "UNDER_REVIEW", "VERIFIED", "RESOLUTION_PENDING", "RESOLVED", "REOPENED", "REJECTED", "DUPLICATE"];
 
+// Map marker colours: open work warm, finished green, closed grey.
+const STATUS_COLORS: Record<ReportStatus, string> = {
+  SUBMITTED: "#d97706",
+  UNDER_REVIEW: "#d97706",
+  REOPENED: "#dc2626",
+  VERIFIED: "#2563eb",
+  RESOLUTION_PENDING: "#7c3aed",
+  RESOLVED: "#047857",
+  REJECTED: "#64748b",
+  DUPLICATE: "#64748b",
+};
+
 export default function ReportsPage() {
   const user = useRequireUser();
+  const router = useRouter();
   // Verifiers start on the work that needs them: new submissions.
   const [status, setStatus] = useState<string>(user?.isPlatformAdmin ? "SUBMITTED" : "");
   const query = `/reports?limit=100${status ? `&status=${status}` : ""}`;
@@ -45,7 +59,13 @@ export default function ReportsPage() {
           <>
             {reports.data.length > 0 && (
               <div className="mb-3">
-                <OverviewMap height={280} points={reports.data.map((r) => ({ id: r.id, label: r.title, location: r.location }))} />
+                <OverviewMap height={280} points={reports.data.map((r) => ({
+                    id: r.id,
+                    label: `${r.title} · ${r.status.replaceAll("_", " ").toLowerCase()}`,
+                    location: r.location,
+                    color: STATUS_COLORS[r.status],
+                    onClick: () => router.push(`/reports/${r.id}`),
+                  }))} />
               </div>
             )}
             <ReportList reports={reports.data} empty="No reports match." />

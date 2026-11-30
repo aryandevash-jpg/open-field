@@ -1,5 +1,6 @@
 import { EventStatus, MembershipStatus, ParticipationStatus, Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { transaction } from "../../lib/realtime.js";
 import { checkViolationMessage } from "../../lib/prisma-errors.js";
 import { MANAGER_ROLES, notify, organizationUserIds } from "../notifications/notification.service.js";
 
@@ -86,7 +87,7 @@ export const requestParticipation = async (eventId: string, organizationId: stri
   });
   if (existing && existing.status !== ParticipationStatus.REJECTED) return existing;
 
-  return prisma.$transaction(async (tx) => {
+  return transaction(async (tx) => {
     const participation = await tx.eventParticipation.upsert({
       where: { eventId_organizationId: { eventId, organizationId } },
       create: { eventId, organizationId },
@@ -109,7 +110,7 @@ export const reviewParticipation = async (
   reviewerUserId: string,
   decision: "APPROVED" | "REJECTED"
 ) => {
-  const count = await prisma.$transaction(async (tx) => {
+  const count = await transaction(async (tx) => {
     const result = await tx.eventParticipation.updateMany({
       where: { eventId, organizationId, status: ParticipationStatus.PENDING },
       data: { status: decision, reviewedByUserId: reviewerUserId, reviewedAt: new Date() },

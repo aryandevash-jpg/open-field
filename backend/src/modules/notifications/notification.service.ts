@@ -1,9 +1,10 @@
 import { MembershipStatus, OrganizationRole, Prisma } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { pushNotification } from "../../lib/realtime.js";
 
 // In-app notifications (design doc §3.1). Callers pass their transaction
 // client so a notification is stored only if the change it describes commits.
-// MVP: clients poll; there is no push or realtime delivery.
+// Each one is also pushed live over Socket.IO after the transaction commits.
 
 type Db = Prisma.TransactionClient;
 
@@ -16,6 +17,8 @@ export const notify = async (
   const recipients = [...new Set(userIds)].filter((id) => id !== options.exceptUserId);
   if (recipients.length === 0) return;
   await db.notification.createMany({ data: recipients.map((userId) => ({ userId, ...notification })) });
+  // Delivered after commit when called inside `transaction` (lib/realtime).
+  recipients.forEach((userId) => pushNotification(userId, notification));
 };
 
 // Active members of the given organizations holding one of `roles`.

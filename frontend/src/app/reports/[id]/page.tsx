@@ -10,6 +10,9 @@ import { Badge, Button, Card, Empty, ErrorText, Field, Input, Loading, PageHeade
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { formatDate, useAction, useApi } from "@/lib/hooks";
+import { useWatchReport } from "@/lib/realtime";
+import { NearbyReportList, useNearbyReports } from "@/components/NearbyReports";
+import { PhotoUploader, type MediaInput } from "@/components/PhotoUploader";
 import {
   COORDINATOR_ROLES,
   type Assignment,
@@ -31,13 +34,16 @@ export default function ReportDetailPage() {
   const categories = useApi<Category[]>(user ? "/categories?includeInactive=true" : null);
   const myOrgs = useApi<MyOrganization[]>(user ? "/organizations" : null);
 
-  if (!user || report.loading) return <Loading />;
-  if (report.error || !report.data) return <ErrorText>{report.error ?? "Report not found"}</ErrorText>;
-
-  const r = report.data;
   const reloadAll = async () => {
     await Promise.all([report.reload(), history.reload(), assignments.reload(), comments.reload()]);
   };
+  // Someone else verified, claimed, commented…: refresh in place.
+  useWatchReport(user ? id : null, () => void reloadAll());
+
+  if (!user || (report.loading && !report.data)) return <Loading />;
+  if (report.error || !report.data) return <ErrorText>{report.error ?? "Report not found"}</ErrorText>;
+
+  const r = report.data;
   const category = categories.data?.find((c) => c.id === r.categoryId);
   const active = assignments.data?.find((a) => a.endedAt === null);
 
@@ -148,6 +154,7 @@ export default function ReportDetailPage() {
 function VerifierPanel({ report, onChanged }: { report: Report; onChanged: () => Promise<void> }) {
   const { busy, error, run } = useAction();
   const [duplicateOf, setDuplicateOf] = useState("");
+  const nearby = useNearbyReports(report.status === "UNDER_REVIEW" ? report.location : null, report.categoryId, report.id);
   const act = (action: string, body?: unknown) => run(async () => {
     await api("POST", `/reports/${report.id}/${action}`, body);
     await onChanged();
@@ -177,6 +184,19 @@ function VerifierPanel({ report, onChanged }: { report: Report; onChanged: () =>
         {s === "RESOLVED" && <ReasonAction label="Reopen" requireReason placeholder="Why reopen?" busy={busy} onSubmit={withReason("reopen")} />}
         {none && <p className="text-sm text-slate-500">No verification action is needed in this status.</p>}
       </div>
+      {s === "UNDER_REVIEW" && nearby.data && nearby.data.length > 0 && (
+        <div className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3">
+          <p className="mb-1 text-sm font-medium text-amber-900">Possible duplicates: open reports in this category within 150 m</p>
+          <NearbyReportList
+            reports={nearby.data}
+            action={(candidate) => (
+              <Button variant="secondary" disabled={busy} onClick={() => void act("mark-duplicate", { duplicateOfReportId: candidate.id })}>
+                Duplicate of this
+              </Button>
+            )}
+          />
+        </div>
+      )}
       {s === "UNDER_REVIEW" && (
         <form
           className="mt-3 flex flex-wrap items-end gap-2"
@@ -309,7 +329,8 @@ function AssignmentPanel({ assignment, membership, onChanged }: { assignment: As
   const others = useApi<{ id: string; name: string }[]>(isCoordinator ? `/organizations/${assignment.organizationId}/other-organizations` : null);
   const { busy, error, run } = useAction();
   const [note, setNote] = useState("");
-  const [photoUrls, setPhotoUrls] = useState("");
+  const [media, setMedia] = useState<MediaInput[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [transferTeam, setTransferTeam] = useState("");
   const [inviteOrg, setInviteOrg] = useState("");
 
@@ -333,18 +354,17 @@ function AssignmentPanel({ assignment, membership, onChanged }: { assignment: As
           className="space-y-2"
           onSubmit={(event) => {
             event.preventDefault();
-            const media = photoUrls.split(/\s+/).filter(Boolean).map((url) => ({ url }));
             void act(`/assignments/${assignment.id}/complete`, { note: note || undefined, media });
           }}
         >
           <Field label="Completion note">
             <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What was done?" />
           </Field>
-          <Field label="Evidence photo URLs (optional)" hint="One per line.">
-            <Textarea rows={2} value={photoUrls} onChange={(e) => setPhotoUrls(e.target.value)} />
+          <Field label="Evidence photos (optional)">
+            <PhotoUploader onChange={(next, pending) => { setMedia(next); setUploading(pending); }} />
           </Field>
-          <Button type="submit" disabled={busy}>
-            Mark complete
+          <Button type="submit" disabled={busy || uploading}>
+            {uploading ? "Waiting for uploads…" : "Mark complete"}
           </Button>
         </form>
       )}

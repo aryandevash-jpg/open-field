@@ -16,7 +16,7 @@ npm run dev                              # http://localhost:3000
 ```
 
 The browser only talks to Next.js. `next.config.ts` proxies `/api/v1/*` to
-`BACKEND_URL` (default `http://localhost:5050`), so the API needs no CORS.
+`BACKEND_URL` (default `http://localhost:5050`), so the API needs no CORS. Live updates open a WebSocket straight to `NEXT_PUBLIC_REALTIME_URL` (default `http://localhost:5050`); add the web origin to the backend's `CORS_ORIGINS` if it is not `http://localhost:3000`.
 
 Demo accounts are listed at the top of `../backend/scripts/seed-demo.ts`.
 
@@ -31,7 +31,7 @@ Demo accounts are listed at the top of `../backend/scripts/seed-demo.ts`.
 | `src/app/reports/` | list / review queue, new report, report detail (all workflow actions) |
 | `src/app/organizations/` | members & teams, categories, service areas, opportunities, work board, collaborations |
 | `src/app/events/` | events, participation requests and approvals, event reports |
-| `src/app/notifications/`, `src/app/categories/` | notifications (polled), taxonomy admin |
+| `src/app/notifications/`, `src/app/categories/` | notifications (live over Socket.IO), taxonomy admin |
 
 What each screen can do depends on the user's role; the API enforces every
 rule, the UI only hides actions that would be refused.

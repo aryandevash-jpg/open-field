@@ -6,6 +6,7 @@ import {
   type OrganizationServiceArea,
 } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
+import { transaction } from "../../lib/realtime.js";
 import { checkViolationMessage } from "../../lib/prisma-errors.js";
 import type { ServiceAreaGeometry } from "./organization.schema.js";
 
@@ -40,7 +41,7 @@ export const requireOrganizationCoordinator = async (userId: string, organizatio
 };
 
 export const createOrganization = (userId: string, data: { name: string; description?: string }) =>
-  prisma.$transaction(async (tx) => {
+  transaction(async (tx) => {
     const organization = await tx.organization.create({ data });
     await tx.organizationMembership.create({
       data: {

@@ -36,6 +36,10 @@ const errorResponses: Record<string, { status: number; message: string }> = {
   REPORT_NOT_FOUND: { status: 404, message: "Report not found" },
   REPORT_INVALID_TRANSITION: { status: 409, message: "This action is not allowed in the report's current status" },
   DUPLICATE_TARGET_INVALID: { status: 422, message: "The canonical report does not exist or is this report" },
+  STORAGE_NOT_CONFIGURED: { status: 503, message: "Photo uploads are not configured on this server" },
+  UPLOAD_INVALID: { status: 422, message: "The uploaded file was not found or is not a JPEG, PNG or WebP image" },
+  UPLOAD_TOO_LARGE: { status: 422, message: "The uploaded file is larger than 10 MB" },
+  UPLOAD_ALREADY_USED: { status: 409, message: "This uploaded file is already attached" },
 
   // Assignments
   TEAM_NOT_AVAILABLE: { status: 422, message: "Team not found or not active" },

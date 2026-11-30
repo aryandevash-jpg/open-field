@@ -238,6 +238,7 @@ export const ReportMediaScalarFieldEnum = {
   id: 'id',
   reportId: 'reportId',
   url: 'url',
+  storageKey: 'storageKey',
   contentType: 'contentType',
   createdAt: 'createdAt'
 } as const

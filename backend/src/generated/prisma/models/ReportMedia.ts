@@ -28,6 +28,7 @@ export type ReportMediaMinAggregateOutputType = {
   id: string | null
   reportId: string | null
   url: string | null
+  storageKey: string | null
   contentType: string | null
   createdAt: Date | null
 }
@@ -36,6 +37,7 @@ export type ReportMediaMaxAggregateOutputType = {
   id: string | null
   reportId: string | null
   url: string | null
+  storageKey: string | null
   contentType: string | null
   createdAt: Date | null
 }
@@ -44,6 +46,7 @@ export type ReportMediaCountAggregateOutputType = {
   id: number
   reportId: number
   url: number
+  storageKey: number
   contentType: number
   createdAt: number
   _all: number
@@ -54,6 +57,7 @@ export type ReportMediaMinAggregateInputType = {
   id?: true
   reportId?: true
   url?: true
+  storageKey?: true
   contentType?: true
   createdAt?: true
 }
@@ -62,6 +66,7 @@ export type ReportMediaMaxAggregateInputType = {
   id?: true
   reportId?: true
   url?: true
+  storageKey?: true
   contentType?: true
   createdAt?: true
 }
@@ -70,6 +75,7 @@ export type ReportMediaCountAggregateInputType = {
   id?: true
   reportId?: true
   url?: true
+  storageKey?: true
   contentType?: true
   createdAt?: true
   _all?: true
@@ -150,7 +156,8 @@ export type ReportMediaGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 export type ReportMediaGroupByOutputType = {
   id: string
   reportId: string
-  url: string
+  url: string | null
+  storageKey: string | null
   contentType: string | null
   createdAt: Date
   _count: ReportMediaCountAggregateOutputType | null
@@ -179,7 +186,8 @@ export type ReportMediaWhereInput = {
   NOT?: Prisma.ReportMediaWhereInput | Prisma.ReportMediaWhereInput[]
   id?: Prisma.StringFilter<"ReportMedia"> | string
   reportId?: Prisma.StringFilter<"ReportMedia"> | string
-  url?: Prisma.StringFilter<"ReportMedia"> | string
+  url?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
+  storageKey?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   contentType?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ReportMedia"> | Date | string
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
@@ -188,7 +196,8 @@ export type ReportMediaWhereInput = {
 export type ReportMediaOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
-  url?: Prisma.SortOrder
+  url?: Prisma.SortOrderInput | Prisma.SortOrder
+  storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   contentType?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   report?: Prisma.ReportOrderByWithRelationInput
@@ -196,20 +205,22 @@ export type ReportMediaOrderByWithRelationInput = {
 
 export type ReportMediaWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  storageKey?: string
   AND?: Prisma.ReportMediaWhereInput | Prisma.ReportMediaWhereInput[]
   OR?: Prisma.ReportMediaWhereInput[]
   NOT?: Prisma.ReportMediaWhereInput | Prisma.ReportMediaWhereInput[]
   reportId?: Prisma.StringFilter<"ReportMedia"> | string
-  url?: Prisma.StringFilter<"ReportMedia"> | string
+  url?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   contentType?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ReportMedia"> | Date | string
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
-}, "id">
+}, "id" | "storageKey">
 
 export type ReportMediaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
-  url?: Prisma.SortOrder
+  url?: Prisma.SortOrderInput | Prisma.SortOrder
+  storageKey?: Prisma.SortOrderInput | Prisma.SortOrder
   contentType?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ReportMediaCountOrderByAggregateInput
@@ -223,14 +234,16 @@ export type ReportMediaScalarWhereWithAggregatesInput = {
   NOT?: Prisma.ReportMediaScalarWhereWithAggregatesInput | Prisma.ReportMediaScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"ReportMedia"> | string
   reportId?: Prisma.StringWithAggregatesFilter<"ReportMedia"> | string
-  url?: Prisma.StringWithAggregatesFilter<"ReportMedia"> | string
+  url?: Prisma.StringNullableWithAggregatesFilter<"ReportMedia"> | string | null
+  storageKey?: Prisma.StringNullableWithAggregatesFilter<"ReportMedia"> | string | null
   contentType?: Prisma.StringNullableWithAggregatesFilter<"ReportMedia"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReportMedia"> | Date | string
 }
 
 export type ReportMediaCreateInput = {
   id?: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
   report: Prisma.ReportCreateNestedOneWithoutMediaInput
@@ -239,14 +252,16 @@ export type ReportMediaCreateInput = {
 export type ReportMediaUncheckedCreateInput = {
   id?: string
   reportId: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
 }
 
 export type ReportMediaUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   report?: Prisma.ReportUpdateOneRequiredWithoutMediaNestedInput
@@ -255,7 +270,8 @@ export type ReportMediaUpdateInput = {
 export type ReportMediaUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -263,14 +279,16 @@ export type ReportMediaUncheckedUpdateInput = {
 export type ReportMediaCreateManyInput = {
   id?: string
   reportId: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
 }
 
 export type ReportMediaUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -278,7 +296,8 @@ export type ReportMediaUpdateManyMutationInput = {
 export type ReportMediaUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -297,6 +316,7 @@ export type ReportMediaCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   contentType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -305,6 +325,7 @@ export type ReportMediaMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   contentType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -313,6 +334,7 @@ export type ReportMediaMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   reportId?: Prisma.SortOrder
   url?: Prisma.SortOrder
+  storageKey?: Prisma.SortOrder
   contentType?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
@@ -347,14 +369,16 @@ export type ReportMediaUncheckedUpdateManyWithoutReportNestedInput = {
 
 export type ReportMediaCreateWithoutReportInput = {
   id?: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
 }
 
 export type ReportMediaUncheckedCreateWithoutReportInput = {
   id?: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
 }
@@ -391,35 +415,40 @@ export type ReportMediaScalarWhereInput = {
   NOT?: Prisma.ReportMediaScalarWhereInput | Prisma.ReportMediaScalarWhereInput[]
   id?: Prisma.StringFilter<"ReportMedia"> | string
   reportId?: Prisma.StringFilter<"ReportMedia"> | string
-  url?: Prisma.StringFilter<"ReportMedia"> | string
+  url?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
+  storageKey?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   contentType?: Prisma.StringNullableFilter<"ReportMedia"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ReportMedia"> | Date | string
 }
 
 export type ReportMediaUpdateWithoutReportInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReportMediaUncheckedUpdateWithoutReportInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type ReportMediaCreateManyReportInput = {
   id?: string
-  url: string
+  url?: string | null
+  storageKey?: string | null
   contentType?: string | null
   createdAt?: Date | string
 }
 
 export type ReportMediaUncheckedUpdateManyWithoutReportInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  url?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  storageKey?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   contentType?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -430,6 +459,7 @@ export type ReportMediaSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   id?: boolean
   reportId?: boolean
   url?: boolean
+  storageKey?: boolean
   contentType?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
@@ -439,6 +469,7 @@ export type ReportMediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   reportId?: boolean
   url?: boolean
+  storageKey?: boolean
   contentType?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
@@ -448,6 +479,7 @@ export type ReportMediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   id?: boolean
   reportId?: boolean
   url?: boolean
+  storageKey?: boolean
   contentType?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
@@ -457,11 +489,12 @@ export type ReportMediaSelectScalar = {
   id?: boolean
   reportId?: boolean
   url?: boolean
+  storageKey?: boolean
   contentType?: boolean
   createdAt?: boolean
 }
 
-export type ReportMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "url" | "contentType" | "createdAt", ExtArgs["result"]["reportMedia"]>
+export type ReportMediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "url" | "storageKey" | "contentType" | "createdAt", ExtArgs["result"]["reportMedia"]>
 export type ReportMediaInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
 }
@@ -480,7 +513,8 @@ export type $ReportMediaPayload<ExtArgs extends runtime.Types.Extensions.Interna
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     reportId: string
-    url: string
+    url: string | null
+    storageKey: string | null
     contentType: string | null
     createdAt: Date
   }, ExtArgs["result"]["reportMedia"]>
@@ -910,6 +944,7 @@ export interface ReportMediaFieldRefs {
   readonly id: Prisma.FieldRef<"ReportMedia", 'String'>
   readonly reportId: Prisma.FieldRef<"ReportMedia", 'String'>
   readonly url: Prisma.FieldRef<"ReportMedia", 'String'>
+  readonly storageKey: Prisma.FieldRef<"ReportMedia", 'String'>
   readonly contentType: Prisma.FieldRef<"ReportMedia", 'String'>
   readonly createdAt: Prisma.FieldRef<"ReportMedia", 'DateTime'>
 }
