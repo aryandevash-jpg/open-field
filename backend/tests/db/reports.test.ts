@@ -118,12 +118,12 @@ describe("report visibility", () => {
 
   test("users list their own reports; verifiers list all and filter by status", async () => {
     const report = await submit();
-    const mine = dataOf<Report[]>(await api("GET", "", reporter.token));
+    const mine = dataOf<{ items: Report[] }>(await api("GET", "", reporter.token)).items;
     assert.ok(mine.some((item) => item.id === report.id));
     assert.ok(mine.every((item) => item.submittedByUserId === reporter.id));
-    assert.ok(!dataOf<Report[]>(await api("GET", "", otherUser.token)).some((item) => item.id === report.id));
+    assert.ok(!dataOf<{ items: Report[] }>(await api("GET", "", otherUser.token)).items.some((item) => item.id === report.id));
 
-    const queue = dataOf<Report[]>(await api("GET", "?status=SUBMITTED&limit=100", verifier.token));
+    const queue = dataOf<{ items: Report[] }>(await api("GET", "?status=SUBMITTED&limit=100", verifier.token)).items;
     assert.ok(queue.every((item) => item.status === "SUBMITTED"));
     assertError(await api("GET", "?status=NOPE", verifier.token), 422, "VALIDATION_FAILED");
   });

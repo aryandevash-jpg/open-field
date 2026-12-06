@@ -10,10 +10,10 @@ asking the product owner.**
 ### Accepted MVP simplifications (confirmed 2026-11-28)
 
 - ~~Photos and evidence are stored as URLs; no upload service.~~ Upgraded in §9 (S3 uploads; URLs still accepted).
-- Lists return the newest results with a `limit`, not cursor pagination.
-- No endpoint for the reporter to edit a submitted report.
+- ~~Lists return the newest results with a `limit`, not cursor pagination.~~ Reports and notifications page with cursors (§11); other lists still use `limit`.
+- ~~No endpoint for the reporter to edit a submitted report.~~ Added in §11.
 - Reports require sign-in; no guest reports.
-- Events are only ACTIVE or COMPLETED (no DRAFT/CANCELLED).
+- ~~Events are only ACTIVE or COMPLETED (no DRAFT/CANCELLED).~~ DRAFT and CANCELLED added in §11.
 
 **Stack:** Node, Express 5, TypeScript (strict), PostgreSQL 18 on Neon with
 PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
@@ -34,6 +34,108 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 | Migrations | Never edit an applied migration. Generate SQL with `prisma migrate diff --from-config-datasource`, add hand-written SQL (CHECKs, triggers) below it, apply with `prisma migrate deploy`, then confirm the same diff prints an empty migration. Never `migrate dev` (no shadow DB; it can offer a reset). Each migration documents its rollback. | Neon is the only database; it must never be reset. |
 | Raw SQL | Only `$queryRaw` tagged templates. Never `$queryRawUnsafe` with user data. | Tagged templates turn every value into a bind parameter. |
 | Tests | `npm test` (unit, no DB), `npm run test:db` (real Neon, serial), `npm run test:all`. Test rows use `test-*` prefixes / `@openfield.test` and are deleted in `after()`. | Constraints and triggers can only be proven against PostgreSQL. |
+
+---
+
+## 11. Everyday features (2026-12-06)
+
+Gaps the product owner asked to close: organization management, event
+lifecycle, report editing/corrections/following, a background job for
+claims, pagination, and cookie sessions. One additive migration:
+`20261206090000_add_everyday_features` (enum values `EventStatus.DRAFT`,
+`EventStatus.CANCELLED`, `ParticipationStatus.REMOVED`; tables
+`ReportSubscription`, `RefreshToken`; `Assignment.reminderSentAt`). Rollback is
+documented in the migration; enum values cannot be dropped without recreating
+the type.
+
+### Organization management
+
+| Method | Path | Who |
+|---|---|---|
+| PATCH | `/organizations/:id` | owner/admin: name, description |
+| POST | `/organizations/:id/deactivate`, `/reactivate` | owner |
+| PATCH | `/organizations/:id/members/:userId` | owner/admin: `{ role }` |
+| DELETE | `/organizations/:id/members/:userId` | owner/admin, or the member themselves (leave) |
+| PATCH | `/organizations/:id/teams/:teamId` | owner/admin: name, `isActive` |
+| DELETE | `/organizations/:id/teams/:teamId/members/:membershipId` | owner/admin (idempotent) |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Owners | Only an owner grants/removes OWNER or changes/removes another owner. The last active owner cannot be demoted, removed or leave (`LAST_OWNER`). | Every organization keeps someone who can manage it. |
+| Races | Role changes and removals lock the organization row (`FOR UPDATE`) before counting owners. | Two owners demoting each other at once cannot leave zero owners. |
+| Removal | Membership becomes `REMOVED` (history keeps pointing at it); its team memberships are deleted. Re-adding the person reactivates the same row. | Keeps references valid; no duplicate memberships. |
+| Teams | Can't be deactivated while they hold a CLAIMED/IN_PROGRESS assignment (`TEAM_HAS_ACTIVE_WORK`); duplicate names → `TEAM_NAME_TAKEN`. | Work never ends up with an inactive team. |
+| Deactivation | Soft (`isActive = false`): hidden from "my organizations", pickers and matching; owner can reactivate. | Reversible; history intact. |
+
+### Event lifecycle
+
+`DRAFT → ACTIVE (publish) → COMPLETED`, and `DRAFT | ACTIVE → CANCELLED`.
+`POST /events` takes `draft: true`; `POST /events/:id/publish`, `/cancel`;
+`POST /events/:id/participations/:orgId/remove`; `GET /events?organizationId=`
+lists all of an organization's events (members only).
+
+| Topic | Decision | Why |
+|---|---|---|
+| Drafts | Visible only to host members; anyone else gets `EVENT_NOT_FOUND`. Not listed in `/events`. | A draft is not public yet. |
+| Accepting | Reports and participation requests only while ACTIVE (unchanged rule). Details editable only in DRAFT/ACTIVE (`EVENT_NOT_EDITABLE`). | Finished events are history. |
+| Cancel | Notifies pending/approved participants. Existing reports keep their own workflow. | Reports describe real problems regardless of the event. |
+| Remove participant | PENDING/APPROVED → REMOVED; access to event reports and claiming stops immediately (both require APPROVED). The organization may ask again (host decides). | Same shape as REJECTED. |
+
+### Reports: editing, corrections, following
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| PATCH | `/reports/:id` | submitter | `{ expectedVersion, title?, description?, categoryId?, location?, addMedia? }` while SUBMITTED. |
+| POST | `/reports/:id/correct` | verifier | `{ categoryId?, location?, reason }` while SUBMITTED / UNDER_REVIEW / REOPENED. |
+| PUT / DELETE | `/reports/:id/subscription` | anyone who can view the report | Follow / unfollow (idempotent). `GET /reports/:id` returns `isSubscribed`. |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Concurrency | Both lock the row and bump `version`. A submitter edit with a stale `expectedVersion` → 409 `REPORT_VERSION_CONFLICT`. | Optimistic concurrency from the design doc: never silently overwrite a reviewer's change. |
+| Edit window | SUBMITTED only (including after "request information", which returns the report to SUBMITTED). | Once a reviewer is on it, changes go through corrections. |
+| Corrections | Only before VERIFIED (matching uses category + location). Reason required, recorded as history action `CORRECTED`, submitter and followers notified. | Accountable changes; offers stay consistent. |
+| Followers | `notifyReportFollowers` sends the submitter's wording to the submitter and neutral wording to subscribers, for status changes, comments, claims, completion and corrections. | One place decides who hears about a report. |
+
+### Claim maintenance job
+
+`src/lib/jobs.ts` runs `runClaimMaintenance()` every 5 minutes: on BullMQ
+(repeatable job scheduler on the existing Redis) when `REDIS_URL` is set,
+otherwise on an in-process timer.
+
+| Topic | Decision | Why |
+|---|---|---|
+| Expiry | `UPDATE … WHERE status = 'CLAIMED' AND startDeadlineAt < now() RETURNING …` then notify the organization's coordinators. Lazy expiry on claim/start stays. | Coordinators learn the report is free; correctness never depends on the job running. |
+| Reminders | Once, within 4 h of the deadline, to the team and coordinators. `reminderSentAt` is set in the same UPDATE that picks the rows. | No duplicate reminders even with several workers. |
+| BullMQ | One scheduler id (`claim-maintenance`), so restarts and extra processes don't add duplicate schedules. | Exactly one run per interval across processes. |
+
+### Cursor pagination
+
+`GET /reports` → `{ items, nextCursor }`; `GET /notifications` → `{ items,
+unread, nextCursor }`. Pass `?cursor=` from the previous page. Cursors are
+base64url of `createdAt|id` (keyset on `(createdAt, id)`), invalid ones →
+`INVALID_CURSOR`. The web app shows "Load more".
+
+### Cookie sessions
+
+| Topic | Decision | Why |
+|---|---|---|
+| Cookies | `of_at`: 15-minute JWT, httpOnly, SameSite=Lax, path `/`. `of_rt`: 30-day random token, httpOnly, path `/api/v1/auth`, stored as SHA-256. `Secure` in production. | Page scripts never see a token (XSS can't steal it); the refresh token only travels to auth endpoints. |
+| Refresh | `POST /auth/refresh` rotates the refresh token (old row revoked, `replacedById` set). Presenting a revoked token revokes the whole family (`SESSION_REVOKED`). `POST /auth/logout` revokes the family and clears cookies. | Standard rotation with theft detection. |
+| CSRF | SameSite=Lax plus a required `x-openfield-csrf: 1` header on cookie-authenticated writes (`CSRF_HEADER_MISSING` otherwise). | A cross-site form cannot set custom headers. |
+| Bearer | `Authorization: Bearer` still works (login still returns `token`) for API clients, scripts and tests. | No breaking change for non-browser clients. |
+| Sockets | Handshake accepts the cookie only from an origin in `CORS_ORIGINS` (or a token in `auth.token`). The web app reconnects after refreshing on `UNAUTHORIZED`. | Prevents cross-site WebSocket hijacking. |
+| Web app | `api()` sends the CSRF header, refreshes once on 401 and retries; no token in localStorage. | Sessions last 30 days of activity without exposing tokens. |
+
+**Tests:** `tests/db/everyday.test.ts` (15) and `tests/db/sessions.test.ts` (5).
+Browser-checked: sign-in with cookies (no readable token), editing a
+submitted report, live update over the cookie socket, adding a member and
+changing their role.
+
+**Upgrade later (ask before…):** organization ownership transfer flow and
+member invitations by email; event locations; withdrawing a participation
+request; per-field diff in edit history; cursor pagination for the remaining
+lists; "sign out everywhere" and a session list; email/push delivery for
+followers.
 
 ---
 

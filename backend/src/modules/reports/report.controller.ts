@@ -2,6 +2,8 @@ import type { Response } from "express";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import {
   commentSchema,
+  correctReportSchema,
+  editReportSchema,
   createReportSchema,
   listReportsSchema,
   markDuplicateSchema,
@@ -27,6 +29,30 @@ export const listReports = async (req: AuthenticatedRequest, res: Response) => {
 export const getNearbyReports = async (req: AuthenticatedRequest, res: Response) => {
   const query = nearbyReportsSchema.parse(req.query);
   res.status(200).json({ success: true, data: await reportService.findNearbyReports(query) });
+};
+
+export const editReport = async (req: AuthenticatedRequest, res: Response) => {
+  const { reportId } = reportParamsSchema.parse(req.params);
+  const data = editReportSchema.parse(req.body);
+  res.status(200).json({ success: true, data: await reportService.editReport(req.auth!.userId, reportId, data) });
+};
+
+export const correctReport = async (req: AuthenticatedRequest, res: Response) => {
+  const { reportId } = reportParamsSchema.parse(req.params);
+  const data = correctReportSchema.parse(req.body);
+  res.status(200).json({ success: true, data: await reportService.correctReport(req.auth!.userId, reportId, data) });
+};
+
+export const subscribe = async (req: AuthenticatedRequest, res: Response) => {
+  const { reportId } = reportParamsSchema.parse(req.params);
+  await reportService.subscribe(req.auth!.userId, reportId);
+  res.status(204).send();
+};
+
+export const unsubscribe = async (req: AuthenticatedRequest, res: Response) => {
+  const { reportId } = reportParamsSchema.parse(req.params);
+  await reportService.unsubscribe(req.auth!.userId, reportId);
+  res.status(204).send();
 };
 
 export const getReport = async (req: AuthenticatedRequest, res: Response) => {

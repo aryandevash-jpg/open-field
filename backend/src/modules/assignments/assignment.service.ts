@@ -1,6 +1,7 @@
 import {
   AssignmentStatus,
   CollaborationStatus,
+  MembershipStatus,
   ParticipationStatus,
   Prisma,
   ReportStatus,
@@ -8,6 +9,8 @@ import {
 } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
 import { pushReportChanged, transaction } from "../../lib/realtime.js";
+import { notify, organizationUserIds } from "../notifications/notification.service.js";
+import { notifyReportFollowers } from "../reports/followers.js";
 import { resolveMedia } from "../reports/media.js";
 import type { MediaInput } from "../reports/report.schema.js";
 import {
@@ -15,7 +18,6 @@ import {
   getActiveMembership,
   requireOrganizationCoordinator,
 } from "../organizations/organization.service.js";
-import { notify } from "../notifications/notification.service.js";
 
 // Assignment lifecycle (design doc §6.4-6.5, §7.2):
 //
@@ -27,8 +29,10 @@ import { notify } from "../notifications/notification.service.js";
 // "At most one active assignment per report" is enforced by the partial
 // unique index "Assignment_one_active_per_report" (endedAt IS NULL).
 //
-// MVP: no background worker. A CLAIMED assignment past its start deadline is
-// expired lazily, right before anything that depends on it (claim, start).
+// A CLAIMED assignment past its start deadline is expired by the maintenance
+// job (runClaimMaintenance, every few minutes) and also lazily, right before
+// anything that depends on it (claim, start), so correctness never waits on
+// the job.
 
 export const CLAIM_START_WINDOW_HOURS = 24;
 
@@ -94,11 +98,15 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
           startDeadlineAt: startDeadline(),
         },
       });
-      await notify(
+      await notifyReportFollowers(
         tx,
-        [report.submittedByUserId],
-        { type: "REPORT_CLAIMED", title: `A team is taking on your report "${report.title}"`, reportId },
-        { exceptUserId: userId }
+        { id: reportId, submittedByUserId: report.submittedByUserId },
+        {
+          type: "REPORT_CLAIMED",
+          forSubmitter: `A team is taking on your report "${report.title}"`,
+          forFollowers: `A team is taking on "${report.title}"`,
+        },
+        userId
       );
       pushReportChanged(reportId);
       return assignment;
@@ -173,6 +181,20 @@ export const completeAssignment = async (
       data: { status: ReportStatus.RESOLUTION_PENDING, version: { increment: 1 } },
     });
     if (reportCount === 0) throw new Error("REPORT_INVALID_TRANSITION");
+    const report = await tx.report.findUniqueOrThrow({
+      where: { id: assignment.reportId },
+      select: { id: true, title: true, submittedByUserId: true },
+    });
+    await notifyReportFollowers(
+      tx,
+      report,
+      {
+        type: "REPORT_WORK_COMPLETED",
+        forSubmitter: `The team finished work on your report "${report.title}"; a reviewer will confirm it`,
+        forFollowers: `The team finished work on "${report.title}"`,
+      },
+      userId
+    );
 
     await tx.reportHistory.create({
       data: {
@@ -298,3 +320,68 @@ export const listOrganizationAssignments = (organizationId: string) =>
     orderBy: [{ endedAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }],
     take: 100,
   });
+
+// ------------------------------------
+// Maintenance job (src/lib/jobs.ts runs this every few minutes)
+// ------------------------------------
+//
+// 1. Expires CLAIMED assignments past their start deadline and tells the
+//    organization's coordinators that the report is free again.
+// 2. Reminds the team and coordinators once, CLAIM_REMINDER_HOURS before the
+//    deadline. `reminderSentAt` is set in the same UPDATE that selects the
+//    rows, so two workers never send the same reminder twice.
+
+export const CLAIM_REMINDER_HOURS = 4;
+
+type MaintainedAssignment = { id: string; reportId: string; organizationId: string; teamId: string; startDeadlineAt: Date };
+
+const teamUserIds = async (tx: Prisma.TransactionClient, teamId: string) =>
+  (
+    await tx.teamMembership.findMany({
+      where: { teamId, organizationMembership: { status: MembershipStatus.ACTIVE } },
+      select: { organizationMembership: { select: { userId: true } } },
+    })
+  ).map((member) => member.organizationMembership.userId);
+
+const reportTitleOf = async (tx: Prisma.TransactionClient, reportId: string) =>
+  (await tx.report.findUniqueOrThrow({ where: { id: reportId }, select: { title: true } })).title;
+
+export const runClaimMaintenance = async () => {
+  const expired = await transaction(async (tx) => {
+    const rows = await tx.$queryRaw<MaintainedAssignment[]>`
+      UPDATE "Assignment" SET "status" = 'EXPIRED', "endedAt" = now(), "updatedAt" = now()
+      WHERE "status" = 'CLAIMED' AND "startDeadlineAt" < now()
+      RETURNING "id", "reportId", "organizationId", "teamId", "startDeadlineAt"
+    `;
+    for (const row of rows) {
+      await notify(tx, await organizationUserIds(tx, [row.organizationId]), {
+        type: "ASSIGNMENT_EXPIRED",
+        title: `Your claim on "${await reportTitleOf(tx, row.reportId)}" expired before work started; the report is open again`,
+        reportId: row.reportId,
+      });
+      pushReportChanged(row.reportId);
+    }
+    return rows.length;
+  });
+
+  const reminded = await transaction(async (tx) => {
+    const rows = await tx.$queryRaw<MaintainedAssignment[]>`
+      UPDATE "Assignment" SET "reminderSentAt" = now(), "updatedAt" = now()
+      WHERE "status" = 'CLAIMED' AND "reminderSentAt" IS NULL
+        AND "startDeadlineAt" >= now()
+        AND "startDeadlineAt" < now() + make_interval(hours => ${CLAIM_REMINDER_HOURS})
+      RETURNING "id", "reportId", "organizationId", "teamId", "startDeadlineAt"
+    `;
+    for (const row of rows) {
+      const recipients = [...(await teamUserIds(tx, row.teamId)), ...(await organizationUserIds(tx, [row.organizationId]))];
+      await notify(tx, recipients, {
+        type: "ASSIGNMENT_START_REMINDER",
+        title: `Start work on "${await reportTitleOf(tx, row.reportId)}" before ${row.startDeadlineAt.toISOString().slice(11, 16)} UTC or the claim expires`,
+        reportId: row.reportId,
+      });
+    }
+    return rows.length;
+  });
+
+  return { expired, reminded };
+};

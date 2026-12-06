@@ -20,6 +20,9 @@ before(async () => {
 
 after(async () => {
   await server.close();
+  // Logging in now also stores a refresh token (cookie session).
+  await prisma.refreshToken.updateMany({ where: { user: { email: { startsWith: RUN } } }, data: { replacedById: null } });
+  await prisma.refreshToken.deleteMany({ where: { user: { email: { startsWith: RUN } } } });
   await prisma.user.deleteMany({ where: { email: { startsWith: RUN } } });
   await prisma.$disconnect();
 });

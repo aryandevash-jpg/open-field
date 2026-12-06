@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import {
+  AssignmentStatus,
   MembershipStatus,
   OrganizationRole,
   Prisma,
@@ -62,6 +63,19 @@ export const addMember = async (
     select: { id: true },
   });
   if (!user) throw new Error("USER_NOT_FOUND");
+
+  // Someone who left or was removed comes back as a fresh active membership.
+  const removed = await prisma.organizationMembership.findFirst({
+    where: { organizationId, userId: user.id, status: MembershipStatus.REMOVED },
+  });
+  if (removed) {
+    return prisma.organizationMembership.update({
+      where: { id: removed.id },
+      data: { status: MembershipStatus.ACTIVE, role: data.role },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
+  }
+
   return prisma.organizationMembership
     .create({
       data: { organizationId, userId: user.id, role: data.role },
@@ -132,6 +146,107 @@ export const addTeamMember = async (
     data: { teamId, organizationId, membershipId: membership.id, isLeader: data.isLeader },
   });
 };
+
+// ------------------------------------
+// Managing the organization, its members and teams
+// ------------------------------------
+//
+// Roles: OWNER > ADMIN > COORDINATOR > MEMBER. Managers (owner/admin) edit the
+// profile, members and teams. Only an owner can grant or take away OWNER, or
+// change/remove another owner, and the organization always keeps at least one
+// active owner. Those checks lock the organization row so two concurrent
+// demotions cannot both pass the "last owner" check.
+
+export const updateOrganization = (organizationId: string, data: { name?: string; description?: string | null }) =>
+  prisma.organization.update({ where: { id: organizationId }, data });
+
+// Owners only (checked by the controller). A deactivated organization keeps its
+// data but drops out of listings and matching; an owner can reactivate it.
+export const setOrganizationActive = (organizationId: string, isActive: boolean) =>
+  prisma.organization.update({ where: { id: organizationId }, data: { isActive } });
+
+const lockOrganization = (tx: Prisma.TransactionClient, organizationId: string) =>
+  tx.$queryRaw`SELECT "id" FROM "Organization" WHERE "id" = ${organizationId} FOR UPDATE`;
+
+const activeOwnerCount = (tx: Prisma.TransactionClient, organizationId: string) =>
+  tx.organizationMembership.count({
+    where: { organizationId, status: MembershipStatus.ACTIVE, role: OrganizationRole.OWNER },
+  });
+
+const loadTarget = async (tx: Prisma.TransactionClient, organizationId: string, userId: string) => {
+  const target = await tx.organizationMembership.findFirst({
+    where: { organizationId, userId, status: MembershipStatus.ACTIVE },
+  });
+  if (!target) throw new Error("MEMBER_NOT_FOUND");
+  return target;
+};
+
+export const changeMemberRole = (actorUserId: string, organizationId: string, userId: string, role: OrganizationRole) =>
+  transaction(async (tx) => {
+    await lockOrganization(tx, organizationId);
+    const actor = await tx.organizationMembership.findFirst({
+      where: { organizationId, userId: actorUserId, status: MembershipStatus.ACTIVE },
+    });
+    if (!actor || !managers.includes(actor.role)) throw new Error("FORBIDDEN");
+    const target = await loadTarget(tx, organizationId, userId);
+
+    const touchesOwner = role === OrganizationRole.OWNER || target.role === OrganizationRole.OWNER;
+    if (touchesOwner && actor.role !== OrganizationRole.OWNER) throw new Error("FORBIDDEN");
+    if (target.role === OrganizationRole.OWNER && role !== OrganizationRole.OWNER && (await activeOwnerCount(tx, organizationId)) <= 1) {
+      throw new Error("LAST_OWNER");
+    }
+
+    return tx.organizationMembership.update({
+      where: { id: target.id },
+      data: { role },
+      include: { user: { select: { id: true, name: true, email: true } } },
+    });
+  });
+
+// A manager removes someone, or any member leaves (userId = themselves). The
+// membership becomes REMOVED (history keeps pointing at it) and its team
+// memberships are deleted.
+export const removeMember = (actorUserId: string, organizationId: string, userId: string) =>
+  transaction(async (tx) => {
+    await lockOrganization(tx, organizationId);
+    const target = await loadTarget(tx, organizationId, userId);
+    if (actorUserId !== userId) {
+      const actor = await tx.organizationMembership.findFirst({
+        where: { organizationId, userId: actorUserId, status: MembershipStatus.ACTIVE },
+      });
+      if (!actor || !managers.includes(actor.role)) throw new Error("FORBIDDEN");
+      if (target.role === OrganizationRole.OWNER && actor.role !== OrganizationRole.OWNER) throw new Error("FORBIDDEN");
+    }
+    if (target.role === OrganizationRole.OWNER && (await activeOwnerCount(tx, organizationId)) <= 1) {
+      throw new Error("LAST_OWNER");
+    }
+
+    await tx.teamMembership.deleteMany({ where: { membershipId: target.id } });
+    await tx.organizationMembership.update({ where: { id: target.id }, data: { status: MembershipStatus.REMOVED } });
+  });
+
+// Rename and/or (de)activate. A team with an active assignment cannot be
+// deactivated: transfer or finish the work first.
+export const updateTeam = async (organizationId: string, teamId: string, data: { name?: string; isActive?: boolean }) => {
+  const team = await prisma.team.findFirst({ where: { id: teamId, organizationId } });
+  if (!team) throw new Error("TEAM_NOT_FOUND");
+  if (data.isActive === false) {
+    const activeWork = await prisma.assignment.count({
+      where: { teamId, status: { in: [AssignmentStatus.CLAIMED, AssignmentStatus.IN_PROGRESS] } },
+    });
+    if (activeWork > 0) throw new Error("TEAM_HAS_ACTIVE_WORK");
+  }
+  return prisma.team.update({ where: { id: teamId }, data }).catch((error: unknown) => {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new Error("TEAM_NAME_TAKEN", { cause: error });
+    }
+    throw error;
+  });
+};
+
+// Idempotent: removing someone who is not on the team is not an error.
+export const removeTeamMember = (organizationId: string, teamId: string, membershipId: string) =>
+  prisma.teamMembership.deleteMany({ where: { organizationId, teamId, membershipId } });
 
 // ------------------------------------
 // Category capabilities: the shared categories an organization handles

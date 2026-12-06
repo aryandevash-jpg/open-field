@@ -2,8 +2,6 @@
 // the shape { success: false, code, message }; it is thrown as ApiError so
 // pages can show the message or branch on the code.
 
-const TOKEN_KEY = "openfield.token";
-
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -15,37 +13,37 @@ export class ApiError extends Error {
   }
 }
 
-export const tokenStore = {
-  get: () => {
-    try {
-      return localStorage.getItem(TOKEN_KEY);
-    } catch {
-      return null;
-    }
-  },
-  set: (token: string | null) => {
-    try {
-      if (token) localStorage.setItem(TOKEN_KEY, token);
-      else localStorage.removeItem(TOKEN_KEY);
-    } catch {
-      /* storage unavailable: session lasts until reload */
-    }
-  },
-};
-
 type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
-export async function api<T = unknown>(method: Method, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = {};
-  const token = tokenStore.get();
-  if (token) headers.authorization = `Bearer ${token}`;
-  if (body !== undefined) headers["content-type"] = "application/json";
-
-  const response = await fetch(`/api/v1${path}`, {
+// The session lives in httpOnly cookies set by the backend (via the Next.js
+// /api proxy); page scripts never see a token. Every request sends the CSRF
+// header the backend requires on cookie-authenticated writes.
+const send = (method: Method, path: string, body?: unknown) =>
+  fetch(`/api/v1${path}`, {
     method,
-    headers,
+    credentials: "same-origin",
+    headers: { "x-openfield-csrf": "1", ...(body !== undefined ? { "content-type": "application/json" } : {}) },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
+
+// One refresh at a time, shared by every request that hit an expired cookie.
+let refreshing: Promise<boolean> | null = null;
+export const refreshSession = () => {
+  refreshing ??= send("POST", "/auth/refresh")
+    .then((response) => response.ok)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+};
+
+export async function api<T = unknown>(method: Method, path: string, body?: unknown): Promise<T> {
+  let response = await send(method, path, body);
+  // The access cookie lasts 15 minutes: refresh once and retry.
+  if (response.status === 401 && !path.startsWith("/auth/") && (await refreshSession())) {
+    response = await send(method, path, body);
+  }
   if (response.status === 204) return undefined as T;
 
   const text = await response.text();

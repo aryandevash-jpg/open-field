@@ -69,7 +69,9 @@ export const ModelName = {
   AssignmentCollaboration: 'AssignmentCollaboration',
   AssignmentCollaborationTeam: 'AssignmentCollaborationTeam',
   ReportComment: 'ReportComment',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  ReportSubscription: 'ReportSubscription',
+  RefreshToken: 'RefreshToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -281,6 +283,7 @@ export const AssignmentScalarFieldEnum = {
   completedAt: 'completedAt',
   endedAt: 'endedAt',
   completionNote: 'completionNote',
+  reminderSentAt: 'reminderSentAt',
   supersedesAssignmentId: 'supersedesAssignmentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -337,6 +340,29 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const ReportSubscriptionScalarFieldEnum = {
+  userId: 'userId',
+  reportId: 'reportId',
+  createdAt: 'createdAt'
+} as const
+
+export type ReportSubscriptionScalarFieldEnum = (typeof ReportSubscriptionScalarFieldEnum)[keyof typeof ReportSubscriptionScalarFieldEnum]
+
+
+export const RefreshTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  familyId: 'familyId',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  replacedById: 'replacedById',
+  createdAt: 'createdAt'
+} as const
+
+export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
 
 
 export const SortOrder = {

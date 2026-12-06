@@ -205,6 +205,8 @@ export type UserWhereInput = {
   submittedReports?: Prisma.ReportListRelationFilter
   reportHistory?: Prisma.ReportHistoryListRelationFilter
   claimedAssignments?: Prisma.AssignmentListRelationFilter
+  reportSubscriptions?: Prisma.ReportSubscriptionListRelationFilter
+  refreshTokens?: Prisma.RefreshTokenListRelationFilter
   invitedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   respondedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
@@ -226,6 +228,8 @@ export type UserOrderByWithRelationInput = {
   submittedReports?: Prisma.ReportOrderByRelationAggregateInput
   reportHistory?: Prisma.ReportHistoryOrderByRelationAggregateInput
   claimedAssignments?: Prisma.AssignmentOrderByRelationAggregateInput
+  reportSubscriptions?: Prisma.ReportSubscriptionOrderByRelationAggregateInput
+  refreshTokens?: Prisma.RefreshTokenOrderByRelationAggregateInput
   invitedCollaborations?: Prisma.AssignmentCollaborationOrderByRelationAggregateInput
   respondedCollaborations?: Prisma.AssignmentCollaborationOrderByRelationAggregateInput
   comments?: Prisma.ReportCommentOrderByRelationAggregateInput
@@ -250,6 +254,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   submittedReports?: Prisma.ReportListRelationFilter
   reportHistory?: Prisma.ReportHistoryListRelationFilter
   claimedAssignments?: Prisma.AssignmentListRelationFilter
+  reportSubscriptions?: Prisma.ReportSubscriptionListRelationFilter
+  refreshTokens?: Prisma.RefreshTokenListRelationFilter
   invitedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   respondedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
@@ -297,6 +303,8 @@ export type UserCreateInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -318,6 +326,8 @@ export type UserUncheckedCreateInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -339,6 +349,8 @@ export type UserUpdateInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -360,6 +372,8 @@ export type UserUncheckedUpdateInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -600,6 +614,34 @@ export type UserUpdateOneRequiredWithoutNotificationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutNotificationsInput, Prisma.UserUpdateWithoutNotificationsInput>, Prisma.UserUncheckedUpdateWithoutNotificationsInput>
 }
 
+export type UserCreateNestedOneWithoutReportSubscriptionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReportSubscriptionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportSubscriptionsInput
+  upsert?: Prisma.UserUpsertWithoutReportSubscriptionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportSubscriptionsInput, Prisma.UserUpdateWithoutReportSubscriptionsInput>, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+}
+
+export type UserCreateNestedOneWithoutRefreshTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefreshTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRefreshTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRefreshTokensInput
+  upsert?: Prisma.UserUpsertWithoutRefreshTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRefreshTokensInput, Prisma.UserUpdateWithoutRefreshTokensInput>, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>
+}
+
 export type UserCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -614,6 +656,8 @@ export type UserCreateWithoutMembershipsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -634,6 +678,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -670,6 +716,8 @@ export type UserUpdateWithoutMembershipsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -690,6 +738,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -710,6 +760,8 @@ export type UserCreateWithoutCreatedTeamsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -730,6 +782,8 @@ export type UserUncheckedCreateWithoutCreatedTeamsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -766,6 +820,8 @@ export type UserUpdateWithoutCreatedTeamsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -786,6 +842,8 @@ export type UserUncheckedUpdateWithoutCreatedTeamsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -806,6 +864,8 @@ export type UserCreateWithoutCreatedEventsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -826,6 +886,8 @@ export type UserUncheckedCreateWithoutCreatedEventsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -862,6 +924,8 @@ export type UserUpdateWithoutCreatedEventsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -882,6 +946,8 @@ export type UserUncheckedUpdateWithoutCreatedEventsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -902,6 +968,8 @@ export type UserCreateWithoutReviewedParticipationsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -922,6 +990,8 @@ export type UserUncheckedCreateWithoutReviewedParticipationsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -958,6 +1028,8 @@ export type UserUpdateWithoutReviewedParticipationsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -978,6 +1050,8 @@ export type UserUncheckedUpdateWithoutReviewedParticipationsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -998,6 +1072,8 @@ export type UserCreateWithoutSubmittedReportsInput = {
   reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1018,6 +1094,8 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1054,6 +1132,8 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1074,6 +1154,8 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1094,6 +1176,8 @@ export type UserCreateWithoutReportHistoryInput = {
   reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1114,6 +1198,8 @@ export type UserUncheckedCreateWithoutReportHistoryInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1150,6 +1236,8 @@ export type UserUpdateWithoutReportHistoryInput = {
   reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1170,6 +1258,8 @@ export type UserUncheckedUpdateWithoutReportHistoryInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1190,6 +1280,8 @@ export type UserCreateWithoutClaimedAssignmentsInput = {
   reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1210,6 +1302,8 @@ export type UserUncheckedCreateWithoutClaimedAssignmentsInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1246,6 +1340,8 @@ export type UserUpdateWithoutClaimedAssignmentsInput = {
   reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1266,6 +1362,8 @@ export type UserUncheckedUpdateWithoutClaimedAssignmentsInput = {
   reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1287,6 +1385,8 @@ export type UserCreateWithoutInvitedCollaborationsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1307,6 +1407,8 @@ export type UserUncheckedCreateWithoutInvitedCollaborationsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1332,6 +1434,8 @@ export type UserCreateWithoutRespondedCollaborationsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1352,6 +1456,8 @@ export type UserUncheckedCreateWithoutRespondedCollaborationsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1388,6 +1494,8 @@ export type UserUpdateWithoutInvitedCollaborationsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1408,6 +1516,8 @@ export type UserUncheckedUpdateWithoutInvitedCollaborationsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1439,6 +1549,8 @@ export type UserUpdateWithoutRespondedCollaborationsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1459,6 +1571,8 @@ export type UserUncheckedUpdateWithoutRespondedCollaborationsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1479,6 +1593,8 @@ export type UserCreateWithoutCommentsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1499,6 +1615,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1535,6 +1653,8 @@ export type UserUpdateWithoutCommentsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1555,6 +1675,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1575,6 +1697,8 @@ export type UserCreateWithoutNotificationsInput = {
   submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1595,6 +1719,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1631,6 +1757,8 @@ export type UserUpdateWithoutNotificationsInput = {
   submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1651,9 +1779,219 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
+}
+
+export type UserCreateWithoutReportSubscriptionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReportSubscriptionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+}
+
+export type UserUpsertWithoutReportSubscriptionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReportSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReportSubscriptionsInput, Prisma.UserUncheckedCreateWithoutReportSubscriptionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReportSubscriptionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReportSubscriptionsInput, Prisma.UserUncheckedUpdateWithoutReportSubscriptionsInput>
+}
+
+export type UserUpdateWithoutReportSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRefreshTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRefreshTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRefreshTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>
+}
+
+export type UserUpsertWithoutRefreshTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRefreshTokensInput, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRefreshTokensInput, Prisma.UserUncheckedCreateWithoutRefreshTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRefreshTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRefreshTokensInput, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>
+}
+
+export type UserUpdateWithoutRefreshTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRefreshTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1669,6 +2007,8 @@ export type UserCountOutputType = {
   submittedReports: number
   reportHistory: number
   claimedAssignments: number
+  reportSubscriptions: number
+  refreshTokens: number
   invitedCollaborations: number
   respondedCollaborations: number
   comments: number
@@ -1683,6 +2023,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   submittedReports?: boolean | UserCountOutputTypeCountSubmittedReportsArgs
   reportHistory?: boolean | UserCountOutputTypeCountReportHistoryArgs
   claimedAssignments?: boolean | UserCountOutputTypeCountClaimedAssignmentsArgs
+  reportSubscriptions?: boolean | UserCountOutputTypeCountReportSubscriptionsArgs
+  refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs
   invitedCollaborations?: boolean | UserCountOutputTypeCountInvitedCollaborationsArgs
   respondedCollaborations?: boolean | UserCountOutputTypeCountRespondedCollaborationsArgs
   comments?: boolean | UserCountOutputTypeCountCommentsArgs
@@ -1751,6 +2093,20 @@ export type UserCountOutputTypeCountClaimedAssignmentsArgs<ExtArgs extends runti
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountReportSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportSubscriptionWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRefreshTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RefreshTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountInvitedCollaborationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AssignmentCollaborationWhereInput
 }
@@ -1792,6 +2148,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   submittedReports?: boolean | Prisma.User$submittedReportsArgs<ExtArgs>
   reportHistory?: boolean | Prisma.User$reportHistoryArgs<ExtArgs>
   claimedAssignments?: boolean | Prisma.User$claimedAssignmentsArgs<ExtArgs>
+  reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
+  refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
   invitedCollaborations?: boolean | Prisma.User$invitedCollaborationsArgs<ExtArgs>
   respondedCollaborations?: boolean | Prisma.User$respondedCollaborationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
@@ -1838,6 +2196,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   submittedReports?: boolean | Prisma.User$submittedReportsArgs<ExtArgs>
   reportHistory?: boolean | Prisma.User$reportHistoryArgs<ExtArgs>
   claimedAssignments?: boolean | Prisma.User$claimedAssignmentsArgs<ExtArgs>
+  reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
+  refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
   invitedCollaborations?: boolean | Prisma.User$invitedCollaborationsArgs<ExtArgs>
   respondedCollaborations?: boolean | Prisma.User$respondedCollaborationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
@@ -1857,6 +2217,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     submittedReports: Prisma.$ReportPayload<ExtArgs>[]
     reportHistory: Prisma.$ReportHistoryPayload<ExtArgs>[]
     claimedAssignments: Prisma.$AssignmentPayload<ExtArgs>[]
+    reportSubscriptions: Prisma.$ReportSubscriptionPayload<ExtArgs>[]
+    refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
     invitedCollaborations: Prisma.$AssignmentCollaborationPayload<ExtArgs>[]
     respondedCollaborations: Prisma.$AssignmentCollaborationPayload<ExtArgs>[]
     comments: Prisma.$ReportCommentPayload<ExtArgs>[]
@@ -2271,6 +2633,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   submittedReports<T extends Prisma.User$submittedReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$submittedReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportHistory<T extends Prisma.User$reportHistoryArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportHistoryArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   claimedAssignments<T extends Prisma.User$claimedAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$claimedAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reportSubscriptions<T extends Prisma.User$reportSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  refreshTokens<T extends Prisma.User$refreshTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitedCollaborations<T extends Prisma.User$invitedCollaborationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invitedCollaborationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentCollaborationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   respondedCollaborations<T extends Prisma.User$respondedCollaborationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$respondedCollaborationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentCollaborationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.User$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2869,6 +3233,54 @@ export type User$claimedAssignmentsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.AssignmentScalarFieldEnum | Prisma.AssignmentScalarFieldEnum[]
+}
+
+/**
+ * User.reportSubscriptions
+ */
+export type User$reportSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReportSubscription
+   */
+  select?: Prisma.ReportSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReportSubscription
+   */
+  omit?: Prisma.ReportSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.ReportSubscriptionWhereInput
+  orderBy?: Prisma.ReportSubscriptionOrderByWithRelationInput | Prisma.ReportSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.ReportSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportSubscriptionScalarFieldEnum | Prisma.ReportSubscriptionScalarFieldEnum[]
+}
+
+/**
+ * User.refreshTokens
+ */
+export type User$refreshTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RefreshToken
+   */
+  select?: Prisma.RefreshTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RefreshToken
+   */
+  omit?: Prisma.RefreshTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefreshTokenInclude<ExtArgs> | null
+  where?: Prisma.RefreshTokenWhereInput
+  orderBy?: Prisma.RefreshTokenOrderByWithRelationInput | Prisma.RefreshTokenOrderByWithRelationInput[]
+  cursor?: Prisma.RefreshTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RefreshTokenScalarFieldEnum | Prisma.RefreshTokenScalarFieldEnum[]
 }
 
 /**

@@ -9,7 +9,12 @@ import {
   createTeamSchema,
   organizationParamsSchema,
   serviceAreaParamsSchema,
+  memberParamsSchema,
+  teamMemberParamsSchema,
   teamParamsSchema,
+  updateMemberSchema,
+  updateOrganizationSchema,
+  updateTeamSchema,
 } from "./organization.schema.js";
 import * as organizationService from "./organization.service.js";
 import { listOrganizationAssignments } from "../assignments/assignment.service.js";
@@ -45,6 +50,49 @@ export const addTeamMember = async (req: AuthenticatedRequest, res: Response) =>
   await organizationService.requireOrganizationManager(req.auth!.userId, organizationId);
   const teamMembership = await organizationService.addTeamMember(organizationId, teamId, data);
   res.status(201).json({ success: true, data: teamMembership });
+};
+
+export const updateOrganization = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId } = organizationParamsSchema.parse(req.params);
+  const data = updateOrganizationSchema.parse(req.body);
+  await organizationService.requireOrganizationManager(req.auth!.userId, organizationId);
+  res.status(200).json({ success: true, data: await organizationService.updateOrganization(organizationId, data) });
+};
+
+const setActive = (isActive: boolean) => async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId } = organizationParamsSchema.parse(req.params);
+  const membership = await organizationService.requireOrganizationMember(req.auth!.userId, organizationId);
+  if (membership.role !== "OWNER") throw new Error("FORBIDDEN");
+  res.status(200).json({ success: true, data: await organizationService.setOrganizationActive(organizationId, isActive) });
+};
+export const deactivateOrganization = setActive(false);
+export const reactivateOrganization = setActive(true);
+
+export const updateMember = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId, userId } = memberParamsSchema.parse(req.params);
+  const { role } = updateMemberSchema.parse(req.body);
+  const membership = await organizationService.changeMemberRole(req.auth!.userId, organizationId, userId, role);
+  res.status(200).json({ success: true, data: membership });
+};
+
+export const removeMember = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId, userId } = memberParamsSchema.parse(req.params);
+  await organizationService.removeMember(req.auth!.userId, organizationId, userId);
+  res.status(204).send();
+};
+
+export const updateTeam = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId, teamId } = teamParamsSchema.parse(req.params);
+  const data = updateTeamSchema.parse(req.body);
+  await organizationService.requireOrganizationManager(req.auth!.userId, organizationId);
+  res.status(200).json({ success: true, data: await organizationService.updateTeam(organizationId, teamId, data) });
+};
+
+export const removeTeamMember = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId, teamId, membershipId } = teamMemberParamsSchema.parse(req.params);
+  await organizationService.requireOrganizationManager(req.auth!.userId, organizationId);
+  await organizationService.removeTeamMember(organizationId, teamId, membershipId);
+  res.status(204).send();
 };
 
 export const listCategoryCapabilities = async (req: AuthenticatedRequest, res: Response) => {

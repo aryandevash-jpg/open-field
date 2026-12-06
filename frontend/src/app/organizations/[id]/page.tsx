@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
 import { CollaborationPanel } from "@/components/CollaborationPanel";
 import { AreaDrawer, OverviewMap } from "@/components/maps";
 import { ReportList } from "@/components/ReportList";
-import { Badge, Button, Card, Empty, ErrorText, Field, Input, Loading, PageHeader, Select, Tabs } from "@/components/ui";
+import { Badge, Button, Card, Empty, ErrorText, Field, Input, LinkButton, Loading, PageHeader, Select, Tabs, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
 import { formatDate, useAction, useApi } from "@/lib/hooks";
@@ -17,13 +17,14 @@ import {
   type Capability,
   type Category,
   type Collaboration,
+  type Event,
   type LatLng,
   type OrganizationDetail,
   type Report,
   type ServiceArea,
 } from "@/lib/types";
 
-type Tab = "people" | "categories" | "areas" | "opportunities" | "work" | "collaborations";
+type Tab = "people" | "categories" | "areas" | "opportunities" | "work" | "collaborations" | "events" | "settings";
 
 export default function OrganizationPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,7 +32,7 @@ export default function OrganizationPage() {
   const org = useApi<OrganizationDetail>(user ? `/organizations/${id}` : null);
   const [tab, setTab] = useState<Tab>("opportunities");
 
-  if (!user || org.loading) return <Loading />;
+  if (!user || (org.loading && !org.data)) return <Loading />;
   if (org.error || !org.data) return <ErrorText>{org.error ?? "Organization not found"}</ErrorText>;
 
   const o = org.data;
@@ -51,9 +52,13 @@ export default function OrganizationPage() {
           { id: "people", label: "Members & teams" },
           { id: "categories", label: "Categories" },
           { id: "areas", label: "Service areas" },
+          { id: "events", label: "Events" },
+          ...(isManager ? [{ id: "settings" as const, label: "Settings" }] : []),
         ]}
       />
-      {tab === "people" && <PeopleTab org={o} isManager={isManager} onChanged={org.reload} />}
+      {tab === "people" && <PeopleTab org={o} myUserId={user.id} isManager={isManager} onChanged={org.reload} />}
+      {tab === "events" && <EventsTab orgId={o.id} isManager={isManager} />}
+      {tab === "settings" && isManager && <SettingsTab org={o} onChanged={org.reload} />}
       {tab === "categories" && <CategoriesTab orgId={o.id} isManager={isManager} />}
       {tab === "areas" && <AreasTab orgId={o.id} isManager={isManager} />}
       {tab === "opportunities" && <OpportunitiesTab orgId={o.id} isCoordinator={isCoordinator} />}
@@ -63,35 +68,94 @@ export default function OrganizationPage() {
   );
 }
 
-function PeopleTab({ org, isManager, onChanged }: { org: OrganizationDetail; isManager: boolean; onChanged: () => Promise<void> }) {
+const ROLE_OPTIONS = ["OWNER", "ADMIN", "COORDINATOR", "MEMBER"] as const;
+
+function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationDetail; myUserId: string; isManager: boolean; onChanged: () => Promise<void> }) {
+  const router = useRouter();
   const { busy, error, run } = useAction();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("MEMBER");
   const [teamName, setTeamName] = useState("");
   const [teamPick, setTeamPick] = useState<Record<string, string>>({});
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const isOwner = org.myRole === "OWNER";
+  const act = (fn: () => Promise<unknown>) => run(async () => {
+    await fn();
+    await onChanged();
+  });
 
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <Card title={`Members (${org.memberships.length})`}>
         <ul className="mb-3 divide-y divide-slate-100">
-          {org.memberships.map((m) => (
-            <li key={m.id} className="flex justify-between py-2 text-sm">
-              <span>
-                {m.user.name} <span className="text-xs text-slate-500">{m.user.email}</span>
-              </span>
-              <span className="text-xs text-slate-500">{m.role.toLowerCase()}</span>
-            </li>
-          ))}
+          {org.memberships.map((m) => {
+            const isMe = m.user.id === myUserId;
+            // Only owners change or remove owners; admins manage everyone else.
+            const canManage = isManager && !isMe && (isOwner || m.role !== "OWNER");
+            return (
+              <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <span className="min-w-0">
+                  <span className="font-medium text-slate-900">{m.user.name}</span>
+                  {isMe && <span className="ml-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-xs text-emerald-800">you</span>}
+                  <span className="block truncate text-xs text-slate-500">{m.user.email}</span>
+                </span>
+                <span className="flex items-center gap-2">
+                  {canManage ? (
+                    <select
+                      aria-label={`Role of ${m.user.name}`}
+                      value={m.role}
+                      disabled={busy}
+                      onChange={(e) => void act(() => api("PATCH", `/organizations/${org.id}/members/${m.user.id}`, { role: e.target.value }))}
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs"
+                    >
+                      {ROLE_OPTIONS.filter((r) => isOwner || r !== "OWNER").map((r) => (
+                        <option key={r} value={r}>
+                          {r.toLowerCase()}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <Badge status={m.role} />
+                  )}
+                  {canManage && (
+                    <Button
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        if (confirm(`Remove ${m.user.name} from ${org.name}?`)) void act(() => api("DELETE", `/organizations/${org.id}/members/${m.user.id}`));
+                      }}
+                    >
+                      Remove
+                    </Button>
+                  )}
+                  {isMe && (
+                    <Button
+                      variant="ghost"
+                      disabled={busy}
+                      onClick={() => {
+                        if (!confirm(`Leave ${org.name}?`)) return;
+                        void run(async () => {
+                          await api("DELETE", `/organizations/${org.id}/members/${myUserId}`);
+                          router.push("/organizations");
+                        });
+                      }}
+                    >
+                      Leave
+                    </Button>
+                  )}
+                </span>
+              </li>
+            );
+          })}
         </ul>
         {isManager && (
           <form
             className="flex flex-wrap items-end gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
+              void act(async () => {
                 await api("POST", `/organizations/${org.id}/members`, { email, role });
                 setEmail("");
-                await onChanged();
               });
             }}
           >
@@ -116,26 +180,79 @@ function PeopleTab({ org, isManager, onChanged }: { org: OrganizationDetail; isM
         )}
       </Card>
       <Card title={`Teams (${org.teams.length})`}>
-        {org.teams.length === 0 && <Empty>No teams yet. Teams are what you assign to reports.</Empty>}
+        {org.teams.length === 0 && <Empty icon="👥">No teams yet. Teams are what you assign to reports.</Empty>}
         <ul className="mb-3 space-y-3">
           {org.teams.map((t) => {
             const inTeam = new Set(t.memberships.map((tm) => tm.organizationMembership.id));
             const candidates = org.memberships.filter((m) => !inTeam.has(m.id));
             return (
-              <li key={t.id} className="rounded-md border border-slate-200 p-2">
-                <p className="text-sm font-medium">{t.name}</p>
-                <p className="text-xs text-slate-500">
-                  {t.memberships.length ? t.memberships.map((tm) => tm.organizationMembership.user.name).join(", ") : "No members yet"}
-                </p>
+              <li key={t.id} className="rounded-xl border border-slate-200 p-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {renaming?.id === t.id ? (
+                    <form
+                      className="flex flex-1 gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        void act(async () => {
+                          await api("PATCH", `/organizations/${org.id}/teams/${t.id}`, { name: renaming.name });
+                          setRenaming(null);
+                        });
+                      }}
+                    >
+                      <Input required minLength={2} value={renaming.name} onChange={(e) => setRenaming({ id: t.id, name: e.target.value })} />
+                      <Button type="submit" variant="secondary" disabled={busy}>
+                        Save
+                      </Button>
+                      <Button type="button" variant="ghost" onClick={() => setRenaming(null)}>
+                        Cancel
+                      </Button>
+                    </form>
+                  ) : (
+                    <p className="font-medium text-slate-900">{t.name}</p>
+                  )}
+                  {isManager && renaming?.id !== t.id && (
+                    <span className="flex gap-1">
+                      <Button variant="ghost" onClick={() => setRenaming({ id: t.id, name: t.name })}>
+                        Rename
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => {
+                          if (confirm(`Deactivate team ${t.name}? It will no longer be offered for new work.`)) {
+                            void act(() => api("PATCH", `/organizations/${org.id}/teams/${t.id}`, { isActive: false }));
+                          }
+                        }}
+                      >
+                        Deactivate
+                      </Button>
+                    </span>
+                  )}
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {t.memberships.length === 0 && <span className="text-xs text-slate-500">No members yet</span>}
+                  {t.memberships.map((tm) => (
+                    <span key={tm.id} className="inline-flex items-center gap-1 rounded-full bg-slate-100 py-0.5 pl-2.5 pr-1 text-xs text-slate-700">
+                      {tm.organizationMembership.user.name}
+                      {isManager && (
+                        <button
+                          type="button"
+                          aria-label={`Remove ${tm.organizationMembership.user.name} from ${t.name}`}
+                          onClick={() => void act(() => api("DELETE", `/organizations/${org.id}/teams/${t.id}/members/${tm.organizationMembership.id}`))}
+                          className="flex h-4 w-4 items-center justify-center rounded-full text-slate-500 hover:bg-slate-300 hover:text-slate-800"
+                        >
+                          ×
+                        </button>
+                      )}
+                    </span>
+                  ))}
+                </div>
                 {isManager && candidates.length > 0 && (
                   <form
                     className="mt-2 flex gap-2"
                     onSubmit={(event) => {
                       event.preventDefault();
-                      void run(async () => {
-                        await api("POST", `/organizations/${org.id}/teams/${t.id}/members`, { membershipId: teamPick[t.id] });
-                        await onChanged();
-                      });
+                      void act(() => api("POST", `/organizations/${org.id}/teams/${t.id}/members`, { membershipId: teamPick[t.id] }));
                     }}
                   >
                     <Select required value={teamPick[t.id] ?? ""} onChange={(e) => setTeamPick({ ...teamPick, [t.id]: e.target.value })}>
@@ -160,10 +277,9 @@ function PeopleTab({ org, isManager, onChanged }: { org: OrganizationDetail; isM
             className="flex items-end gap-2"
             onSubmit={(event) => {
               event.preventDefault();
-              void run(async () => {
+              void act(async () => {
                 await api("POST", `/organizations/${org.id}/teams`, { name: teamName });
                 setTeamName("");
-                await onChanged();
               });
             }}
           >
@@ -182,6 +298,98 @@ function PeopleTab({ org, isManager, onChanged }: { org: OrganizationDetail; isM
         <ErrorText>{error}</ErrorText>
       </div>
     </div>
+  );
+}
+
+function SettingsTab({ org, onChanged }: { org: OrganizationDetail; onChanged: () => Promise<void> }) {
+  const router = useRouter();
+  const { busy, error, run } = useAction();
+  const [name, setName] = useState(org.name);
+  const [description, setDescription] = useState(org.description ?? "");
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <Card title="Profile">
+        <form
+          className="space-y-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setSaved(false);
+            void run(async () => {
+              await api("PATCH", `/organizations/${org.id}`, { name, description: description || null });
+              await onChanged();
+              setSaved(true);
+            });
+          }}
+        >
+          <Field label="Name">
+            <Input required minLength={2} value={name} onChange={(e) => setName(e.target.value)} />
+          </Field>
+          <Field label="Description">
+            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
+          <div className="flex items-center gap-3">
+            <Button type="submit" disabled={busy}>
+              Save
+            </Button>
+            {saved && <span className="text-sm text-emerald-700">Saved</span>}
+          </div>
+        </form>
+      </Card>
+      {org.myRole === "OWNER" && (
+        <Card title="Deactivate organization">
+          <p className="text-sm text-slate-600">
+            Deactivating hides the organization from listings and stops new reports from being offered to it. Its history is kept and an owner can
+            reactivate it.
+          </p>
+          <Button
+            variant="danger"
+            className="mt-3"
+            disabled={busy}
+            onClick={() => {
+              if (!confirm(`Deactivate ${org.name}?`)) return;
+              void run(async () => {
+                await api("POST", `/organizations/${org.id}/deactivate`);
+                router.push("/organizations");
+              });
+            }}
+          >
+            Deactivate
+          </Button>
+        </Card>
+      )}
+      <div className="md:col-span-2">
+        <ErrorText>{error}</ErrorText>
+      </div>
+    </div>
+  );
+}
+
+function EventsTab({ orgId, isManager }: { orgId: string; isManager: boolean }) {
+  const events = useApi<Event[]>(`/events?organizationId=${orgId}`);
+  return (
+    <Card title="Events hosted by this organization" actions={isManager && <LinkButton href="/events">New event</LinkButton>}>
+      {!events.data ? (
+        <Loading />
+      ) : events.data.length === 0 ? (
+        <Empty icon="📅">No events yet.</Empty>
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {events.data.map((ev) => (
+            <li key={ev.id}>
+              <Link href={`/events/${ev.id}`} className="flex items-center justify-between gap-3 px-1 py-2.5 hover:bg-slate-50">
+                <span>
+                  <span className="block text-sm font-medium text-slate-900">{ev.title}</span>
+                  <span className="text-xs text-slate-500">{formatDate(ev.startsAt)}</span>
+                </span>
+                <Badge status={ev.status} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   );
 }
 

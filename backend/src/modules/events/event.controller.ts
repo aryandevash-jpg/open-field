@@ -2,8 +2,11 @@ import type { Response } from "express";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import { requireOrganizationManager, requireOrganizationMember } from "../organizations/organization.service.js";
 import { listEventReports } from "../reports/report.service.js";
+import { EventStatus } from "../../generated/prisma/client.js";
+import { getActiveMembership } from "../organizations/organization.service.js";
 import {
   createEventSchema,
+  listEventsSchema,
   eventParamsSchema,
   participationParamsSchema,
   participationRequestSchema,
@@ -13,13 +16,25 @@ import * as eventService from "./event.service.js";
 
 // Errors propagate to the central error handler.
 
-export const listEvents = async (_req: AuthenticatedRequest, res: Response) => {
+// Without a filter: active events. With organizationId: all of that
+// organization's events, drafts included (members only).
+export const listEvents = async (req: AuthenticatedRequest, res: Response) => {
+  const { organizationId } = listEventsSchema.parse(req.query);
+  if (organizationId) {
+    await requireOrganizationMember(req.auth!.userId, organizationId);
+    return res.status(200).json({ success: true, data: await eventService.listOrganizationEvents(organizationId) });
+  }
   res.status(200).json({ success: true, data: await eventService.listActiveEvents() });
 };
 
+// Drafts look like unknown events to anyone outside the host organization.
 export const getEvent = async (req: AuthenticatedRequest, res: Response) => {
   const { eventId } = eventParamsSchema.parse(req.params);
-  res.status(200).json({ success: true, data: await eventService.getEvent(eventId) });
+  const event = await eventService.getEvent(eventId);
+  if (event.status === EventStatus.DRAFT && !(await getActiveMembership(req.auth!.userId, event.hostOrganizationId))) {
+    throw new Error("EVENT_NOT_FOUND");
+  }
+  res.status(200).json({ success: true, data: event });
 };
 
 export const createEvent = async (req: AuthenticatedRequest, res: Response) => {
@@ -34,6 +49,21 @@ export const updateEvent = async (req: AuthenticatedRequest, res: Response) => {
   const data = updateEventSchema.parse(req.body);
   await requireOrganizationManager(req.auth!.userId, await eventService.getEventHostId(eventId));
   res.status(200).json({ success: true, data: await eventService.updateEvent(eventId, data) });
+};
+
+const hostCommand = (run: (eventId: string) => Promise<unknown>) => async (req: AuthenticatedRequest, res: Response) => {
+  const { eventId } = eventParamsSchema.parse(req.params);
+  await requireOrganizationManager(req.auth!.userId, await eventService.getEventHostId(eventId));
+  res.status(200).json({ success: true, data: await run(eventId) });
+};
+export const publishEvent = hostCommand(eventService.publishEvent);
+export const cancelEvent = hostCommand(eventService.cancelEvent);
+
+export const removeParticipant = async (req: AuthenticatedRequest, res: Response) => {
+  const { eventId, organizationId } = participationParamsSchema.parse(req.params);
+  await requireOrganizationManager(req.auth!.userId, await eventService.getEventHostId(eventId));
+  const participation = await eventService.removeParticipant(eventId, organizationId, req.auth!.userId);
+  res.status(200).json({ success: true, data: participation });
 };
 
 export const completeEvent = async (req: AuthenticatedRequest, res: Response) => {

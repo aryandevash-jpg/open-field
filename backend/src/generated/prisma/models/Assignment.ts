@@ -36,6 +36,7 @@ export type AssignmentMinAggregateOutputType = {
   completedAt: Date | null
   endedAt: Date | null
   completionNote: string | null
+  reminderSentAt: Date | null
   supersedesAssignmentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -53,6 +54,7 @@ export type AssignmentMaxAggregateOutputType = {
   completedAt: Date | null
   endedAt: Date | null
   completionNote: string | null
+  reminderSentAt: Date | null
   supersedesAssignmentId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -70,6 +72,7 @@ export type AssignmentCountAggregateOutputType = {
   completedAt: number
   endedAt: number
   completionNote: number
+  reminderSentAt: number
   supersedesAssignmentId: number
   createdAt: number
   updatedAt: number
@@ -89,6 +92,7 @@ export type AssignmentMinAggregateInputType = {
   completedAt?: true
   endedAt?: true
   completionNote?: true
+  reminderSentAt?: true
   supersedesAssignmentId?: true
   createdAt?: true
   updatedAt?: true
@@ -106,6 +110,7 @@ export type AssignmentMaxAggregateInputType = {
   completedAt?: true
   endedAt?: true
   completionNote?: true
+  reminderSentAt?: true
   supersedesAssignmentId?: true
   createdAt?: true
   updatedAt?: true
@@ -123,6 +128,7 @@ export type AssignmentCountAggregateInputType = {
   completedAt?: true
   endedAt?: true
   completionNote?: true
+  reminderSentAt?: true
   supersedesAssignmentId?: true
   createdAt?: true
   updatedAt?: true
@@ -213,6 +219,7 @@ export type AssignmentGroupByOutputType = {
   completedAt: Date | null
   endedAt: Date | null
   completionNote: string | null
+  reminderSentAt: Date | null
   supersedesAssignmentId: string | null
   createdAt: Date
   updatedAt: Date
@@ -251,6 +258,7 @@ export type AssignmentWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   endedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   completionNote?: Prisma.StringNullableFilter<"Assignment"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   supersedesAssignmentId?: Prisma.StringNullableFilter<"Assignment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
@@ -275,6 +283,7 @@ export type AssignmentOrderByWithRelationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   supersedesAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -303,6 +312,7 @@ export type AssignmentWhereUniqueInput = Prisma.AtLeast<{
   completedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   endedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   completionNote?: Prisma.StringNullableFilter<"Assignment"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
   supersedes?: Prisma.XOR<Prisma.AssignmentNullableScalarRelationFilter, Prisma.AssignmentWhereInput> | null
@@ -326,6 +336,7 @@ export type AssignmentOrderByWithAggregationInput = {
   completedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   endedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   completionNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrderInput | Prisma.SortOrder
   supersedesAssignmentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -349,6 +360,7 @@ export type AssignmentScalarWhereWithAggregatesInput = {
   completedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Assignment"> | Date | string | null
   endedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Assignment"> | Date | string | null
   completionNote?: Prisma.StringNullableWithAggregatesFilter<"Assignment"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Assignment"> | Date | string | null
   supersedesAssignmentId?: Prisma.StringNullableWithAggregatesFilter<"Assignment"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Assignment"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Assignment"> | Date | string
@@ -362,6 +374,7 @@ export type AssignmentCreateInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -385,6 +398,7 @@ export type AssignmentUncheckedCreateInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -400,6 +414,7 @@ export type AssignmentUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -423,6 +438,7 @@ export type AssignmentUncheckedUpdateInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -442,6 +458,7 @@ export type AssignmentCreateManyInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -455,6 +472,7 @@ export type AssignmentUpdateManyMutationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -471,6 +489,7 @@ export type AssignmentUncheckedUpdateManyInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -503,6 +522,7 @@ export type AssignmentCountOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
   completionNote?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   supersedesAssignmentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -520,6 +540,7 @@ export type AssignmentMaxOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
   completionNote?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   supersedesAssignmentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -537,6 +558,7 @@ export type AssignmentMinOrderByAggregateInput = {
   completedAt?: Prisma.SortOrder
   endedAt?: Prisma.SortOrder
   completionNote?: Prisma.SortOrder
+  reminderSentAt?: Prisma.SortOrder
   supersedesAssignmentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -775,6 +797,7 @@ export type AssignmentCreateWithoutClaimedByInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -796,6 +819,7 @@ export type AssignmentUncheckedCreateWithoutClaimedByInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -844,6 +868,7 @@ export type AssignmentScalarWhereInput = {
   completedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   endedAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   completionNote?: Prisma.StringNullableFilter<"Assignment"> | string | null
+  reminderSentAt?: Prisma.DateTimeNullableFilter<"Assignment"> | Date | string | null
   supersedesAssignmentId?: Prisma.StringNullableFilter<"Assignment"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Assignment"> | Date | string
@@ -857,6 +882,7 @@ export type AssignmentCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -878,6 +904,7 @@ export type AssignmentUncheckedCreateWithoutOrganizationInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -919,6 +946,7 @@ export type AssignmentCreateWithoutTeamInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -939,6 +967,7 @@ export type AssignmentUncheckedCreateWithoutTeamInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -980,6 +1009,7 @@ export type AssignmentCreateWithoutReportInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -1001,6 +1031,7 @@ export type AssignmentUncheckedCreateWithoutReportInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1042,6 +1073,7 @@ export type AssignmentCreateWithoutSupersededByInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -1064,6 +1096,7 @@ export type AssignmentUncheckedCreateWithoutSupersededByInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1083,6 +1116,7 @@ export type AssignmentCreateWithoutSupersedesInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.AssignmentCreateNestedOneWithoutSupersedesInput
@@ -1105,6 +1139,7 @@ export type AssignmentUncheckedCreateWithoutSupersedesInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededBy?: Prisma.AssignmentUncheckedCreateNestedOneWithoutSupersedesInput
@@ -1135,6 +1170,7 @@ export type AssignmentUpdateWithoutSupersededByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1157,6 +1193,7 @@ export type AssignmentUncheckedUpdateWithoutSupersededByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1182,6 +1219,7 @@ export type AssignmentUpdateWithoutSupersedesInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.AssignmentUpdateOneWithoutSupersedesNestedInput
@@ -1204,6 +1242,7 @@ export type AssignmentUncheckedUpdateWithoutSupersedesInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededBy?: Prisma.AssignmentUncheckedUpdateOneWithoutSupersedesNestedInput
@@ -1218,6 +1257,7 @@ export type AssignmentCreateWithoutCollaborationsInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   supersedes?: Prisma.AssignmentCreateNestedOneWithoutSupersededByInput
@@ -1240,6 +1280,7 @@ export type AssignmentUncheckedCreateWithoutCollaborationsInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1270,6 +1311,7 @@ export type AssignmentUpdateWithoutCollaborationsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1292,6 +1334,7 @@ export type AssignmentUncheckedUpdateWithoutCollaborationsInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1309,6 +1352,7 @@ export type AssignmentCreateManyClaimedByInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1322,6 +1366,7 @@ export type AssignmentUpdateWithoutClaimedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1343,6 +1388,7 @@ export type AssignmentUncheckedUpdateWithoutClaimedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1361,6 +1407,7 @@ export type AssignmentUncheckedUpdateManyWithoutClaimedByInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1377,6 +1424,7 @@ export type AssignmentCreateManyOrganizationInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1390,6 +1438,7 @@ export type AssignmentUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1411,6 +1460,7 @@ export type AssignmentUncheckedUpdateWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1429,6 +1479,7 @@ export type AssignmentUncheckedUpdateManyWithoutOrganizationInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1444,6 +1495,7 @@ export type AssignmentCreateManyTeamInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1457,6 +1509,7 @@ export type AssignmentUpdateWithoutTeamInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1477,6 +1530,7 @@ export type AssignmentUncheckedUpdateWithoutTeamInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1494,6 +1548,7 @@ export type AssignmentUncheckedUpdateManyWithoutTeamInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1507,6 +1562,7 @@ export type AssignmentUpdateWithoutReportInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersedes?: Prisma.AssignmentUpdateOneWithoutSupersededByNestedInput
@@ -1528,6 +1584,7 @@ export type AssignmentUncheckedUpdateWithoutReportInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1546,6 +1603,7 @@ export type AssignmentCreateManyReportInput = {
   completedAt?: Date | string | null
   endedAt?: Date | string | null
   completionNote?: string | null
+  reminderSentAt?: Date | string | null
   supersedesAssignmentId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1562,6 +1620,7 @@ export type AssignmentUncheckedUpdateManyWithoutReportInput = {
   completedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   endedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   completionNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reminderSentAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   supersedesAssignmentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1610,6 +1669,7 @@ export type AssignmentSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   completedAt?: boolean
   endedAt?: boolean
   completionNote?: boolean
+  reminderSentAt?: boolean
   supersedesAssignmentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1635,6 +1695,7 @@ export type AssignmentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   completedAt?: boolean
   endedAt?: boolean
   completionNote?: boolean
+  reminderSentAt?: boolean
   supersedesAssignmentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1657,6 +1718,7 @@ export type AssignmentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   completedAt?: boolean
   endedAt?: boolean
   completionNote?: boolean
+  reminderSentAt?: boolean
   supersedesAssignmentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1679,12 +1741,13 @@ export type AssignmentSelectScalar = {
   completedAt?: boolean
   endedAt?: boolean
   completionNote?: boolean
+  reminderSentAt?: boolean
   supersedesAssignmentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "organizationId" | "teamId" | "claimedByUserId" | "status" | "startDeadlineAt" | "startedAt" | "completedAt" | "endedAt" | "completionNote" | "supersedesAssignmentId" | "createdAt" | "updatedAt", ExtArgs["result"]["assignment"]>
+export type AssignmentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "organizationId" | "teamId" | "claimedByUserId" | "status" | "startDeadlineAt" | "startedAt" | "completedAt" | "endedAt" | "completionNote" | "reminderSentAt" | "supersedesAssignmentId" | "createdAt" | "updatedAt", ExtArgs["result"]["assignment"]>
 export type AssignmentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   supersedes?: boolean | Prisma.Assignment$supersedesArgs<ExtArgs>
   supersededBy?: boolean | Prisma.Assignment$supersededByArgs<ExtArgs>
@@ -1733,6 +1796,7 @@ export type $AssignmentPayload<ExtArgs extends runtime.Types.Extensions.Internal
     completedAt: Date | null
     endedAt: Date | null
     completionNote: string | null
+    reminderSentAt: Date | null
     supersedesAssignmentId: string | null
     createdAt: Date
     updatedAt: Date
@@ -2177,6 +2241,7 @@ export interface AssignmentFieldRefs {
   readonly completedAt: Prisma.FieldRef<"Assignment", 'DateTime'>
   readonly endedAt: Prisma.FieldRef<"Assignment", 'DateTime'>
   readonly completionNote: Prisma.FieldRef<"Assignment", 'String'>
+  readonly reminderSentAt: Prisma.FieldRef<"Assignment", 'DateTime'>
   readonly supersedesAssignmentId: Prisma.FieldRef<"Assignment", 'String'>
   readonly createdAt: Prisma.FieldRef<"Assignment", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Assignment", 'DateTime'>

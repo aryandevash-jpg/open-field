@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
-import { api, tokenStore } from "./api";
+import { api, refreshSession } from "./api";
 import type { Me } from "./types";
 
 type AuthState = {
@@ -10,7 +10,7 @@ type AuthState = {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -19,17 +19,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<Me | null>(null);
   const [loading, setLoading] = useState(true);
 
+  // /auth/me with the access cookie; if it expired, try the refresh cookie once.
   const loadMe = useCallback(async () => {
-    if (!tokenStore.get()) {
-      setUser(null);
-      setLoading(false);
-      return;
-    }
     try {
       setUser(await api<Me>("GET", "/auth/me"));
     } catch {
-      tokenStore.set(null);
-      setUser(null);
+      setUser((await refreshSession()) ? await api<Me>("GET", "/auth/me").catch(() => null) : null);
     } finally {
       setLoading(false);
     }
@@ -40,8 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [loadMe]);
 
   const login = async (email: string, password: string) => {
-    const { token } = await api<{ token: string }>("POST", "/auth/login", { email, password });
-    tokenStore.set(token);
+    await api("POST", "/auth/login", { email, password }); // sets the session cookies
     await loadMe();
   };
 
@@ -50,8 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     await login(email, password);
   };
 
-  const logout = () => {
-    tokenStore.set(null);
+  const logout = async () => {
+    await api("POST", "/auth/logout").catch(() => undefined);
     setUser(null);
   };
 

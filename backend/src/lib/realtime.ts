@@ -7,6 +7,7 @@ import { Server } from "socket.io";
 import { env } from "../config/env.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "./prisma.js";
+import { ACCESS_COOKIE, readCookie } from "./session.js";
 
 // Live updates over Socket.IO. Each signed-in socket joins `user:<id>`; a
 // report page joins `report:<id>` after an access check. The Redis adapter
@@ -70,7 +71,7 @@ export const startRealtime = async (
   server: HttpServer,
   canWatchReport: (userId: string, reportId: string) => Promise<boolean>
 ) => {
-  io = new Server(server, { cors: { origin: env.CORS_ORIGINS } });
+  io = new Server(server, { cors: { origin: env.CORS_ORIGINS, credentials: true } });
 
   if (env.REDIS_URL) {
     const pub = createClient({ url: env.REDIS_URL });
@@ -85,8 +86,13 @@ export const startRealtime = async (
     console.warn("Realtime: REDIS_URL not set, events reach only this process");
   }
 
+  // Token in the handshake (API clients) or the session cookie (web app). A
+  // cookie is only trusted from a listed web origin, so another site cannot
+  // open a socket that rides on the user's cookie.
   io.use((socket, next) => {
-    const userId = userIdFromToken(socket.handshake.auth.token);
+    const cookieToken = readCookie(socket.handshake.headers.cookie, ACCESS_COOKIE);
+    const fromAllowedOrigin = env.CORS_ORIGINS.includes(socket.handshake.headers.origin ?? "");
+    const userId = userIdFromToken(socket.handshake.auth.token ?? (fromAllowedOrigin ? cookieToken : undefined));
     if (!userId) return next(new Error("UNAUTHORIZED"));
     socket.data.userId = userId;
     next();

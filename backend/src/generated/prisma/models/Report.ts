@@ -274,6 +274,7 @@ export type ReportWhereInput = {
   opportunities?: Prisma.ReportOpportunityListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
+  subscriptions?: Prisma.ReportSubscriptionListRelationFilter
 }
 
 export type ReportOrderByWithRelationInput = {
@@ -298,6 +299,7 @@ export type ReportOrderByWithRelationInput = {
   opportunities?: Prisma.ReportOpportunityOrderByRelationAggregateInput
   assignments?: Prisma.AssignmentOrderByRelationAggregateInput
   comments?: Prisma.ReportCommentOrderByRelationAggregateInput
+  subscriptions?: Prisma.ReportSubscriptionOrderByRelationAggregateInput
 }
 
 export type ReportWhereUniqueInput = Prisma.AtLeast<{
@@ -325,6 +327,7 @@ export type ReportWhereUniqueInput = Prisma.AtLeast<{
   opportunities?: Prisma.ReportOpportunityListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
+  subscriptions?: Prisma.ReportSubscriptionListRelationFilter
 }, "id">
 
 export type ReportOrderByWithAggregationInput = {
@@ -381,6 +384,7 @@ export type ReportUpdateInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateInput = {
@@ -401,6 +405,7 @@ export type ReportUncheckedUpdateInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateManyMutationInput = {
@@ -665,6 +670,15 @@ export type ReportUpdateOneRequiredWithoutCommentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReportUpdateToOneWithWhereWithoutCommentsInput, Prisma.ReportUpdateWithoutCommentsInput>, Prisma.ReportUncheckedUpdateWithoutCommentsInput>
 }
 
+export type ReportCreateNestedOneWithoutSubscriptionsInput = {
+  connect?: Prisma.ReportWhereUniqueInput
+}
+
+export type ReportUpdateOneRequiredWithoutSubscriptionsNestedInput = {
+  connect?: Prisma.ReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReportUpdateToOneWithWhereWithoutSubscriptionsInput, Prisma.ReportUpdateWithoutSubscriptionsInput>, Prisma.ReportUncheckedUpdateWithoutSubscriptionsInput>
+}
+
 export type ReportUpdateWithWhereUniqueWithoutSubmittedByInput = {
   where: Prisma.ReportWhereUniqueInput
   data: Prisma.XOR<Prisma.ReportUpdateWithoutSubmittedByInput, Prisma.ReportUncheckedUpdateWithoutSubmittedByInput>
@@ -734,6 +748,7 @@ export type ReportUpdateWithoutDuplicatesInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutDuplicatesInput = {
@@ -753,6 +768,7 @@ export type ReportUncheckedUpdateWithoutDuplicatesInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateWithWhereUniqueWithoutDuplicateOfInput = {
@@ -787,6 +803,7 @@ export type ReportUpdateWithoutMediaInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutMediaInput = {
@@ -806,6 +823,7 @@ export type ReportUncheckedUpdateWithoutMediaInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateToOneWithWhereWithoutHistoryInput = {
@@ -830,6 +848,7 @@ export type ReportUpdateWithoutHistoryInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutHistoryInput = {
@@ -849,6 +868,7 @@ export type ReportUncheckedUpdateWithoutHistoryInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateToOneWithWhereWithoutOpportunitiesInput = {
@@ -873,6 +893,7 @@ export type ReportUpdateWithoutOpportunitiesInput = {
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutOpportunitiesInput = {
@@ -892,6 +913,7 @@ export type ReportUncheckedUpdateWithoutOpportunitiesInput = {
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateToOneWithWhereWithoutAssignmentsInput = {
@@ -916,6 +938,7 @@ export type ReportUpdateWithoutAssignmentsInput = {
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutAssignmentsInput = {
@@ -935,6 +958,7 @@ export type ReportUncheckedUpdateWithoutAssignmentsInput = {
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateToOneWithWhereWithoutCommentsInput = {
@@ -959,6 +983,7 @@ export type ReportUpdateWithoutCommentsInput = {
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutCommentsInput = {
@@ -978,6 +1003,52 @@ export type ReportUncheckedUpdateWithoutCommentsInput = {
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
+}
+
+export type ReportUpdateToOneWithWhereWithoutSubscriptionsInput = {
+  where?: Prisma.ReportWhereInput
+  data: Prisma.XOR<Prisma.ReportUpdateWithoutSubscriptionsInput, Prisma.ReportUncheckedUpdateWithoutSubscriptionsInput>
+}
+
+export type ReportUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
+  event?: Prisma.EventUpdateOneWithoutReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
+  duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
+  history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
+  opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
+  comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+}
+
+export type ReportUncheckedUpdateWithoutSubscriptionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
+  history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
+  opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
+  comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUpdateWithoutSubmittedByInput = {
@@ -997,6 +1068,7 @@ export type ReportUpdateWithoutSubmittedByInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutSubmittedByInput = {
@@ -1016,6 +1088,7 @@ export type ReportUncheckedUpdateWithoutSubmittedByInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateManyWithoutSubmittedByInput = {
@@ -1048,6 +1121,7 @@ export type ReportUpdateWithoutCategoryInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutCategoryInput = {
@@ -1067,6 +1141,7 @@ export type ReportUncheckedUpdateWithoutCategoryInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateManyWithoutCategoryInput = {
@@ -1099,6 +1174,7 @@ export type ReportUpdateWithoutEventInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutEventInput = {
@@ -1118,6 +1194,7 @@ export type ReportUncheckedUpdateWithoutEventInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateManyWithoutEventInput = {
@@ -1150,6 +1227,7 @@ export type ReportUpdateWithoutDuplicateOfInput = {
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateWithoutDuplicateOfInput = {
@@ -1169,6 +1247,7 @@ export type ReportUncheckedUpdateWithoutDuplicateOfInput = {
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type ReportUncheckedUpdateManyWithoutDuplicateOfInput = {
@@ -1196,6 +1275,7 @@ export type ReportCountOutputType = {
   opportunities: number
   assignments: number
   comments: number
+  subscriptions: number
 }
 
 export type ReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1205,6 +1285,7 @@ export type ReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   opportunities?: boolean | ReportCountOutputTypeCountOpportunitiesArgs
   assignments?: boolean | ReportCountOutputTypeCountAssignmentsArgs
   comments?: boolean | ReportCountOutputTypeCountCommentsArgs
+  subscriptions?: boolean | ReportCountOutputTypeCountSubscriptionsArgs
 }
 
 /**
@@ -1259,6 +1340,13 @@ export type ReportCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types
   where?: Prisma.ReportCommentWhereInput
 }
 
+/**
+ * ReportCountOutputType without action
+ */
+export type ReportCountOutputTypeCountSubscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ReportSubscriptionWhereInput
+}
+
 
 export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1282,6 +1370,7 @@ export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   opportunities?: boolean | Prisma.Report$opportunitiesArgs<ExtArgs>
   assignments?: boolean | Prisma.Report$assignmentsArgs<ExtArgs>
   comments?: boolean | Prisma.Report$commentsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Report$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.ReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["report"]>
 
@@ -1330,6 +1419,7 @@ export type ReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   opportunities?: boolean | Prisma.Report$opportunitiesArgs<ExtArgs>
   assignments?: boolean | Prisma.Report$assignmentsArgs<ExtArgs>
   comments?: boolean | Prisma.Report$commentsArgs<ExtArgs>
+  subscriptions?: boolean | Prisma.Report$subscriptionsArgs<ExtArgs>
   _count?: boolean | Prisma.ReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1352,6 +1442,7 @@ export type $ReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     opportunities: Prisma.$ReportOpportunityPayload<ExtArgs>[]
     assignments: Prisma.$AssignmentPayload<ExtArgs>[]
     comments: Prisma.$ReportCommentPayload<ExtArgs>[]
+    subscriptions: Prisma.$ReportSubscriptionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1698,6 +1789,7 @@ export interface Prisma__ReportClient<T, Null = never, ExtArgs extends runtime.T
   opportunities<T extends Prisma.Report$opportunitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$opportunitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportOpportunityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Report$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Report$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  subscriptions<T extends Prisma.Report$subscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$subscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2232,6 +2324,30 @@ export type Report$commentsArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ReportCommentScalarFieldEnum | Prisma.ReportCommentScalarFieldEnum[]
+}
+
+/**
+ * Report.subscriptions
+ */
+export type Report$subscriptionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReportSubscription
+   */
+  select?: Prisma.ReportSubscriptionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReportSubscription
+   */
+  omit?: Prisma.ReportSubscriptionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReportSubscriptionInclude<ExtArgs> | null
+  where?: Prisma.ReportSubscriptionWhereInput
+  orderBy?: Prisma.ReportSubscriptionOrderByWithRelationInput | Prisma.ReportSubscriptionOrderByWithRelationInput[]
+  cursor?: Prisma.ReportSubscriptionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ReportSubscriptionScalarFieldEnum | Prisma.ReportSubscriptionScalarFieldEnum[]
 }
 
 /**

@@ -29,6 +29,53 @@ export function useApi<T>(path: string | null) {
   return { data, error, loading, reload, setData };
 }
 
+// A cursor-paginated list ({ items, nextCursor }). `reload` starts over;
+// `loadMore` appends the next page. Extra response fields (e.g. `unread`)
+// come from the latest page.
+export function usePaged<T, X extends object = object>(path: string | null) {
+  type Page = { items: T[]; nextCursor: string | null } & X;
+  const [data, setData] = useState<Page | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(path !== null);
+
+  const fetchPage = useCallback(
+    (cursor?: string) => api<Page>("GET", `${path}${path!.includes("?") ? "&" : "?"}${cursor ? `cursor=${encodeURIComponent(cursor)}` : ""}`),
+    [path]
+  );
+
+  const reload = useCallback(async () => {
+    if (path === null) return;
+    setLoading(true);
+    try {
+      setData(await fetchPage());
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [path, fetchPage]);
+
+  const loadMore = useCallback(async () => {
+    if (!data?.nextCursor) return;
+    setLoading(true);
+    try {
+      const next = await fetchPage(data.nextCursor);
+      setData({ ...next, items: [...data.items, ...next.items] });
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  }, [data, fetchPage]);
+
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+
+  return { data, error, loading, reload, loadMore, hasMore: Boolean(data?.nextCursor) };
+}
+
 // Wraps a mutation: tracks busy state and the last error message.
 export function useAction() {
   const [busy, setBusy] = useState(false);

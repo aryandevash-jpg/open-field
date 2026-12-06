@@ -7,8 +7,10 @@ import {
   ReportStatus,
   type Report,
 } from "../../generated/prisma/client.js";
+import { decodeCursor, page } from "../../lib/cursor.js";
 import { prisma } from "../../lib/prisma.js";
 import { pushReportChanged, transaction } from "../../lib/realtime.js";
+import { notifyReportFollowers } from "./followers.js";
 import { presentMedia, resolveMedia } from "./media.js";
 import type { MediaInput } from "./report.schema.js";
 import { canViewEventReports } from "../events/event.service.js";
@@ -147,7 +149,7 @@ export const assertCanViewReport = async (userId: string, reportId: string) => {
 export const getReportForUser = async (userId: string, reportId: string) => {
   const report = await getReportDetail(reportId);
   await assertCanView(userId, report);
-  return report;
+  return { ...report, isSubscribed: await isSubscribed(userId, reportId) };
 };
 
 export const getReportHistory = async (userId: string, reportId: string) => {
@@ -178,15 +180,19 @@ export const listOpportunities = (organizationId: string, limit = 100) =>
 
 // Platform admins see every report (their review queue); everyone else sees
 // the reports they submitted. MVP: newest first, capped by `limit`.
-export const listReports = async (userId: string, filter: { status?: ReportStatus; limit: number }) => {
+// Newest first, keyset-paginated: pass the previous page's nextCursor.
+export const listReports = async (userId: string, filter: { status?: ReportStatus; limit: number; cursor?: string }) => {
+  const cursor = decodeCursor(filter.cursor);
   const scope = (await isPlatformAdmin(userId)) ? Prisma.empty : Prisma.sql`AND r."submittedByUserId" = ${userId}`;
   const status = filter.status ? Prisma.sql`AND r."status" = ${filter.status}::"ReportStatus"` : Prisma.empty;
-  return prisma.$queryRaw<ReportView[]>`
+  const after = cursor ? Prisma.sql`AND (r."createdAt", r."id") < (${cursor.createdAt}, ${cursor.id})` : Prisma.empty;
+  const rows = await prisma.$queryRaw<ReportView[]>`
     SELECT ${REPORT_COLUMNS} FROM "Report" r
-    WHERE TRUE ${scope} ${status}
-    ORDER BY r."createdAt" DESC
-    LIMIT ${filter.limit}
+    WHERE TRUE ${scope} ${status} ${after}
+    ORDER BY r."createdAt" DESC, r."id" DESC
+    LIMIT ${filter.limit + 1}
   `;
+  return page(rows, filter.limit);
 };
 
 export const listEventReports = async (userId: string, eventId: string, limit = 100) => {
@@ -252,11 +258,11 @@ export const addComment = async (userId: string, reportId: string, body: string)
       data: { reportId, authorUserId: userId, body },
       include: { author: { select: { id: true, name: true } } },
     });
-    await notify(
+    await notifyReportFollowers(
       tx,
-      [report.submittedByUserId],
-      { type: "REPORT_COMMENT", title: `New comment on "${report.title}"`, reportId },
-      { exceptUserId: userId }
+      report,
+      { type: "REPORT_COMMENT", forSubmitter: `New comment on your report "${report.title}"`, forFollowers: `New comment on "${report.title}"` },
+      userId
     );
     pushReportChanged(reportId);
     return comment;
@@ -326,11 +332,15 @@ export const transitionReport = async (
       });
     }
 
-    await notify(
+    await notifyReportFollowers(
       tx,
-      [current.submittedByUserId],
-      { type: `REPORT_${to}`, title: `Your report "${current.title}" ${STATUS_PHRASES[to]}`, reportId },
-      { exceptUserId: actorUserId }
+      { id: reportId, submittedByUserId: current.submittedByUserId },
+      {
+        type: `REPORT_${to}`,
+        forSubmitter: `Your report "${current.title}" ${STATUS_PHRASES[to]}`,
+        forFollowers: `"${current.title}" ${STATUS_PHRASES[to]}`,
+      },
+      actorUserId
     );
     pushReportChanged(reportId);
   });
@@ -376,3 +386,148 @@ export const findNearbyReports = (query: { lat: number; lng: number; categoryId:
     LIMIT 10
   `;
 };
+
+// ------------------------------------
+// Editing by the submitter, corrections by verifiers
+// ------------------------------------
+//
+// Both lock the row and bump `version`. The submitter must send the version
+// they edited (`expectedVersion`); if anyone changed the report since, the edit
+// is refused with REPORT_VERSION_CONFLICT instead of silently overwriting.
+
+const EDITABLE_BY_SUBMITTER: ReportStatus[] = [ReportStatus.SUBMITTED];
+const CORRECTABLE: ReportStatus[] = [ReportStatus.SUBMITTED, ReportStatus.UNDER_REVIEW, ReportStatus.REOPENED];
+
+type LockedReport = { status: ReportStatus; version: number; submittedByUserId: string; title: string; categoryId: string };
+
+const lockReport = async (tx: Prisma.TransactionClient, reportId: string) => {
+  const [row] = await tx.$queryRaw<LockedReport[]>`
+    SELECT "status", "version", "submittedByUserId", "title", "categoryId" FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
+  `;
+  if (!row) throw new Error("REPORT_NOT_FOUND");
+  return row;
+};
+
+const assertActiveCategory = async (categoryId: string) => {
+  const category = await prisma.category.findUnique({ where: { id: categoryId }, select: { isActive: true } });
+  if (!category) throw new Error("CATEGORY_NOT_FOUND");
+  if (!category.isActive) throw new Error("CATEGORY_INACTIVE");
+};
+
+const moveReport = (tx: Prisma.TransactionClient, reportId: string, location: { lat: number; lng: number }) =>
+  tx.$executeRaw`
+    UPDATE "Report"
+    SET "location" = ST_SetSRID(ST_MakePoint(${location.lng}::double precision, ${location.lat}::double precision), 4326)::geography
+    WHERE "id" = ${reportId}
+  `;
+
+// While the report waits for review (SUBMITTED, including after a reviewer
+// asked for more information), its submitter can fix the details and add photos.
+export const editReport = async (
+  userId: string,
+  reportId: string,
+  data: {
+    expectedVersion: number;
+    title?: string;
+    description?: string;
+    categoryId?: string;
+    location?: { lat: number; lng: number };
+    addMedia: MediaInput[];
+  }
+) => {
+  if (data.categoryId) await assertActiveCategory(data.categoryId);
+  const media = await resolveMedia(userId, data.addMedia);
+
+  await transaction(async (tx) => {
+    const current = await lockReport(tx, reportId);
+    // Others get the same answer as for a report that does not exist.
+    if (current.submittedByUserId !== userId) throw new Error("REPORT_NOT_FOUND");
+    if (!EDITABLE_BY_SUBMITTER.includes(current.status)) throw new Error("REPORT_NOT_EDITABLE");
+    if (current.version !== data.expectedVersion) throw new Error("REPORT_VERSION_CONFLICT");
+
+    const changed = [
+      data.title !== undefined && "title",
+      data.description !== undefined && "description",
+      data.categoryId !== undefined && data.categoryId !== current.categoryId && "category",
+      data.location !== undefined && "location",
+      media.length > 0 && `${media.length} photo(s)`,
+    ].filter(Boolean);
+
+    await tx.report.update({
+      where: { id: reportId },
+      data: { title: data.title, description: data.description, categoryId: data.categoryId, version: { increment: 1 } },
+    });
+    if (data.location) await moveReport(tx, reportId, data.location);
+    if (media.length > 0) await tx.reportMedia.createMany({ data: media.map((item) => ({ ...item, reportId })) });
+    await tx.reportHistory.create({
+      data: {
+        reportId,
+        actorUserId: userId,
+        action: "EDITED",
+        fromStatus: current.status,
+        toStatus: current.status,
+        reason: changed.length > 0 ? `Changed ${changed.join(", ")}` : "No changes",
+      },
+    });
+    pushReportChanged(reportId);
+  });
+  return getReportDetail(reportId);
+};
+
+// A verifier fixes the category or location before the report is verified
+// (afterwards, organizations have already been matched on them). The reason
+// is required and kept in the history; the submitter is told.
+export const correctReport = async (
+  actorUserId: string,
+  reportId: string,
+  data: { categoryId?: string; location?: { lat: number; lng: number }; reason: string }
+) => {
+  if (data.categoryId) await assertActiveCategory(data.categoryId);
+
+  await transaction(async (tx) => {
+    const current = await lockReport(tx, reportId);
+    if (!CORRECTABLE.includes(current.status)) throw new Error("REPORT_NOT_CORRECTABLE");
+
+    await tx.report.update({ where: { id: reportId }, data: { categoryId: data.categoryId, version: { increment: 1 } } });
+    if (data.location) await moveReport(tx, reportId, data.location);
+    const what = [data.categoryId && "category", data.location && "location"].filter(Boolean).join(" and ");
+    await tx.reportHistory.create({
+      data: {
+        reportId,
+        actorUserId,
+        action: "CORRECTED",
+        fromStatus: current.status,
+        toStatus: current.status,
+        reason: `Corrected ${what}: ${data.reason}`,
+      },
+    });
+    await notifyReportFollowers(
+      tx,
+      { id: reportId, submittedByUserId: current.submittedByUserId },
+      {
+        type: "REPORT_CORRECTED",
+        forSubmitter: `A reviewer corrected the ${what} of your report "${current.title}"`,
+        forFollowers: `A reviewer corrected the ${what} of "${current.title}"`,
+      },
+      actorUserId
+    );
+    pushReportChanged(reportId);
+  });
+  return getReportDetail(reportId);
+};
+
+// ------------------------------------
+// Following a report
+// ------------------------------------
+
+// Idempotent. Only someone who can see the report may follow it.
+export const subscribe = async (userId: string, reportId: string) => {
+  await assertCanViewReport(userId, reportId);
+  await prisma.reportSubscription.createMany({ data: [{ userId, reportId }], skipDuplicates: true });
+};
+
+export const unsubscribe = (userId: string, reportId: string) =>
+  prisma.reportSubscription.deleteMany({ where: { userId, reportId } });
+
+export const isSubscribed = async (userId: string, reportId: string) =>
+  (await prisma.reportSubscription.count({ where: { userId, reportId } })) > 0;

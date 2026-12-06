@@ -37,6 +37,7 @@ export type Report = {
   submittedByUserId: string;
   status: ReportStatus;
   version: number;
+  isSubscribed?: boolean;
   duplicateOfReportId: string | null;
   createdAt: string;
   location: LatLng;
@@ -115,7 +116,7 @@ export type Event = {
   description: string | null;
   startsAt: string;
   endsAt: string | null;
-  status: "ACTIVE" | "COMPLETED";
+  status: "DRAFT" | "ACTIVE" | "COMPLETED" | "CANCELLED";
   hostOrganizationId: string;
   hostOrganization?: { id: string; name: string };
 };
@@ -123,7 +124,7 @@ export type Event = {
 export type Participation = {
   eventId: string;
   organizationId: string;
-  status: "PENDING" | "APPROVED" | "REJECTED";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "REMOVED";
   organization?: { id: string; name: string };
 };
 

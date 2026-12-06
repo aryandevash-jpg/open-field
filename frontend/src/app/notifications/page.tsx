@@ -4,13 +4,13 @@ import Link from "next/link";
 import { Button, Card, Empty, Loading, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
-import { formatDate, useApi } from "@/lib/hooks";
+import { formatDate, usePaged } from "@/lib/hooks";
 import { useRealtime } from "@/lib/realtime";
 import type { Notification } from "@/lib/types";
 
 export default function NotificationsPage() {
   const user = useRequireUser();
-  const notifications = useApi<{ items: Notification[]; unread: number }>(user ? "/notifications?limit=100" : null);
+  const notifications = usePaged<Notification, { unread: number }>(user ? "/notifications?limit=30" : null);
   useRealtime("notification", () => void notifications.reload());
 
   if (!user || !notifications.data) return <Loading />;
@@ -63,6 +63,13 @@ export default function NotificationsPage() {
               );
             })}
           </ul>
+        )}
+        {notifications.hasMore && (
+          <div className="mt-3 text-center">
+            <Button variant="secondary" disabled={notifications.loading} onClick={() => void notifications.loadMore()}>
+              {notifications.loading ? "Loading…" : "Load more"}
+            </Button>
+          </div>
         )}
       </Card>
     </>

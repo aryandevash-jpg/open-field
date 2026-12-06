@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { OverviewMap } from "@/components/maps";
 import { ReportList } from "@/components/ReportList";
-import { Card, LinkButton, Loading, PageHeader, Select } from "@/components/ui";
+import { Button, Card, LinkButton, Loading, PageHeader, Select } from "@/components/ui";
 import { useRequireUser } from "@/lib/auth";
-import { useApi } from "@/lib/hooks";
+import { usePaged } from "@/lib/hooks";
 import type { Report, ReportStatus } from "@/lib/types";
 
 const STATUSES: ReportStatus[] = ["SUBMITTED", "UNDER_REVIEW", "VERIFIED", "RESOLUTION_PENDING", "RESOLVED", "REOPENED", "REJECTED", "DUPLICATE"];
@@ -28,8 +28,9 @@ export default function ReportsPage() {
   const router = useRouter();
   // Verifiers start on the work that needs them: new submissions.
   const [status, setStatus] = useState<string>(user?.isPlatformAdmin ? "SUBMITTED" : "");
-  const query = `/reports?limit=100${status ? `&status=${status}` : ""}`;
-  const reports = useApi<Report[]>(user ? query : null);
+  const query = `/reports?limit=25${status ? `&status=${status}` : ""}`;
+  const paged = usePaged<Report>(user ? query : null);
+  const reports = { ...paged, data: paged.data?.items ?? null };
 
   if (!user) return <Loading />;
 
@@ -53,7 +54,7 @@ export default function ReportsPage() {
             </Select>
           </div>
         }
-        title={reports.data ? `${reports.data.length} report${reports.data.length === 1 ? "" : "s"}` : "Reports"}
+        title={reports.data ? `${reports.data.length}${paged.hasMore ? "+" : ""} report${reports.data.length === 1 ? "" : "s"}` : "Reports"}
       >
         {reports.data ? (
           <>
@@ -69,6 +70,13 @@ export default function ReportsPage() {
               </div>
             )}
             <ReportList reports={reports.data} empty="No reports match." />
+            {paged.hasMore && (
+              <div className="mt-3 text-center">
+                <Button variant="secondary" disabled={paged.loading} onClick={() => void paged.loadMore()}>
+                  {paged.loading ? "Loading…" : "Load more"}
+                </Button>
+              </div>
+            )}
           </>
         ) : (
           <Loading />

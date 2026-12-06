@@ -6,17 +6,18 @@ import * as notificationService from "./notification.service.js";
 const listSchema = z.object({
   unreadOnly: z.enum(["true", "false"]).default("false"),
   limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().max(200).optional(),
 });
 const paramsSchema = z.object({ notificationId: z.uuid() });
 
 export const listNotifications = async (req: AuthenticatedRequest, res: Response) => {
   const query = listSchema.parse(req.query);
   const userId = req.auth!.userId;
-  const [items, unread] = await Promise.all([
-    notificationService.listNotifications(userId, { unreadOnly: query.unreadOnly === "true", limit: query.limit }),
+  const [{ items, nextCursor }, unread] = await Promise.all([
+    notificationService.listNotifications(userId, { unreadOnly: query.unreadOnly === "true", limit: query.limit, cursor: query.cursor }),
     notificationService.countUnread(userId),
   ]);
-  res.status(200).json({ success: true, data: { items, unread } });
+  res.status(200).json({ success: true, data: { items, unread, nextCursor } });
 };
 
 export const markRead = async (req: AuthenticatedRequest, res: Response) => {

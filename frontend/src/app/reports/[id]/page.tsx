@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
-import { OverviewMap } from "@/components/maps";
+import { OverviewMap, PointPicker } from "@/components/maps";
 import { CollaborationPanel } from "@/components/CollaborationPanel";
 import { ReasonAction } from "@/components/ReasonAction";
 import { Badge, Button, Card, Empty, ErrorText, Field, Input, Loading, PageHeader, Select, Textarea } from "@/components/ui";
@@ -19,6 +19,7 @@ import {
   type Category,
   type Comment,
   type HistoryEntry,
+  type LatLng,
   type MyOrganization,
   type OrganizationDetail,
   type Report,
@@ -50,6 +51,7 @@ export default function ReportDetailPage() {
   return (
     <>
       <PageHeader
+        actions={<FollowButton report={r} isSubmitter={r.submittedByUserId === user.id} onChanged={report.reload} />}
         title={r.title}
         subtitle={
           <span className="flex flex-wrap items-center gap-2">
@@ -89,7 +91,15 @@ export default function ReportDetailPage() {
             </div>
           </Card>
 
+          {r.submittedByUserId === user.id && r.status === "SUBMITTED" && (
+            <EditPanel report={r} categories={categories.data ?? []} onChanged={reloadAll} />
+          )}
+
           {user.isPlatformAdmin && <VerifierPanel report={r} onChanged={reloadAll} />}
+
+          {user.isPlatformAdmin && ["SUBMITTED", "UNDER_REVIEW", "REOPENED"].includes(r.status) && (
+            <CorrectionPanel report={r} categories={categories.data ?? []} onChanged={reloadAll} />
+          )}
 
           <WorkPanel report={r} active={active} myOrgs={myOrgs.data ?? []} onChanged={reloadAll} />
 
@@ -144,6 +154,189 @@ export default function ReportDetailPage() {
         </div>
       </div>
     </>
+  );
+}
+
+// ------------------------------------
+// Following, editing and corrections
+// ------------------------------------
+
+function FollowButton({ report, isSubmitter, onChanged }: { report: Report; isSubmitter: boolean; onChanged: () => Promise<void> }) {
+  const { busy, run } = useAction();
+  if (isSubmitter) return null; // submitters always get updates
+  return (
+    <Button
+      variant={report.isSubscribed ? "secondary" : "primary"}
+      disabled={busy}
+      onClick={() =>
+        void run(async () => {
+          await api(report.isSubscribed ? "DELETE" : "PUT", `/reports/${report.id}/subscription`);
+          await onChanged();
+        })
+      }
+    >
+      {report.isSubscribed ? "✓ Following" : "Follow updates"}
+    </Button>
+  );
+}
+
+const categoryLabel = (categories: Category[]) => {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const label = (c: Category): string => {
+    const parent = c.parentId ? byId.get(c.parentId) : undefined;
+    return parent ? `${label(parent)} › ${c.name}` : c.name;
+  };
+  return categories
+    .filter((c) => c.isActive)
+    .map((c) => ({ id: c.id, label: label(c) }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+};
+
+// The submitter fixes details while the report waits for review. The current
+// version is sent so a concurrent change is refused instead of overwritten.
+function EditPanel({ report, categories, onChanged }: { report: Report; categories: Category[]; onChanged: () => Promise<void> }) {
+  const { busy, error, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(report.title);
+  const [description, setDescription] = useState(report.description);
+  const [categoryId, setCategoryId] = useState(report.categoryId);
+  const [location, setLocation] = useState<LatLng>(report.location);
+  const [media, setMedia] = useState<MediaInput[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const moved = location.lat !== report.location.lat || location.lng !== report.location.lng;
+
+  if (!open) {
+    return (
+      <Card title="Waiting for review" actions={<Button variant="secondary" onClick={() => setOpen(true)}>Edit report</Button>}>
+        <p className="text-sm text-slate-600">You can still correct the details or add photos until a reviewer picks it up.</p>
+      </Card>
+    );
+  }
+
+  return (
+    <Card title="Edit your report">
+      <form
+        className="grid gap-4 lg:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run(async () => {
+            await api("PATCH", `/reports/${report.id}`, {
+              expectedVersion: report.version,
+              title: title !== report.title ? title : undefined,
+              description: description !== report.description ? description : undefined,
+              categoryId: categoryId !== report.categoryId ? categoryId : undefined,
+              location: moved ? location : undefined,
+              addMedia: media,
+            });
+            setOpen(false);
+            setMedia([]);
+            await onChanged();
+          });
+        }}
+      >
+        <div className="space-y-3">
+          <Field label="Title">
+            <Input required minLength={3} value={title} onChange={(e) => setTitle(e.target.value)} />
+          </Field>
+          <Field label="Category">
+            <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              {categoryLabel(categories).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Description">
+            <Textarea required rows={4} value={description} onChange={(e) => setDescription(e.target.value)} />
+          </Field>
+          <Field label="Add photos">
+            <PhotoUploader onChange={(next, pending) => { setMedia(next); setUploading(pending); }} />
+          </Field>
+        </div>
+        <div>
+          <p className="mb-1 text-sm font-medium text-slate-700">Location {moved && <span className="text-xs font-normal text-amber-700">(moved)</span>}</p>
+          <PointPicker value={location} onChange={setLocation} height={280} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
+          <Button type="submit" disabled={busy || uploading}>
+            {uploading ? "Waiting for uploads…" : "Save changes"}
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <ErrorText>{error}</ErrorText>
+        </div>
+      </form>
+    </Card>
+  );
+}
+
+// Verifiers fix the category or location before verifying, always with a reason.
+function CorrectionPanel({ report, categories, onChanged }: { report: Report; categories: Category[]; onChanged: () => Promise<void> }) {
+  const { busy, error, run } = useAction();
+  const [open, setOpen] = useState(false);
+  const [categoryId, setCategoryId] = useState(report.categoryId);
+  const [location, setLocation] = useState<LatLng>(report.location);
+  const [reason, setReason] = useState("");
+  const moved = location.lat !== report.location.lat || location.lng !== report.location.lng;
+  const changed = moved || categoryId !== report.categoryId;
+
+  if (!open) {
+    return (
+      <Card title="Correct details" actions={<Button variant="secondary" onClick={() => setOpen(true)}>Correct category or location</Button>}>
+        <p className="text-sm text-slate-600">Fix a wrong category or pin before verifying. The reporter is told and the reason is kept in the history.</p>
+      </Card>
+    );
+  }
+
+  return (
+    <Card title="Correct category or location">
+      <form
+        className="grid gap-4 lg:grid-cols-2"
+        onSubmit={(event) => {
+          event.preventDefault();
+          void run(async () => {
+            await api("POST", `/reports/${report.id}/correct`, {
+              categoryId: categoryId !== report.categoryId ? categoryId : undefined,
+              location: moved ? location : undefined,
+              reason,
+            });
+            setOpen(false);
+            setReason("");
+            await onChanged();
+          });
+        }}
+      >
+        <div className="space-y-3">
+          <Field label="Category">
+            <Select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+              {categoryLabel(categories).map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Reason" hint="Shown in the report history.">
+            <Textarea required minLength={3} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="The photo shows a streetlight, not waste" />
+          </Field>
+        </div>
+        <div>
+          <p className="mb-1 text-sm font-medium text-slate-700">Location {moved && <span className="text-xs font-normal text-amber-700">(moved)</span>}</p>
+          <PointPicker value={location} onChange={setLocation} height={240} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 lg:col-span-2">
+          <Button type="submit" disabled={busy || !changed}>
+            Save correction
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+            Cancel
+          </Button>
+          <ErrorText>{error}</ErrorText>
+        </div>
+      </form>
+    </Card>
   );
 }
 

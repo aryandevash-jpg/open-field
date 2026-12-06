@@ -34,11 +34,38 @@ export const nearbyReportsSchema = z.object({
   excludeReportId: z.uuid().optional(),
 });
 
+const locationSchema = z.object({ lat: z.number().min(-90).max(90), lng: z.number().min(-180).max(180) });
+
+// Submitter edit: send the `version` you loaded; at least one change.
+export const editReportSchema = z
+  .object({
+    expectedVersion: z.number().int().min(1),
+    title: z.string().trim().min(3).max(160).optional(),
+    description: z.string().trim().min(1).max(5_000).optional(),
+    categoryId: z.uuid().optional(),
+    location: locationSchema.optional(),
+    addMedia: z.array(mediaInputSchema).max(MAX_MEDIA_PER_REPORT).default([]),
+  })
+  .refine(
+    (data) => data.title !== undefined || data.description !== undefined || data.categoryId !== undefined || data.location !== undefined || data.addMedia.length > 0,
+    { message: "Nothing to change" }
+  );
+
+// Verifier correction: category and/or location, always with a reason.
+export const correctReportSchema = z
+  .object({
+    categoryId: z.uuid().optional(),
+    location: locationSchema.optional(),
+    reason: z.string().trim().min(3).max(1_000),
+  })
+  .refine((data) => data.categoryId !== undefined || data.location !== undefined, { message: "Provide categoryId and/or location" });
+
 export const reportParamsSchema = z.object({ reportId: z.uuid() });
 
 export const listReportsSchema = z.object({
   status: z.enum(ReportStatus).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
+  cursor: z.string().max(200).optional(),
 });
 
 export const optionalReasonSchema = z.object({ reason: z.string().trim().min(3).max(1_000).optional() });

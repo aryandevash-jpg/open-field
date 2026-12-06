@@ -25,7 +25,7 @@ Demo accounts are listed at the top of `../backend/scripts/seed-demo.ts`.
 | Path | What |
 |---|---|
 | `src/lib/api.ts` | fetch wrapper; throws `ApiError` with the backend's `code`/`message` |
-| `src/lib/auth.tsx` | token in localStorage, `GET /auth/me`, `useRequireUser()` |
+| `src/lib/auth.tsx` | cookie session (httpOnly, set by the API), `GET /auth/me`, `useRequireUser()`; `src/lib/api.ts` refreshes an expired session once and retries |
 | `src/lib/hooks.ts` | `useApi(path)` loader and `useAction()` for mutations |
 | `src/components/maps/` | Leaflet maps (client-only): point picker, area drawer, overview |
 | `src/app/reports/` | list / review queue, new report, report detail (all workflow actions) |

@@ -10,8 +10,10 @@
 */
 
 export const EventStatus = {
+  DRAFT: 'DRAFT',
   ACTIVE: 'ACTIVE',
-  COMPLETED: 'COMPLETED'
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED'
 } as const
 
 export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
@@ -20,7 +22,8 @@ export type EventStatus = (typeof EventStatus)[keyof typeof EventStatus]
 export const ParticipationStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  REMOVED: 'REMOVED'
 } as const
 
 export type ParticipationStatus = (typeof ParticipationStatus)[keyof typeof ParticipationStatus]

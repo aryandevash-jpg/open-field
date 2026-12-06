@@ -3,6 +3,10 @@ import { requireAuth, requirePlatformAdmin } from "../../middleware/auth.js";
 import { claimReport, getOpportunities, listReportAssignments } from "../assignments/assignment.controller.js";
 import {
   addComment,
+  correctReport,
+  editReport,
+  subscribe,
+  unsubscribe,
   createReport,
   getNearbyReports,
   getReport,
@@ -27,6 +31,11 @@ router.get("/", requireAuth, listReports);
 router.get("/opportunities", requireAuth, getOpportunities);
 router.get("/nearby", requireAuth, getNearbyReports);
 router.get("/:reportId", requireAuth, getReport);
+// The submitter edits while the report awaits review (optimistic concurrency).
+router.patch("/:reportId", requireAuth, editReport);
+// Follow / unfollow (idempotent).
+router.put("/:reportId/subscription", requireAuth, subscribe);
+router.delete("/:reportId/subscription", requireAuth, unsubscribe);
 router.get("/:reportId/history", requireAuth, getReportHistory);
 router.get("/:reportId/comments", requireAuth, listComments);
 router.post("/:reportId/comments", requireAuth, addComment);
@@ -45,5 +54,6 @@ router.post("/:reportId/mark-duplicate", ...verifier, markDuplicate);
 router.post("/:reportId/resolve", ...verifier, resolveReport);
 router.post("/:reportId/return-to-verified", ...verifier, returnToVerified);
 router.post("/:reportId/reopen", ...verifier, reopenReport);
+router.post("/:reportId/correct", ...verifier, correctReport);
 
 export default router;

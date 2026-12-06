@@ -15,7 +15,7 @@ export default function EventsPage() {
   const events = useApi<Event[]>(user ? "/events" : null);
   const myOrgs = useApi<MyOrganization[]>(user ? "/organizations" : null);
   const { busy, error, run } = useAction();
-  const [form, setForm] = useState({ organizationId: "", title: "", description: "", startsAt: "", endsAt: "" });
+  const [form, setForm] = useState({ organizationId: "", title: "", description: "", startsAt: "", endsAt: "", draft: false });
 
   if (!user) return <Loading />;
   const hostable = (myOrgs.data ?? []).filter((m) => MANAGER_ROLES.includes(m.role));
@@ -59,6 +59,7 @@ export default function EventsPage() {
                     description: form.description || undefined,
                     startsAt: new Date(form.startsAt).toISOString(),
                     endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : undefined,
+                    draft: form.draft,
                   });
                   router.push(`/events/${created.id}`);
                 });
@@ -86,9 +87,16 @@ export default function EventsPage() {
               <Field label="Ends (optional)">
                 <Input type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
               </Field>
+              <label className="flex items-start gap-2 text-sm text-slate-700">
+                <input type="checkbox" className="mt-0.5 accent-emerald-700" checked={form.draft} onChange={(e) => setForm({ ...form, draft: e.target.checked })} />
+                <span>
+                  Save as draft
+                  <span className="block text-xs text-slate-500">Only your organization sees it until you publish.</span>
+                </span>
+              </label>
               <ErrorText>{error}</ErrorText>
               <Button type="submit" disabled={busy}>
-                Create event
+                {form.draft ? "Save draft" : "Create event"}
               </Button>
             </form>
           )}

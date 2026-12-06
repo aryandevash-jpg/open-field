@@ -24,7 +24,7 @@ export default function EventPage() {
   // Visible to host members and approved participants; others get 403, shown as a hint.
   const reports = useApi<Report[]>(user ? `/events/${id}/reports` : null);
 
-  if (!user || event.loading) return <Loading />;
+  if (!user || (event.loading && !event.data)) return <Loading />;
   if (event.error || !event.data) return <ErrorText>{event.error ?? "Event not found"}</ErrorText>;
   const e = event.data;
   const requestable = (myOrgs.data ?? []).filter((m) => MANAGER_ROLES.includes(m.role) && m.organization.id !== e.hostOrganizationId);
@@ -48,6 +48,19 @@ export default function EventPage() {
         actions={e.status === "ACTIVE" && <LinkButton href={`/reports/new?eventId=${e.id}`}>Report for this event</LinkButton>}
       />
       {e.description && <p className="mb-4 text-sm text-slate-700">{e.description}</p>}
+      {e.status === "DRAFT" && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+          <span>This event is a draft: only members of {e.hostOrganization?.name} can see it, and it does not accept reports or requests yet.</span>
+          {isHostManager && (
+            <Button disabled={busy} onClick={() => void act(`/events/${e.id}/publish`)}>
+              Publish event
+            </Button>
+          )}
+        </div>
+      )}
+      {e.status === "CANCELLED" && (
+        <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-100 p-4 text-sm text-slate-700">This event was cancelled. Reports already submitted keep their own progress.</div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title="Event reports" className="lg:col-span-2">
@@ -113,16 +126,42 @@ export default function EventPage() {
                           </Button>
                         </span>
                       ) : (
-                        <Badge status={p.status} />
+                        <span className="flex items-center gap-1">
+                          <Badge status={p.status} />
+                          {p.status === "APPROVED" && isHostManager && (
+                            <Button
+                              variant="ghost"
+                              disabled={busy}
+                              onClick={() => {
+                                if (confirm(`Remove ${p.organization?.name ?? "this organization"} from the event? They lose access to its reports.`)) {
+                                  void act(`/events/${e.id}/participations/${p.organizationId}/remove`);
+                                }
+                              }}
+                            >
+                              Remove
+                            </Button>
+                          )}
+                        </span>
                       )}
                     </li>
                   ))}
                 </ul>
               )}
-              {isHostManager && e.status === "ACTIVE" && (
-                <div className="mt-3 border-t border-slate-100 pt-3">
-                  <Button variant="secondary" disabled={busy} onClick={() => void act(`/events/${e.id}/complete`)}>
-                    Mark event completed
+              {isHostManager && (e.status === "ACTIVE" || e.status === "DRAFT") && (
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+                  {e.status === "ACTIVE" && (
+                    <Button variant="secondary" disabled={busy} onClick={() => void act(`/events/${e.id}/complete`)}>
+                      Mark event completed
+                    </Button>
+                  )}
+                  <Button
+                    variant="danger"
+                    disabled={busy}
+                    onClick={() => {
+                      if (confirm("Cancel this event? Participating organizations will be told.")) void act(`/events/${e.id}/cancel`);
+                    }}
+                  >
+                    Cancel event
                   </Button>
                 </div>
               )}

@@ -1,4 +1,5 @@
 import { MembershipStatus, OrganizationRole, Prisma } from "../../generated/prisma/client.js";
+import { decodeCursor, page } from "../../lib/cursor.js";
 import { prisma } from "../../lib/prisma.js";
 import { pushNotification } from "../../lib/realtime.js";
 
@@ -37,12 +38,21 @@ export const organizationUserIds = async (
 
 export const MANAGER_ROLES = [OrganizationRole.OWNER, OrganizationRole.ADMIN];
 
-export const listNotifications = (userId: string, options: { unreadOnly: boolean; limit: number }) =>
-  prisma.notification.findMany({
-    where: { userId, ...(options.unreadOnly ? { readAt: null } : {}) },
-    orderBy: { createdAt: "desc" },
-    take: options.limit,
+export const listNotifications = async (userId: string, options: { unreadOnly: boolean; limit: number; cursor?: string }) => {
+  const cursor = decodeCursor(options.cursor);
+  const rows = await prisma.notification.findMany({
+    where: {
+      userId,
+      ...(options.unreadOnly ? { readAt: null } : {}),
+      ...(cursor
+        ? { OR: [{ createdAt: { lt: cursor.createdAt } }, { createdAt: cursor.createdAt, id: { lt: cursor.id } }] }
+        : {}),
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: options.limit + 1,
   });
+  return page(rows, options.limit);
+};
 
 export const countUnread = (userId: string) => prisma.notification.count({ where: { userId, readAt: null } });
 

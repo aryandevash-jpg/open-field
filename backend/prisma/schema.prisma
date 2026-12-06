@@ -24,6 +24,8 @@ model User {
   submittedReports        Report[]                  @relation("ReportSubmittedBy")
   reportHistory           ReportHistory[]           @relation("ReportHistoryActor")
   claimedAssignments      Assignment[]              @relation("AssignmentClaimedBy")
+  reportSubscriptions     ReportSubscription[]
+  refreshTokens           RefreshToken[]
   invitedCollaborations   AssignmentCollaboration[] @relation("CollaborationInvitedBy")
   respondedCollaborations AssignmentCollaboration[] @relation("CollaborationRespondedBy")
   comments                ReportComment[]           @relation("CommentAuthor")
@@ -220,16 +222,17 @@ model Report {
   createdAt           DateTime                              @default(now())
   updatedAt           DateTime                              @updatedAt
 
-  category      Category            @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  event         Event?              @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  submittedBy   User                @relation("ReportSubmittedBy", fields: [submittedByUserId], references: [id], onDelete: Restrict)
-  duplicateOf   Report?             @relation("ReportDuplicates", fields: [duplicateOfReportId], references: [id], onDelete: Restrict)
-  duplicates    Report[]            @relation("ReportDuplicates")
+  category      Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  event         Event?               @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  submittedBy   User                 @relation("ReportSubmittedBy", fields: [submittedByUserId], references: [id], onDelete: Restrict)
+  duplicateOf   Report?              @relation("ReportDuplicates", fields: [duplicateOfReportId], references: [id], onDelete: Restrict)
+  duplicates    Report[]             @relation("ReportDuplicates")
   media         ReportMedia[]
   history       ReportHistory[]
   opportunities ReportOpportunity[]
   assignments   Assignment[]
   comments      ReportComment[]
+  subscriptions ReportSubscription[]
 
   @@index([location], type: Gist)
   @@index([status, createdAt])
@@ -307,6 +310,8 @@ model Assignment {
   completedAt            DateTime?        @db.Timestamptz(3)
   endedAt                DateTime?        @db.Timestamptz(3)
   completionNote         String?
+  // Set when the "start soon" reminder for a CLAIMED assignment was sent.
+  reminderSentAt         DateTime?        @db.Timestamptz(3)
   // Set on the new assignment created by an explicit transfer (§6.6).
   supersedesAssignmentId String?          @unique
   createdAt              DateTime         @default(now())
@@ -412,14 +417,17 @@ model CategoryHierarchyLock {
 }
 
 enum EventStatus {
+  DRAFT
   ACTIVE
   COMPLETED
+  CANCELLED
 }
 
 enum ParticipationStatus {
   PENDING
   APPROVED
   REJECTED
+  REMOVED
 }
 
 enum ReportStatus {
@@ -475,4 +483,39 @@ model spatial_ref_sys {
   proj4text String? @db.VarChar(2048)
 
   @@ignore
+}
+
+// A user following a report they did not submit (the submitter is always
+// notified). Only users who can view the report may subscribe.
+model ReportSubscription {
+  userId    String
+  reportId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  report Report @relation(fields: [reportId], references: [id], onDelete: Restrict)
+
+  @@id([userId, reportId])
+  @@index([reportId])
+}
+
+// Long-lived refresh tokens for cookie sessions, stored as SHA-256 hashes.
+// Each refresh rotates: the old row is revoked and points at its successor.
+// Presenting a revoked token revokes the whole family (likely theft).
+model RefreshToken {
+  id           String    @id @default(uuid())
+  userId       String
+  tokenHash    String    @unique
+  familyId     String
+  expiresAt    DateTime  @db.Timestamptz(3)
+  revokedAt    DateTime? @db.Timestamptz(3)
+  replacedById String?   @unique
+  createdAt    DateTime  @default(now())
+
+  user       User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  replacedBy RefreshToken? @relation("RefreshTokenRotation", fields: [replacedById], references: [id], onDelete: Restrict)
+  replaces   RefreshToken? @relation("RefreshTokenRotation")
+
+  @@index([userId])
+  @@index([familyId])
 }

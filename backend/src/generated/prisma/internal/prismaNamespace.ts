@@ -415,7 +415,9 @@ export const ModelName = {
   AssignmentCollaboration: 'AssignmentCollaboration',
   AssignmentCollaborationTeam: 'AssignmentCollaborationTeam',
   ReportComment: 'ReportComment',
-  Notification: 'Notification'
+  Notification: 'Notification',
+  ReportSubscription: 'ReportSubscription',
+  RefreshToken: 'RefreshToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -431,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "organizationMembership" | "team" | "teamMembership" | "category" | "organizationCategory" | "organizationServiceArea" | "event" | "eventParticipation" | "report" | "reportMedia" | "reportHistory" | "reportOpportunity" | "assignment" | "assignmentCollaboration" | "assignmentCollaborationTeam" | "reportComment" | "notification"
+    modelProps: "user" | "organization" | "organizationMembership" | "team" | "teamMembership" | "category" | "organizationCategory" | "organizationServiceArea" | "event" | "eventParticipation" | "report" | "reportMedia" | "reportHistory" | "reportOpportunity" | "assignment" | "assignmentCollaboration" | "assignmentCollaborationTeam" | "reportComment" | "notification" | "reportSubscription" | "refreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1809,6 +1811,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReportSubscription: {
+      payload: Prisma.$ReportSubscriptionPayload<ExtArgs>
+      fields: Prisma.ReportSubscriptionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReportSubscriptionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReportSubscriptionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        findFirst: {
+          args: Prisma.ReportSubscriptionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReportSubscriptionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        findMany: {
+          args: Prisma.ReportSubscriptionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>[]
+        }
+        create: {
+          args: Prisma.ReportSubscriptionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        createMany: {
+          args: Prisma.ReportSubscriptionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReportSubscriptionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>[]
+        }
+        delete: {
+          args: Prisma.ReportSubscriptionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        update: {
+          args: Prisma.ReportSubscriptionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReportSubscriptionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReportSubscriptionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReportSubscriptionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReportSubscriptionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReportSubscriptionPayload>
+        }
+        aggregate: {
+          args: Prisma.ReportSubscriptionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReportSubscription>
+        }
+        groupBy: {
+          args: Prisma.ReportSubscriptionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReportSubscriptionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReportSubscriptionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReportSubscriptionCountAggregateOutputType> | number
+        }
+      }
+    }
+    RefreshToken: {
+      payload: Prisma.$RefreshTokenPayload<ExtArgs>
+      fields: Prisma.RefreshTokenFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RefreshTokenFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RefreshTokenFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        findFirst: {
+          args: Prisma.RefreshTokenFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RefreshTokenFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        findMany: {
+          args: Prisma.RefreshTokenFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>[]
+        }
+        create: {
+          args: Prisma.RefreshTokenCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        createMany: {
+          args: Prisma.RefreshTokenCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RefreshTokenCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>[]
+        }
+        delete: {
+          args: Prisma.RefreshTokenDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        update: {
+          args: Prisma.RefreshTokenUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        deleteMany: {
+          args: Prisma.RefreshTokenDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RefreshTokenUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RefreshTokenUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>[]
+        }
+        upsert: {
+          args: Prisma.RefreshTokenUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RefreshTokenPayload>
+        }
+        aggregate: {
+          args: Prisma.RefreshTokenAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRefreshToken>
+        }
+        groupBy: {
+          args: Prisma.RefreshTokenGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RefreshTokenGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RefreshTokenCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RefreshTokenCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2041,6 +2191,7 @@ export const AssignmentScalarFieldEnum = {
   completedAt: 'completedAt',
   endedAt: 'endedAt',
   completionNote: 'completionNote',
+  reminderSentAt: 'reminderSentAt',
   supersedesAssignmentId: 'supersedesAssignmentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2097,6 +2248,29 @@ export const NotificationScalarFieldEnum = {
 } as const
 
 export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
+
+
+export const ReportSubscriptionScalarFieldEnum = {
+  userId: 'userId',
+  reportId: 'reportId',
+  createdAt: 'createdAt'
+} as const
+
+export type ReportSubscriptionScalarFieldEnum = (typeof ReportSubscriptionScalarFieldEnum)[keyof typeof ReportSubscriptionScalarFieldEnum]
+
+
+export const RefreshTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  tokenHash: 'tokenHash',
+  familyId: 'familyId',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  replacedById: 'replacedById',
+  createdAt: 'createdAt'
+} as const
+
+export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2459,6 +2633,8 @@ export type GlobalOmitConfig = {
   assignmentCollaborationTeam?: Prisma.AssignmentCollaborationTeamOmit
   reportComment?: Prisma.ReportCommentOmit
   notification?: Prisma.NotificationOmit
+  reportSubscription?: Prisma.ReportSubscriptionOmit
+  refreshToken?: Prisma.RefreshTokenOmit
 }
 
 /* Types for Logging */

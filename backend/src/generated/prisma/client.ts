@@ -136,3 +136,13 @@ export type ReportComment = Prisma.ReportCommentModel
  * 
  */
 export type Notification = Prisma.NotificationModel
+/**
+ * Model ReportSubscription
+ * 
+ */
+export type ReportSubscription = Prisma.ReportSubscriptionModel
+/**
+ * Model RefreshToken
+ * 
+ */
+export type RefreshToken = Prisma.RefreshTokenModel

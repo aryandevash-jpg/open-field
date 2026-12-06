@@ -9,6 +9,10 @@ export const cleanupRun = async (tag: string) => {
   const reports = { submittedBy: users };
 
   await prisma.notification.deleteMany({ where: { user: users } });
+  await prisma.reportSubscription.deleteMany({ where: { OR: [{ user: users }, { report: reports }] } });
+  // Rotation links point at newer rows: unlink, then delete.
+  await prisma.refreshToken.updateMany({ where: { user: users }, data: { replacedById: null } });
+  await prisma.refreshToken.deleteMany({ where: { user: users } });
   await prisma.reportComment.deleteMany({ where: { report: reports } });
   await prisma.assignmentCollaborationTeam.deleteMany({ where: { collaboration: { assignment: { report: reports } } } });
   await prisma.assignmentCollaboration.deleteMany({ where: { assignment: { report: reports } } });

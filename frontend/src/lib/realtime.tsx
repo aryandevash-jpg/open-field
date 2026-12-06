@@ -2,11 +2,12 @@
 
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { io, type Socket } from "socket.io-client";
-import { tokenStore } from "./api";
+import { refreshSession } from "./api";
 import { useAuth } from "./auth";
 
 // One Socket.IO connection per signed-in tab, straight to the backend (the
-// Next.js /api rewrite does not carry WebSockets). Events only carry ids; pages
+// Next.js /api rewrite does not carry WebSockets). It authenticates with the
+// session cookie (localhost cookies are shared across ports). Events only carry ids; pages
 // refetch over REST when told something changed.
 const REALTIME_URL = process.env.NEXT_PUBLIC_REALTIME_URL ?? "http://localhost:5050";
 
@@ -17,9 +18,12 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
   const [socket, setSocket] = useState<Socket | null>(null);
 
   useEffect(() => {
-    const token = tokenStore.get();
-    if (!user || !token) return;
-    const next = io(REALTIME_URL, { auth: { token }, transports: ["websocket"] });
+    if (!user) return;
+    const next = io(REALTIME_URL, { withCredentials: true, transports: ["websocket"] });
+    // An expired access cookie: refresh it and connect again.
+    next.on("connect_error", (error) => {
+      if (error.message === "UNAUTHORIZED") void refreshSession().then((ok) => ok && next.connect());
+    });
     setSocket(next);
     return () => {
       next.disconnect();
