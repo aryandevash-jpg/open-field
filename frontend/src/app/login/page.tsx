@@ -36,6 +36,11 @@ export default function LoginPage() {
           <Field label="Password">
             <Input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           </Field>
+          <div className="-mt-1 text-right">
+            <Link href="/forgot-password" className="text-xs font-medium text-emerald-800 hover:underline">
+              Forgot password?
+            </Link>
+          </div>
           <ErrorText>{error}</ErrorText>
           <Button type="submit" disabled={busy} className="w-full">
             {busy ? "Signing in…" : "Sign in"}

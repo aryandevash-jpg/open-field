@@ -8,7 +8,22 @@ export interface AuthenticatedRequest extends Request {
   auth?: { userId: string };
 }
 
-export const requireAuth = (
+// Verifies the token and that it was issued at the user's current
+// tokenVersion (one primary-key lookup), so a password change or "sign out
+// everywhere" invalidates every older token, bearer tokens included.
+export const userIdFromAccessToken = async (token: string) => {
+  try {
+    const payload = jwt.verify(token, env.JWT_SECRET);
+    if (typeof payload !== "object" || typeof payload.userId !== "string") return undefined;
+    const user = await prisma.user.findUnique({ where: { id: payload.userId }, select: { tokenVersion: true } });
+    const version = typeof payload.tv === "number" ? payload.tv : 0;
+    return user && user.tokenVersion === version ? payload.userId : undefined;
+  } catch {
+    return undefined;
+  }
+};
+
+export const requireAuth = async (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction,
@@ -28,16 +43,12 @@ export const requireAuth = (
     return res.status(403).json({ success: false, code: "CSRF_HEADER_MISSING", message: "Missing CSRF header" });
   }
 
-  try {
-    const payload = jwt.verify(token, env.JWT_SECRET);
-    if (typeof payload !== "object" || typeof payload.userId !== "string") {
-      return res.status(401).json({ success: false, code: "UNAUTHENTICATED", message: "Invalid access token" });
-    }
-    req.auth = { userId: payload.userId };
-    next();
-  } catch {
+  const userId = await userIdFromAccessToken(token);
+  if (!userId) {
     return res.status(401).json({ success: false, code: "UNAUTHENTICATED", message: "Invalid or expired access token" });
   }
+  req.auth = { userId };
+  next();
 };
 
 // Use after requireAuth. Re-reads the flag on every request so revoking admin

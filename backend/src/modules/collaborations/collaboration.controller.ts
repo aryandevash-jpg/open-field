@@ -5,9 +5,9 @@ import * as collaborationService from "./collaboration.service.js";
 
 const assignmentParams = z.object({ assignmentId: z.uuid() });
 const collaborationParams = z.object({ collaborationId: z.uuid() });
-const inviteSchema = z.object({ organizationId: z.uuid() });
-const nominateSchema = z.object({ teamId: z.uuid() });
-const listSchema = z.object({ organizationId: z.uuid() });
+export const inviteSchema = z.object({ organizationId: z.uuid() });
+export const nominateSchema = z.object({ teamId: z.uuid() });
+export const listSchema = z.object({ organizationId: z.uuid() });
 
 export const invite = async (req: AuthenticatedRequest, res: Response) => {
   const { assignmentId } = assignmentParams.parse(req.params);

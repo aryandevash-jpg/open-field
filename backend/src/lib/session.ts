@@ -41,11 +41,16 @@ export const readCookie = (header: string | undefined, name: string) => {
   return undefined;
 };
 
-export const signAccessToken = (userId: string, expiresInSeconds = ACCESS_TTL_SECONDS) =>
-  jwt.sign({ userId }, env.JWT_SECRET, { expiresIn: expiresInSeconds });
+// `tv` is the user's tokenVersion when the token was issued; requireAuth
+// rejects tokens whose version is older than the user's current one.
+export const signAccessToken = (userId: string, tokenVersion: number, expiresIn: number | `${number}d` = ACCESS_TTL_SECONDS) =>
+  jwt.sign({ userId, tv: tokenVersion }, env.JWT_SECRET, { expiresIn });
 
-const setCookies = (res: Response, userId: string, refreshToken: string) => {
-  res.cookie(ACCESS_COOKIE, signAccessToken(userId), { ...base, path: "/", maxAge: ACCESS_TTL_SECONDS * 1000 });
+const currentTokenVersion = async (userId: string) =>
+  (await prisma.user.findUniqueOrThrow({ where: { id: userId }, select: { tokenVersion: true } })).tokenVersion;
+
+const setCookies = async (res: Response, userId: string, refreshToken: string) => {
+  res.cookie(ACCESS_COOKIE, signAccessToken(userId, await currentTokenVersion(userId)), { ...base, path: "/", maxAge: ACCESS_TTL_SECONDS * 1000 });
   res.cookie(REFRESH_COOKIE, refreshToken, { ...base, path: REFRESH_PATH, maxAge: REFRESH_TTL_DAYS * 86_400_000 });
 };
 
@@ -54,18 +59,56 @@ export const clearSession = (res: Response) => {
   res.clearCookie(REFRESH_COOKIE, { ...base, path: REFRESH_PATH });
 };
 
-const newRefreshRow = (userId: string, familyId: string) => {
+const newRefreshRow = (userId: string, familyId: string, userAgent: string | null) => {
   const token = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + REFRESH_TTL_DAYS * 86_400_000);
-  return { token, data: { userId, familyId, tokenHash: hash(token), expiresAt } };
+  return { token, data: { userId, familyId, tokenHash: hash(token), expiresAt, userAgent: userAgent?.slice(0, 300) ?? null } };
 };
 
-// After a successful sign-in: a new token family.
-export const startSession = async (res: Response, userId: string) => {
-  const { token, data } = newRefreshRow(userId, randomUUID());
+// After a successful sign-in (or a password change): a new token family.
+export const startSession = async (req: Request, res: Response, userId: string) => {
+  const { token, data } = newRefreshRow(userId, randomUUID(), req.header("user-agent") ?? null);
   await prisma.refreshToken.create({ data });
-  setCookies(res, userId, token);
+  await setCookies(res, userId, token);
 };
+
+// The token family of the refresh cookie on this request, if it is live.
+export const currentFamilyId = async (req: Request) => {
+  const presented = readCookie(req.headers.cookie, REFRESH_COOKIE);
+  if (!presented) return undefined;
+  const row = await prisma.refreshToken.findUnique({ where: { tokenHash: hash(presented) } });
+  return row && !row.revokedAt && row.expiresAt > new Date() ? row.familyId : undefined;
+};
+
+// One entry per signed-in device: its first sign-in, latest refresh and browser.
+export const listSessions = async (userId: string) => {
+  const live = await prisma.refreshToken.findMany({
+    where: { userId, revokedAt: null, expiresAt: { gt: new Date() } },
+    orderBy: { createdAt: "desc" },
+  });
+  const starts = await prisma.refreshToken.groupBy({
+    by: ["familyId"],
+    where: { familyId: { in: live.map((row) => row.familyId) } },
+    _min: { createdAt: true },
+  });
+  const startedAt = new Map(starts.map((row) => [row.familyId, row._min.createdAt]));
+  return live.map((row) => ({
+    id: row.familyId,
+    userAgent: row.userAgent,
+    signedInAt: startedAt.get(row.familyId) ?? row.createdAt,
+    lastActiveAt: row.createdAt,
+    expiresAt: row.expiresAt,
+  }));
+};
+
+export const revokeFamily = (userId: string, familyId: string) =>
+  prisma.refreshToken.updateMany({ where: { userId, familyId, revokedAt: null }, data: { revokedAt: new Date() } });
+
+export const revokeAllSessions = (userId: string, exceptFamilyId?: string) =>
+  prisma.refreshToken.updateMany({
+    where: { userId, revokedAt: null, ...(exceptFamilyId ? { familyId: { not: exceptFamilyId } } : {}) },
+    data: { revokedAt: new Date() },
+  });
 
 // Exchanges the refresh cookie for new cookies. Errors leave the user signed out.
 export const refreshSession = async (req: Request, res: Response) => {
@@ -81,7 +124,7 @@ export const refreshSession = async (req: Request, res: Response) => {
     throw new Error("SESSION_REVOKED");
   }
 
-  const { token, data } = newRefreshRow(row.userId, row.familyId);
+  const { token, data } = newRefreshRow(row.userId, row.familyId, req.header("user-agent") ?? row.userAgent);
   await prisma.$transaction(async (tx) => {
     // Guarded update: of two concurrent refreshes with the same token, one wins.
     const next = await tx.refreshToken.create({ data });
@@ -91,7 +134,7 @@ export const refreshSession = async (req: Request, res: Response) => {
     });
     if (count === 0) throw new Error("SESSION_REVOKED");
   });
-  setCookies(res, row.userId, token);
+  await setCookies(res, row.userId, token);
   return row.userId;
 };
 

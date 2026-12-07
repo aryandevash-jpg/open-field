@@ -317,6 +317,11 @@ The backend exposes versioned REST APIs under:
 /api/v1
 ```
 
+Interactive documentation (Swagger UI) for every endpoint is served by the running backend at
+http://localhost:5050/api/docs, and the raw OpenAPI 3.1 document at `/api/docs/openapi.json`. To try
+authenticated requests there, call `POST /api/v1/auth/login`, copy the returned `token` and paste it into
+**Authorize → bearerAuth**.
+
 ### Authentication
 
 | Method | Endpoint | Description |

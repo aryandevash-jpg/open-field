@@ -590,14 +590,6 @@ export type EnumReportStatusFieldUpdateOperationsInput = {
   set?: $Enums.ReportStatus
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ReportUpdateOneWithoutDuplicatesNestedInput = {
   disconnect?: Prisma.ReportWhereInput | boolean
   delete?: Prisma.ReportWhereInput | boolean

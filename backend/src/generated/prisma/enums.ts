@@ -83,3 +83,12 @@ export const MembershipStatus = {
 } as const
 
 export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
+
+
+export const AccountTokenPurpose = {
+  EMAIL_VERIFY: 'EMAIL_VERIFY',
+  EMAIL_CHANGE: 'EMAIL_CHANGE',
+  PASSWORD_RESET: 'PASSWORD_RESET'
+} as const
+
+export type AccountTokenPurpose = (typeof AccountTokenPurpose)[keyof typeof AccountTokenPurpose]

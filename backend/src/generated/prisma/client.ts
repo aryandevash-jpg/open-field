@@ -146,3 +146,8 @@ export type ReportSubscription = Prisma.ReportSubscriptionModel
  * 
  */
 export type RefreshToken = Prisma.RefreshTokenModel
+/**
+ * Model AccountToken
+ * 
+ */
+export type AccountToken = Prisma.AccountTokenModel

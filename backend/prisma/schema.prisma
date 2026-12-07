@@ -15,6 +15,11 @@ model User {
   // Platform-wide administrator (manages the shared category taxonomy).
   // Granted only via scripts/grant-platform-admin.ts, never through the API.
   isPlatformAdmin         Boolean                   @default(false)
+  // Null until the user follows the link in the verification email.
+  emailVerifiedAt         DateTime?                 @db.Timestamptz(3)
+  // Every access token carries this number; bumping it (password change or
+  // reset, "sign out everywhere") invalidates all tokens issued before.
+  tokenVersion            Int                       @default(0)
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   memberships             OrganizationMembership[]
@@ -26,6 +31,7 @@ model User {
   claimedAssignments      Assignment[]              @relation("AssignmentClaimedBy")
   reportSubscriptions     ReportSubscription[]
   refreshTokens           RefreshToken[]
+  accountTokens           AccountToken[]
   invitedCollaborations   AssignmentCollaboration[] @relation("CollaborationInvitedBy")
   respondedCollaborations AssignmentCollaboration[] @relation("CollaborationRespondedBy")
   comments                ReportComment[]           @relation("CommentAuthor")
@@ -510,6 +516,8 @@ model RefreshToken {
   expiresAt    DateTime  @db.Timestamptz(3)
   revokedAt    DateTime? @db.Timestamptz(3)
   replacedById String?   @unique
+  // Browser/device description shown in the session list.
+  userAgent    String?
   createdAt    DateTime  @default(now())
 
   user       User          @relation(fields: [userId], references: [id], onDelete: Restrict)
@@ -518,4 +526,29 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+enum AccountTokenPurpose {
+  EMAIL_VERIFY
+  EMAIL_CHANGE
+  PASSWORD_RESET
+}
+
+// One-time links sent by email (verify address, confirm a new address, reset
+// password). Stored as SHA-256 hashes; single use; a new request for the same
+// purpose replaces any unused one.
+model AccountToken {
+  id        String              @id @default(uuid())
+  userId    String
+  purpose   AccountTokenPurpose
+  tokenHash String              @unique
+  // EMAIL_CHANGE only: the address being confirmed.
+  newEmail  String?
+  expiresAt DateTime            @db.Timestamptz(3)
+  usedAt    DateTime?           @db.Timestamptz(3)
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, purpose])
 }

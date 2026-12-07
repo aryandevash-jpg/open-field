@@ -11,6 +11,8 @@ type AuthState = {
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  // Re-reads /auth/me (after a profile, email or session change).
+  reload: () => Promise<void>;
 };
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -49,7 +51,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, loading, login, register, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, register, logout, reload: loadMe }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => {

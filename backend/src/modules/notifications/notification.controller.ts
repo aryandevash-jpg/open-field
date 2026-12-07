@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import * as notificationService from "./notification.service.js";
 
-const listSchema = z.object({
+export const listSchema = z.object({
   unreadOnly: z.enum(["true", "false"]).default("false"),
   limit: z.coerce.number().int().min(1).max(100).default(50),
   cursor: z.string().max(200).optional(),

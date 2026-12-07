@@ -38,10 +38,13 @@ export const refreshSession = () => {
   return refreshing;
 };
 
+// Auth endpoints that answer 401 for a reason a refresh cannot fix.
+const NO_RETRY = ["/auth/login", "/auth/register", "/auth/refresh", "/auth/logout", "/auth/verify-email", "/auth/forgot-password", "/auth/reset-password"];
+
 export async function api<T = unknown>(method: Method, path: string, body?: unknown): Promise<T> {
   let response = await send(method, path, body);
   // The access cookie lasts 15 minutes: refresh once and retry.
-  if (response.status === 401 && !path.startsWith("/auth/") && (await refreshSession())) {
+  if (response.status === 401 && !NO_RETRY.some((p) => path.startsWith(p)) && (await refreshSession())) {
     response = await send(method, path, body);
   }
   if (response.status === 204) return undefined as T;

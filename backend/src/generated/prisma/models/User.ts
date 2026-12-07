@@ -20,8 +20,18 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  tokenVersion: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  tokenVersion: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -30,6 +40,8 @@ export type UserMinAggregateOutputType = {
   email: string | null
   passwordHash: string | null
   isPlatformAdmin: boolean | null
+  emailVerifiedAt: Date | null
+  tokenVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +52,8 @@ export type UserMaxAggregateOutputType = {
   email: string | null
   passwordHash: string | null
   isPlatformAdmin: boolean | null
+  emailVerifiedAt: Date | null
+  tokenVersion: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,11 +64,21 @@ export type UserCountAggregateOutputType = {
   email: number
   passwordHash: number
   isPlatformAdmin: number
+  emailVerifiedAt: number
+  tokenVersion: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  tokenVersion?: true
+}
+
+export type UserSumAggregateInputType = {
+  tokenVersion?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -62,6 +86,8 @@ export type UserMinAggregateInputType = {
   email?: true
   passwordHash?: true
   isPlatformAdmin?: true
+  emailVerifiedAt?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -72,6 +98,8 @@ export type UserMaxAggregateInputType = {
   email?: true
   passwordHash?: true
   isPlatformAdmin?: true
+  emailVerifiedAt?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -82,6 +110,8 @@ export type UserCountAggregateInputType = {
   email?: true
   passwordHash?: true
   isPlatformAdmin?: true
+  emailVerifiedAt?: true
+  tokenVersion?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -125,6 +155,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -155,6 +197,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -165,9 +209,13 @@ export type UserGroupByOutputType = {
   email: string
   passwordHash: string
   isPlatformAdmin: boolean
+  emailVerifiedAt: Date | null
+  tokenVersion: number
   createdAt: Date
   updatedAt: Date
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -196,6 +244,8 @@ export type UserWhereInput = {
   email?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
   isPlatformAdmin?: Prisma.BoolFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   memberships?: Prisma.OrganizationMembershipListRelationFilter
@@ -207,6 +257,7 @@ export type UserWhereInput = {
   claimedAssignments?: Prisma.AssignmentListRelationFilter
   reportSubscriptions?: Prisma.ReportSubscriptionListRelationFilter
   refreshTokens?: Prisma.RefreshTokenListRelationFilter
+  accountTokens?: Prisma.AccountTokenListRelationFilter
   invitedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   respondedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
@@ -219,6 +270,8 @@ export type UserOrderByWithRelationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   isPlatformAdmin?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   memberships?: Prisma.OrganizationMembershipOrderByRelationAggregateInput
@@ -230,6 +283,7 @@ export type UserOrderByWithRelationInput = {
   claimedAssignments?: Prisma.AssignmentOrderByRelationAggregateInput
   reportSubscriptions?: Prisma.ReportSubscriptionOrderByRelationAggregateInput
   refreshTokens?: Prisma.RefreshTokenOrderByRelationAggregateInput
+  accountTokens?: Prisma.AccountTokenOrderByRelationAggregateInput
   invitedCollaborations?: Prisma.AssignmentCollaborationOrderByRelationAggregateInput
   respondedCollaborations?: Prisma.AssignmentCollaborationOrderByRelationAggregateInput
   comments?: Prisma.ReportCommentOrderByRelationAggregateInput
@@ -245,6 +299,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"User"> | string
   passwordHash?: Prisma.StringFilter<"User"> | string
   isPlatformAdmin?: Prisma.BoolFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntFilter<"User"> | number
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
   memberships?: Prisma.OrganizationMembershipListRelationFilter
@@ -256,6 +312,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   claimedAssignments?: Prisma.AssignmentListRelationFilter
   reportSubscriptions?: Prisma.ReportSubscriptionListRelationFilter
   refreshTokens?: Prisma.RefreshTokenListRelationFilter
+  accountTokens?: Prisma.AccountTokenListRelationFilter
   invitedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   respondedCollaborations?: Prisma.AssignmentCollaborationListRelationFilter
   comments?: Prisma.ReportCommentListRelationFilter
@@ -268,11 +325,15 @@ export type UserOrderByWithAggregationInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   isPlatformAdmin?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -284,6 +345,8 @@ export type UserScalarWhereWithAggregatesInput = {
   email?: Prisma.StringWithAggregatesFilter<"User"> | string
   passwordHash?: Prisma.StringWithAggregatesFilter<"User"> | string
   isPlatformAdmin?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  emailVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
 }
@@ -294,6 +357,8 @@ export type UserCreateInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -305,6 +370,7 @@ export type UserCreateInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -317,6 +383,8 @@ export type UserUncheckedCreateInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -328,6 +396,7 @@ export type UserUncheckedCreateInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -340,6 +409,8 @@ export type UserUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -351,6 +422,7 @@ export type UserUpdateInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -363,6 +435,8 @@ export type UserUncheckedUpdateInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -374,6 +448,7 @@ export type UserUncheckedUpdateInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -386,6 +461,8 @@ export type UserCreateManyInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -396,6 +473,8 @@ export type UserUpdateManyMutationInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -406,6 +485,8 @@ export type UserUncheckedUpdateManyInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -416,8 +497,14 @@ export type UserCountOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   isPlatformAdmin?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  tokenVersion?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -426,6 +513,8 @@ export type UserMaxOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   isPlatformAdmin?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -436,8 +525,14 @@ export type UserMinOrderByAggregateInput = {
   email?: Prisma.SortOrder
   passwordHash?: Prisma.SortOrder
   isPlatformAdmin?: Prisma.SortOrder
+  emailVerifiedAt?: Prisma.SortOrder
+  tokenVersion?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  tokenVersion?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -456,6 +551,18 @@ export type StringFieldUpdateOperationsInput = {
 
 export type BoolFieldUpdateOperationsInput = {
   set?: boolean
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -642,12 +749,28 @@ export type UserUpdateOneRequiredWithoutRefreshTokensNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRefreshTokensInput, Prisma.UserUpdateWithoutRefreshTokensInput>, Prisma.UserUncheckedUpdateWithoutRefreshTokensInput>
 }
 
+export type UserCreateNestedOneWithoutAccountTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountTokensInput, Prisma.UserUncheckedCreateWithoutAccountTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAccountTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAccountTokensInput, Prisma.UserUncheckedCreateWithoutAccountTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAccountTokensInput
+  upsert?: Prisma.UserUpsertWithoutAccountTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAccountTokensInput, Prisma.UserUpdateWithoutAccountTokensInput>, Prisma.UserUncheckedUpdateWithoutAccountTokensInput>
+}
+
 export type UserCreateWithoutMembershipsInput = {
   id?: string
   name: string
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatedByInput
@@ -658,6 +781,7 @@ export type UserCreateWithoutMembershipsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -670,6 +794,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatedByInput
@@ -680,6 +806,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -708,6 +835,8 @@ export type UserUpdateWithoutMembershipsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTeams?: Prisma.TeamUpdateManyWithoutCreatedByNestedInput
@@ -718,6 +847,7 @@ export type UserUpdateWithoutMembershipsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -730,6 +860,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -740,6 +872,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -752,6 +885,8 @@ export type UserCreateWithoutCreatedTeamsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -762,6 +897,7 @@ export type UserCreateWithoutCreatedTeamsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -774,6 +910,8 @@ export type UserUncheckedCreateWithoutCreatedTeamsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -784,6 +922,7 @@ export type UserUncheckedCreateWithoutCreatedTeamsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -812,6 +951,8 @@ export type UserUpdateWithoutCreatedTeamsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -822,6 +963,7 @@ export type UserUpdateWithoutCreatedTeamsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -834,6 +976,8 @@ export type UserUncheckedUpdateWithoutCreatedTeamsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -844,6 +988,7 @@ export type UserUncheckedUpdateWithoutCreatedTeamsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -856,6 +1001,8 @@ export type UserCreateWithoutCreatedEventsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -866,6 +1013,7 @@ export type UserCreateWithoutCreatedEventsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -878,6 +1026,8 @@ export type UserUncheckedCreateWithoutCreatedEventsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -888,6 +1038,7 @@ export type UserUncheckedCreateWithoutCreatedEventsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -916,6 +1067,8 @@ export type UserUpdateWithoutCreatedEventsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -926,6 +1079,7 @@ export type UserUpdateWithoutCreatedEventsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -938,6 +1092,8 @@ export type UserUncheckedUpdateWithoutCreatedEventsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -948,6 +1104,7 @@ export type UserUncheckedUpdateWithoutCreatedEventsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -960,6 +1117,8 @@ export type UserCreateWithoutReviewedParticipationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -970,6 +1129,7 @@ export type UserCreateWithoutReviewedParticipationsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -982,6 +1142,8 @@ export type UserUncheckedCreateWithoutReviewedParticipationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -992,6 +1154,7 @@ export type UserUncheckedCreateWithoutReviewedParticipationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1020,6 +1183,8 @@ export type UserUpdateWithoutReviewedParticipationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1030,6 +1195,7 @@ export type UserUpdateWithoutReviewedParticipationsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1042,6 +1208,8 @@ export type UserUncheckedUpdateWithoutReviewedParticipationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1052,6 +1220,7 @@ export type UserUncheckedUpdateWithoutReviewedParticipationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1064,6 +1233,8 @@ export type UserCreateWithoutSubmittedReportsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1074,6 +1245,7 @@ export type UserCreateWithoutSubmittedReportsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1086,6 +1258,8 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1096,6 +1270,7 @@ export type UserUncheckedCreateWithoutSubmittedReportsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1124,6 +1299,8 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1134,6 +1311,7 @@ export type UserUpdateWithoutSubmittedReportsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1146,6 +1324,8 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1156,6 +1336,7 @@ export type UserUncheckedUpdateWithoutSubmittedReportsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1168,6 +1349,8 @@ export type UserCreateWithoutReportHistoryInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1178,6 +1361,7 @@ export type UserCreateWithoutReportHistoryInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1190,6 +1374,8 @@ export type UserUncheckedCreateWithoutReportHistoryInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1200,6 +1386,7 @@ export type UserUncheckedCreateWithoutReportHistoryInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1228,6 +1415,8 @@ export type UserUpdateWithoutReportHistoryInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1238,6 +1427,7 @@ export type UserUpdateWithoutReportHistoryInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1250,6 +1440,8 @@ export type UserUncheckedUpdateWithoutReportHistoryInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1260,6 +1452,7 @@ export type UserUncheckedUpdateWithoutReportHistoryInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1272,6 +1465,8 @@ export type UserCreateWithoutClaimedAssignmentsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1282,6 +1477,7 @@ export type UserCreateWithoutClaimedAssignmentsInput = {
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1294,6 +1490,8 @@ export type UserUncheckedCreateWithoutClaimedAssignmentsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1304,6 +1502,7 @@ export type UserUncheckedCreateWithoutClaimedAssignmentsInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1332,6 +1531,8 @@ export type UserUpdateWithoutClaimedAssignmentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1342,6 +1543,7 @@ export type UserUpdateWithoutClaimedAssignmentsInput = {
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1354,6 +1556,8 @@ export type UserUncheckedUpdateWithoutClaimedAssignmentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1364,6 +1568,7 @@ export type UserUncheckedUpdateWithoutClaimedAssignmentsInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1376,6 +1581,8 @@ export type UserCreateWithoutInvitedCollaborationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1387,6 +1594,7 @@ export type UserCreateWithoutInvitedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1398,6 +1606,8 @@ export type UserUncheckedCreateWithoutInvitedCollaborationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1409,6 +1619,7 @@ export type UserUncheckedCreateWithoutInvitedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1425,6 +1636,8 @@ export type UserCreateWithoutRespondedCollaborationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1436,6 +1649,7 @@ export type UserCreateWithoutRespondedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1447,6 +1661,8 @@ export type UserUncheckedCreateWithoutRespondedCollaborationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1458,6 +1674,7 @@ export type UserUncheckedCreateWithoutRespondedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1485,6 +1702,8 @@ export type UserUpdateWithoutInvitedCollaborationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1496,6 +1715,7 @@ export type UserUpdateWithoutInvitedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1507,6 +1727,8 @@ export type UserUncheckedUpdateWithoutInvitedCollaborationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1518,6 +1740,7 @@ export type UserUncheckedUpdateWithoutInvitedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1540,6 +1763,8 @@ export type UserUpdateWithoutRespondedCollaborationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1551,6 +1776,7 @@ export type UserUpdateWithoutRespondedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1562,6 +1788,8 @@ export type UserUncheckedUpdateWithoutRespondedCollaborationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1573,6 +1801,7 @@ export type UserUncheckedUpdateWithoutRespondedCollaborationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1584,6 +1813,8 @@ export type UserCreateWithoutCommentsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1595,6 +1826,7 @@ export type UserCreateWithoutCommentsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
@@ -1606,6 +1838,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1617,6 +1851,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
@@ -1644,6 +1879,8 @@ export type UserUpdateWithoutCommentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1655,6 +1892,7 @@ export type UserUpdateWithoutCommentsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
@@ -1666,6 +1904,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1677,6 +1917,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
@@ -1688,6 +1929,8 @@ export type UserCreateWithoutNotificationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1699,6 +1942,7 @@ export type UserCreateWithoutNotificationsInput = {
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1710,6 +1954,8 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1721,6 +1967,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1748,6 +1995,8 @@ export type UserUpdateWithoutNotificationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1759,6 +2008,7 @@ export type UserUpdateWithoutNotificationsInput = {
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1770,6 +2020,8 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1781,6 +2033,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1792,6 +2045,8 @@ export type UserCreateWithoutReportSubscriptionsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1802,6 +2057,7 @@ export type UserCreateWithoutReportSubscriptionsInput = {
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1814,6 +2070,8 @@ export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1824,6 +2082,7 @@ export type UserUncheckedCreateWithoutReportSubscriptionsInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1852,6 +2111,8 @@ export type UserUpdateWithoutReportSubscriptionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1862,6 +2123,7 @@ export type UserUpdateWithoutReportSubscriptionsInput = {
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1874,6 +2136,8 @@ export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1884,6 +2148,7 @@ export type UserUncheckedUpdateWithoutReportSubscriptionsInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -1896,6 +2161,8 @@ export type UserCreateWithoutRefreshTokensInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
@@ -1906,6 +2173,7 @@ export type UserCreateWithoutRefreshTokensInput = {
   reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
@@ -1918,6 +2186,8 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   email: string
   passwordHash: string
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
@@ -1928,6 +2198,7 @@ export type UserUncheckedCreateWithoutRefreshTokensInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
   claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  accountTokens?: Prisma.AccountTokenUncheckedCreateNestedManyWithoutUserInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
   comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
@@ -1956,6 +2227,8 @@ export type UserUpdateWithoutRefreshTokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
@@ -1966,6 +2239,7 @@ export type UserUpdateWithoutRefreshTokensInput = {
   reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
@@ -1978,6 +2252,8 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   email?: Prisma.StringFieldUpdateOperationsInput | string
   passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
   isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
@@ -1988,6 +2264,123 @@ export type UserUncheckedUpdateWithoutRefreshTokensInput = {
   reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
   claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
   reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  accountTokens?: Prisma.AccountTokenUncheckedUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAccountTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAccountTokensInput = {
+  id?: string
+  name: string
+  email: string
+  passwordHash: string
+  isPlatformAdmin?: boolean
+  emailVerifiedAt?: Date | string | null
+  tokenVersion?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutUserInput
+  createdTeams?: Prisma.TeamUncheckedCreateNestedManyWithoutCreatedByInput
+  createdEvents?: Prisma.EventUncheckedCreateNestedManyWithoutCreatedByInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutReviewedByInput
+  submittedReports?: Prisma.ReportUncheckedCreateNestedManyWithoutSubmittedByInput
+  reportHistory?: Prisma.ReportHistoryUncheckedCreateNestedManyWithoutActorInput
+  claimedAssignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutClaimedByInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedCreateNestedManyWithoutUserInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutInvitedByInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutRespondedByInput
+  comments?: Prisma.ReportCommentUncheckedCreateNestedManyWithoutAuthorInput
+  notifications?: Prisma.NotificationUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAccountTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountTokensInput, Prisma.UserUncheckedCreateWithoutAccountTokensInput>
+}
+
+export type UserUpsertWithoutAccountTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAccountTokensInput, Prisma.UserUncheckedUpdateWithoutAccountTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAccountTokensInput, Prisma.UserUncheckedCreateWithoutAccountTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAccountTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAccountTokensInput, Prisma.UserUncheckedUpdateWithoutAccountTokensInput>
+}
+
+export type UserUpdateWithoutAccountTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUpdateManyWithoutUserNestedInput
+  invitedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutInvitedByNestedInput
+  respondedCollaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutRespondedByNestedInput
+  comments?: Prisma.ReportCommentUpdateManyWithoutAuthorNestedInput
+  notifications?: Prisma.NotificationUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAccountTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  isPlatformAdmin?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  emailVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutUserNestedInput
+  createdTeams?: Prisma.TeamUncheckedUpdateManyWithoutCreatedByNestedInput
+  createdEvents?: Prisma.EventUncheckedUpdateManyWithoutCreatedByNestedInput
+  reviewedParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutReviewedByNestedInput
+  submittedReports?: Prisma.ReportUncheckedUpdateManyWithoutSubmittedByNestedInput
+  reportHistory?: Prisma.ReportHistoryUncheckedUpdateManyWithoutActorNestedInput
+  claimedAssignments?: Prisma.AssignmentUncheckedUpdateManyWithoutClaimedByNestedInput
+  reportSubscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+  refreshTokens?: Prisma.RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   invitedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutInvitedByNestedInput
   respondedCollaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutRespondedByNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutAuthorNestedInput
@@ -2009,6 +2402,7 @@ export type UserCountOutputType = {
   claimedAssignments: number
   reportSubscriptions: number
   refreshTokens: number
+  accountTokens: number
   invitedCollaborations: number
   respondedCollaborations: number
   comments: number
@@ -2025,6 +2419,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   claimedAssignments?: boolean | UserCountOutputTypeCountClaimedAssignmentsArgs
   reportSubscriptions?: boolean | UserCountOutputTypeCountReportSubscriptionsArgs
   refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs
+  accountTokens?: boolean | UserCountOutputTypeCountAccountTokensArgs
   invitedCollaborations?: boolean | UserCountOutputTypeCountInvitedCollaborationsArgs
   respondedCollaborations?: boolean | UserCountOutputTypeCountRespondedCollaborationsArgs
   comments?: boolean | UserCountOutputTypeCountCommentsArgs
@@ -2107,6 +2502,13 @@ export type UserCountOutputTypeCountRefreshTokensArgs<ExtArgs extends runtime.Ty
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountAccountTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AccountTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountInvitedCollaborationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.AssignmentCollaborationWhereInput
 }
@@ -2139,6 +2541,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   email?: boolean
   passwordHash?: boolean
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
@@ -2150,6 +2554,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   claimedAssignments?: boolean | Prisma.User$claimedAssignmentsArgs<ExtArgs>
   reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
   refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
+  accountTokens?: boolean | Prisma.User$accountTokensArgs<ExtArgs>
   invitedCollaborations?: boolean | Prisma.User$invitedCollaborationsArgs<ExtArgs>
   respondedCollaborations?: boolean | Prisma.User$respondedCollaborationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
@@ -2163,6 +2568,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   passwordHash?: boolean
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2173,6 +2580,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   email?: boolean
   passwordHash?: boolean
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["user"]>
@@ -2183,11 +2592,13 @@ export type UserSelectScalar = {
   email?: boolean
   passwordHash?: boolean
   isPlatformAdmin?: boolean
+  emailVerifiedAt?: boolean
+  tokenVersion?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "isPlatformAdmin" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "passwordHash" | "isPlatformAdmin" | "emailVerifiedAt" | "tokenVersion" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   createdTeams?: boolean | Prisma.User$createdTeamsArgs<ExtArgs>
@@ -2198,6 +2609,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   claimedAssignments?: boolean | Prisma.User$claimedAssignmentsArgs<ExtArgs>
   reportSubscriptions?: boolean | Prisma.User$reportSubscriptionsArgs<ExtArgs>
   refreshTokens?: boolean | Prisma.User$refreshTokensArgs<ExtArgs>
+  accountTokens?: boolean | Prisma.User$accountTokensArgs<ExtArgs>
   invitedCollaborations?: boolean | Prisma.User$invitedCollaborationsArgs<ExtArgs>
   respondedCollaborations?: boolean | Prisma.User$respondedCollaborationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
@@ -2219,6 +2631,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     claimedAssignments: Prisma.$AssignmentPayload<ExtArgs>[]
     reportSubscriptions: Prisma.$ReportSubscriptionPayload<ExtArgs>[]
     refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
+    accountTokens: Prisma.$AccountTokenPayload<ExtArgs>[]
     invitedCollaborations: Prisma.$AssignmentCollaborationPayload<ExtArgs>[]
     respondedCollaborations: Prisma.$AssignmentCollaborationPayload<ExtArgs>[]
     comments: Prisma.$ReportCommentPayload<ExtArgs>[]
@@ -2230,6 +2643,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     email: string
     passwordHash: string
     isPlatformAdmin: boolean
+    emailVerifiedAt: Date | null
+    tokenVersion: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["user"]>
@@ -2635,6 +3050,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   claimedAssignments<T extends Prisma.User$claimedAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$claimedAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reportSubscriptions<T extends Prisma.User$reportSubscriptionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$reportSubscriptionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportSubscriptionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   refreshTokens<T extends Prisma.User$refreshTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  accountTokens<T extends Prisma.User$accountTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$accountTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AccountTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitedCollaborations<T extends Prisma.User$invitedCollaborationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invitedCollaborationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentCollaborationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   respondedCollaborations<T extends Prisma.User$respondedCollaborationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$respondedCollaborationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentCollaborationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.User$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportCommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -2673,6 +3089,8 @@ export interface UserFieldRefs {
   readonly email: Prisma.FieldRef<"User", 'String'>
   readonly passwordHash: Prisma.FieldRef<"User", 'String'>
   readonly isPlatformAdmin: Prisma.FieldRef<"User", 'Boolean'>
+  readonly emailVerifiedAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>
 }
@@ -3281,6 +3699,30 @@ export type User$refreshTokensArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   distinct?: Prisma.RefreshTokenScalarFieldEnum | Prisma.RefreshTokenScalarFieldEnum[]
+}
+
+/**
+ * User.accountTokens
+ */
+export type User$accountTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AccountToken
+   */
+  select?: Prisma.AccountTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AccountToken
+   */
+  omit?: Prisma.AccountTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AccountTokenInclude<ExtArgs> | null
+  where?: Prisma.AccountTokenWhereInput
+  orderBy?: Prisma.AccountTokenOrderByWithRelationInput | Prisma.AccountTokenOrderByWithRelationInput[]
+  cursor?: Prisma.AccountTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AccountTokenScalarFieldEnum | Prisma.AccountTokenScalarFieldEnum[]
 }
 
 /**

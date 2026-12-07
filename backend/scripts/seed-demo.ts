@@ -24,7 +24,8 @@ const user = async (label: string, name: string, isPlatformAdmin = false) => {
   const passwordHash = await bcrypt.hash(PASSWORD, 12);
   return prisma.user.upsert({
     where: { email },
-    create: { email, name, passwordHash, isPlatformAdmin },
+    // Demo addresses can't receive mail, so they start out verified.
+    create: { email, name, passwordHash, isPlatformAdmin, emailVerifiedAt: new Date() },
     update: { isPlatformAdmin },
   });
 };

@@ -4,7 +4,7 @@ import { Prisma } from "../generated/prisma/client.js";
 
 // Services throw `new Error("CODE")`. This table is the single place that
 // decides how each code is shown to API clients. Unknown errors become 500s.
-const errorResponses: Record<string, { status: number; message: string }> = {
+export const errorResponses: Record<string, { status: number; message: string }> = {
   // Auth & access
   INVALID_CREDENTIALS: { status: 401, message: "Invalid email or password" },
   EMAIL_ALREADY_REGISTERED: { status: 409, message: "Email already registered" },
@@ -54,6 +54,10 @@ const errorResponses: Record<string, { status: number; message: string }> = {
   INVALID_CURSOR: { status: 422, message: "The page cursor is not valid" },
   SESSION_EXPIRED: { status: 401, message: "Your session has expired; please sign in again" },
   SESSION_REVOKED: { status: 401, message: "This session was signed out; please sign in again" },
+  INVALID_PASSWORD: { status: 403, message: "The current password is not correct" },
+  TOKEN_INVALID: { status: 400, message: "This link is invalid, already used or expired; ask for a new one" },
+  EMAIL_ALREADY_VERIFIED: { status: 409, message: "This email address is already verified" },
+  EMAIL_UNCHANGED: { status: 422, message: "That is already your email address" },
   TEAM_NAME_TAKEN: { status: 409, message: "Another team in this organization already has that name" },
 
   // Assignments

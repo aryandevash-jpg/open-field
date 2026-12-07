@@ -29,11 +29,11 @@ export const loginUser = async (email: string, password: string) => {
     throw new Error("INVALID_CREDENTIALS");
   }
 
-  const token = jwt.sign(
-    { userId: user.id },
-    env.JWT_SECRET,
-    { expiresIn: "7d" }
-  );
+  // Bearer token for API clients; it carries the token version, so a
+  // password change or "sign out everywhere" revokes it too.
+  const token = jwt.sign({ userId: user.id, tv: user.tokenVersion }, env.JWT_SECRET, {
+    expiresIn: env.JWT_EXPIRES_IN as `${number}d`,
+  });
 
   return {
     user: {

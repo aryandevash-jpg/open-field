@@ -3,7 +3,7 @@ import { z } from "zod";
 import { ALLOWED_IMAGE_TYPES, createUploadUrl, type ImageType } from "../../lib/storage.js";
 import { requireAuth, type AuthenticatedRequest } from "../../middleware/auth.js";
 
-const createUploadSchema = z.object({
+export const createUploadSchema = z.object({
   contentType: z.enum(Object.keys(ALLOWED_IMAGE_TYPES) as [ImageType, ...ImageType[]]),
 });
 

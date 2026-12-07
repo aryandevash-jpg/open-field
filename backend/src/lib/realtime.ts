@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { Server as HttpServer } from "node:http";
 import { createAdapter } from "@socket.io/redis-adapter";
-import jwt from "jsonwebtoken";
 import { createClient } from "redis";
 import { Server } from "socket.io";
 import { env } from "../config/env.js";
 import type { Prisma } from "../generated/prisma/client.js";
+import { userIdFromAccessToken } from "../middleware/auth.js";
 import { prisma } from "./prisma.js";
 import { ACCESS_COOKIE, readCookie } from "./session.js";
 
@@ -57,15 +57,8 @@ export const transaction = async <T>(fn: (tx: Prisma.TransactionClient) => Promi
   return result;
 };
 
-const userIdFromToken = (token: unknown) => {
-  if (typeof token !== "string") return undefined;
-  try {
-    const payload = jwt.verify(token, env.JWT_SECRET);
-    return typeof payload === "object" && typeof payload.userId === "string" ? payload.userId : undefined;
-  } catch {
-    return undefined;
-  }
-};
+// Same check as requireAuth, including the user's token version.
+const userIdFromToken = async (token: unknown) => (typeof token === "string" ? userIdFromAccessToken(token) : undefined);
 
 export const startRealtime = async (
   server: HttpServer,
@@ -89,10 +82,10 @@ export const startRealtime = async (
   // Token in the handshake (API clients) or the session cookie (web app). A
   // cookie is only trusted from a listed web origin, so another site cannot
   // open a socket that rides on the user's cookie.
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const cookieToken = readCookie(socket.handshake.headers.cookie, ACCESS_COOKIE);
     const fromAllowedOrigin = env.CORS_ORIGINS.includes(socket.handshake.headers.origin ?? "");
-    const userId = userIdFromToken(socket.handshake.auth.token ?? (fromAllowedOrigin ? cookieToken : undefined));
+    const userId = await userIdFromToken(socket.handshake.auth.token ?? (fromAllowedOrigin ? cookieToken : undefined));
     if (!userId) return next(new Error("UNAUTHORIZED"));
     socket.data.userId = userId;
     next();

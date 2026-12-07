@@ -12,6 +12,11 @@ export const env = {
   CORS_ORIGINS: list(process.env.CORS_ORIGINS, ["http://localhost:3000"]),
   // Optional: without it realtime works within a single backend process.
   REDIS_URL: process.env.REDIS_URL,
+  // The web app's address, used in links sent by email.
+  APP_URL: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
+  // Optional: without SMTP_URL emails are printed to the server console (dev).
+  SMTP_URL: process.env.SMTP_URL,
+  MAIL_FROM: process.env.MAIL_FROM || "OpenField <no-reply@openfield.local>",
   // Optional: without S3_BUCKET photo uploads are disabled (URL media still works).
   S3: {
     bucket: process.env.S3_BUCKET,

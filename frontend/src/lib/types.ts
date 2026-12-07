@@ -14,7 +14,9 @@ export type AssignmentStatus = "CLAIMED" | "IN_PROGRESS" | "COMPLETED" | "EXPIRE
 
 export type LatLng = { lat: number; lng: number };
 
-export type Me = { id: string; name: string; email: string; isPlatformAdmin: boolean };
+export type Me = { id: string; name: string; email: string; isPlatformAdmin: boolean; emailVerifiedAt: string | null; createdAt: string };
+
+export type Session = { id: string; userAgent: string | null; signedInAt: string; lastActiveAt: string; expiresAt: string; current: boolean };
 
 export type Category = { id: string; name: string; slug: string; parentId: string | null; isActive: boolean; description: string | null };
 

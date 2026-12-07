@@ -1,4 +1,6 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
+import { openApiDocument } from "./docs/openapi.js";
 import assignmentRoutes from "./modules/assignments/assignment.routes.js";
 import collaborationRoutes from "./modules/collaborations/collaboration.routes.js";
 import notificationRoutes from "./modules/notifications/notification.routes.js";
@@ -23,17 +25,27 @@ app.get("/health", (req, res) => {
   });
 });
 
-// Authentication routes
-app.use("/api/v1/auth", authRoutes);
-app.use("/api/v1/organizations", organizationRoutes);
-app.use("/api/v1/categories", categoryRoutes);
-app.use("/api/v1/events", eventRoutes);
-app.use("/api/v1/reports", reportRoutes);
-app.use("/api/v1/assignments", assignmentRoutes);
-app.use("/api/v1/collaborations", collaborationRoutes);
-app.use("/api/v1/notifications", notificationRoutes);
-app.use("/api/v1/uploads", uploadRoutes);
-app.use("/api/v1/feed", feedRoutes);
+// Every API router and the prefix it is mounted at. The OpenAPI document
+// (src/docs/openapi.ts) and its drift test read this same list.
+export const apiRouters = [
+  ["/api/v1/auth", authRoutes],
+  ["/api/v1/organizations", organizationRoutes],
+  ["/api/v1/categories", categoryRoutes],
+  ["/api/v1/events", eventRoutes],
+  ["/api/v1/reports", reportRoutes],
+  ["/api/v1/assignments", assignmentRoutes],
+  ["/api/v1/collaborations", collaborationRoutes],
+  ["/api/v1/notifications", notificationRoutes],
+  ["/api/v1/uploads", uploadRoutes],
+  ["/api/v1/feed", feedRoutes],
+] as const;
+for (const [prefix, router] of apiRouters) app.use(prefix, router);
+
+// API documentation: Swagger UI at /api/docs, the raw spec at /api/docs/openapi.json.
+app.get("/api/docs/openapi.json", (_req, res) => {
+  res.json(openApiDocument());
+});
+app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(undefined, { swaggerOptions: { url: "/api/docs/openapi.json", persistAuthorization: true }, customSiteTitle: "OpenField API" }));
 
 // Must come after all routes.
 app.use(notFoundHandler);

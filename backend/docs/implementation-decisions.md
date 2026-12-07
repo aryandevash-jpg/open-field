@@ -37,6 +37,77 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 
 ---
 
+## 13. Account basics (2026-12-07)
+
+**What it does:** users edit their name, confirm their email address, change
+it (confirmed by a link to the new address), change their password, reset a
+forgotten one by email, see their signed-in devices, sign one out, or sign
+out everywhere. Web pages: `/settings`, `/forgot-password`, `/reset-password`,
+`/verify-email`, plus a "confirm your email" banner.
+
+Migration `20261207090000_add_account_basics` (additive): `User.emailVerifiedAt`,
+`User.tokenVersion`, `RefreshToken.userAgent`, table `AccountToken` with enum
+`AccountTokenPurpose`. Existing users start unverified; the demo seed marks its
+accounts verified.
+
+| Method | Path | Who |
+|---|---|---|
+| GET / PATCH | `/auth/me` | signed in (name) |
+| POST | `/auth/me/password` | signed in; `{ currentPassword, newPassword }` → `{ token }` |
+| POST | `/auth/me/email` | signed in; `{ newEmail, currentPassword }` → 202 |
+| POST | `/auth/me/verification-email` | signed in → 202 |
+| POST | `/auth/verify-email` | public; `{ token }` (verify or email change) |
+| POST | `/auth/forgot-password` | public; always 202 |
+| POST | `/auth/reset-password` | public; `{ token, newPassword }` |
+| GET | `/auth/sessions` | signed in; one entry per device, `current` flagged |
+| DELETE | `/auth/sessions/:sessionId` | signed in |
+| POST | `/auth/sessions/revoke-all` | signed in; sign out everywhere |
+
+| Topic | Decision | Why |
+|---|---|---|
+| Revoking tokens | `User.tokenVersion` is embedded in every access/bearer token (`tv`). `requireAuth` and the socket handshake reject tokens with an older version (one primary-key lookup per request). Password change, reset and sign-out-everywhere bump it. | Bearer tokens last 7 days; without this a stolen token survived a password change. Old tokens without `tv` count as version 0, so nothing broke at deploy. |
+| Email links | Random 32-byte tokens, stored hashed in `AccountToken`, single use (guarded update), expiry: verify 48 h, email change 24 h, reset 1 h. A new request replaces unused links of the same purpose. | Leaked database rows can't be replayed; double clicks can't use a link twice. |
+| No enumeration | `forgot-password` answers 202 whether or not the address exists. | Attackers can't probe who is registered. (`register` still says "already registered", as before.) |
+| Email change | Needs the current password; takes effect only when the link sent to the new address is opened; the old address gets a notice. | A hijacked session can't silently move the account. |
+| Password change | Needs the current password; signs out all other devices; this device gets fresh cookies and a new bearer token; an email notice is sent. | Standard account-takeover hygiene. |
+| Reset | Signs out every device and marks the email verified (the link proved access to the inbox). | |
+| Verification policy | Unverified accounts are nudged (banner, resend) but **not blocked** from anything yet. | Blocking (e.g. reports need a verified email) is a product decision; ask before enforcing. |
+| Sessions | One entry per refresh-token family, with the browser's user agent. Signing out one device stops it refreshing; its 15-minute access cookie runs out. "Everywhere" bumps `tokenVersion`, so access ends at once. | Cheap per-device revoke; instant global revoke. |
+| Mail | `src/lib/mailer.ts`: SMTP via `SMTP_URL` (nodemailer), otherwise printed to the server console. Failures are logged, never fail the request. | Works locally with no mail provider. |
+
+**Tests:** `tests/db/account.test.ts` (8): verification and single-use links,
+resend replacing old links, rename, email change with confirmation and notice,
+password change revoking other devices and tokens, reset (no email for unknown
+addresses, single use, expiry), session list / revoke one / revoke all.
+Browser-checked: register → banner → verify link → banner gone; account page;
+reset link → signed out.
+
+**Upgrade later (ask before…):** rate limits on login / forgot-password /
+resend (with phase 7 hardening); requiring a verified email for reporting;
+HTML email templates and a real provider (SES, Postmark…); account deletion and
+data export; two-factor sign-in; showing IP/location in the session list.
+
+---
+
+## 12. API documentation (Swagger, 2026-12-07)
+
+**What it does:** Swagger UI at `/api/docs` and the OpenAPI 3.1 document at
+`/api/docs/openapi.json`, covering all 80 routes plus `/health`.
+
+| Topic | Decision | Why |
+|---|---|---|
+| Source | `src/docs/openapi.ts`: one table of operations (summary, access, request schemas, success status). Request bodies and query parameters are generated from the same zod schemas the controllers validate with (`z.toJSONSchema`); the error-code table from the error handler's map. | Validation rules and error codes cannot drift from the docs. |
+| Drift test | `tests/unit/openapi.test.ts` walks the mounted routers (`apiRouters` in `app.ts`) and fails if a route is undocumented, a documented route doesn't exist, or the documented access level differs from the route's middleware. | Adding an endpoint without documenting it breaks `npm test`. |
+| Responses | Described in words plus the shared `Success` / `Error` envelopes, not full response schemas. | Response shapes come from Prisma/raw SQL and have no zod schema to generate from; hand-written ones would drift. |
+| Auth in the UI | `bearerAuth` (paste the login `token`) and `cookieAuth` (`of_at`), `persistAuthorization` on. | Works for API clients and matches the web app's cookies. |
+| Exposure | Served in every environment, without auth. | MVP; the API's rules are enforced server-side, so the schema is not a secret. |
+
+**Upgrade later (ask before…):** typed response schemas (zod schemas for
+responses, also used to strip fields), hiding `/api/docs` in production,
+generating a typed client for the web app from the spec.
+
+---
+
 ## 11. Everyday features (2026-12-06)
 
 Gaps the product owner asked to close: organization management, event
