@@ -67,7 +67,12 @@ const viewableIds = async (userId: string, rows: FeedRow[]) => {
   return visible;
 };
 
-export const getFeed = async (userId: string, query: { lat: number; lng: number; radiusMeters: number }) => {
+// Visitors who are not signed in (the landing page) get the same summaries
+// with the location rounded to ~100 m and the distance to 50 m, so a pin
+// cannot be used to find a reporter's doorstep. Nothing is openable.
+const coarse = (value: number) => Math.round(value * 1000) / 1000;
+
+export const getFeed = async (userId: string | null, query: { lat: number; lng: number; radiusMeters: number }) => {
   const here = point(query.lat, query.lng);
   const inArea = Prisma.sql`
     r."status"::text NOT IN (${Prisma.join(HIDDEN)})
@@ -115,7 +120,7 @@ export const getFeed = async (userId: string, query: { lat: number; lng: number;
     }),
   ]);
 
-  const visible = await viewableIds(userId, rows);
+  const visible = userId ? await viewableIds(userId, rows) : new Set<string>();
   const count = (statuses: ReportStatus[]) =>
     counts.filter((row) => statuses.includes(row.status)).reduce((sum, row) => sum + row.count, 0);
 
@@ -129,7 +134,11 @@ export const getFeed = async (userId: string, query: { lat: number; lng: number;
     },
     items: rows.map(({ submittedByUserId, eventId: _eventId, ...row }) => ({
       ...row,
-      isMine: submittedByUserId === userId,
+      ...(userId ? {} : {
+        location: { lat: coarse(row.location.lat), lng: coarse(row.location.lng) },
+        distanceMeters: Math.round(row.distanceMeters / 50) * 50,
+      }),
+      isMine: userId !== null && submittedByUserId === userId,
       canView: visible.has(row.id),
     })),
     organizations,

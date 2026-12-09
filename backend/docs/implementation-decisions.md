@@ -37,6 +37,49 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 
 ---
 
+## 14. Public landing page (2026-12-09)
+
+**What it does:** `/` is now a public landing page (hero, the three core
+features, a live "near you" map that needs no account, how it works, and
+login / sign-up calls to action). The signed-in home feed moved to `/feed`.
+
+| Method | Path | Who |
+|---|---|---|
+| GET | `/feed/public?lat&lng&radiusMeters` | public; same shape as `/feed` |
+
+**Decisions**
+- **Anonymous feed reuses `getFeed(null, …)`.** Same 30-day window, radius
+  limits and hidden statuses. For visitors, locations are rounded to 3 decimal
+  places (~100 m) and distances to 50 m so a pin can't point at a reporter's
+  home; `isMine` and `canView` are always false, and nothing (description,
+  photos, reporter) is exposed beyond the summary signed-in neighbours see.
+- **Server-rendered for SEO.** The page is a server component, so crawlers
+  get the content without running JavaScript. Only the header and the map are client
+  components. Includes `metadata` (title, description, canonical, Open Graph,
+  Twitter), JSON-LD (`WebSite`, `Organization`, `WebApplication`),
+  `robots.txt`, `sitemap.xml`, a web manifest, an SVG favicon and a generated
+  1200×630 social image (`app/opengraph-image.tsx`). One `h1`, an `h2` per
+  section, alt text on every image.
+- **App pages are `noindex`.** The root layout defaults to
+  `robots: noindex`; `/`, `/login` and `/register` opt back in. App pages need
+  a login and have nothing to index.
+- **Signed-in visitors skip the landing page.** `middleware.ts` redirects `/`
+  to `/feed` when the `of_at` cookie is present (a hint only; the feed still
+  authenticates). The header also redirects after the auth provider refreshes
+  an expired access cookie.
+- **Illustrations are hand-written SVGs** in `public/illustrations/` (sharp at
+  any size, a few KB each, with `<title>` and CSS animations that respect
+  `prefers-reduced-motion`). No external image hosts.
+- **Layout split:** `AppShell` renders the app nav and centred column for
+  every page except `/`, which draws its own full-width header and footer.
+- `NEXT_PUBLIC_SITE_URL` (frontend) sets the canonical / sitemap / Open Graph
+  origin; it defaults to `http://localhost:3000`.
+
+**Upgrade later (ask first):** rate-limit `/feed/public` (it is the only
+unauthenticated query that hits PostGIS); a public, indexable page per
+neighbourhood or city for long-tail search; real photos of fixed issues once
+reporters can opt in to sharing them.
+
 ## 13. Account basics (2026-12-07)
 
 **What it does:** users edit their name, confirm their email address, change

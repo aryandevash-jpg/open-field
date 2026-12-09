@@ -28,18 +28,18 @@ export function Nav() {
   if (!user) return null;
 
   const links = [
-    { href: "/", label: "Home" },
+    { href: "/feed", label: "Home" },
     { href: "/reports", label: user.isPlatformAdmin ? "Review queue" : "My reports" },
     { href: "/organizations", label: "Organizations" },
     { href: "/events", label: "Events" },
     ...(user.isPlatformAdmin ? [{ href: "/categories", label: "Categories" }] : []),
   ];
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const isActive = (href: string) => pathname.startsWith(href);
 
   return (
     <header className="sticky top-0 z-[1100] border-b border-slate-200/80 bg-white/85 backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
-        <Link href="/" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
+        <Link href="/feed" className="flex items-center gap-2 text-lg font-semibold tracking-tight text-slate-900">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-600 to-teal-500 text-base text-white shadow-sm">🌱</span>
           Open<span className="-ml-2 text-emerald-700">Field</span>
         </Link>

@@ -307,7 +307,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. API calls are proxied to the backend at `http://localhost:5050` (change it with `BACKEND_URL`; see `frontend/.env.example`).
+Open http://localhost:3000 for the public landing page (signed-in users land on `/feed`). API calls are proxied to the backend at `http://localhost:5050` (change it with `BACKEND_URL`; see `frontend/.env.example`).
 
 ## 🔌 API
 

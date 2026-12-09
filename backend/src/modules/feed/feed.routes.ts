@@ -11,6 +11,12 @@ export const feedQuerySchema = z.object({
 
 const router = Router();
 
+// No login: what the landing page shows. Same query, anonymised items.
+router.get("/public", async (req, res: Response) => {
+  const query = feedQuerySchema.parse(req.query);
+  res.status(200).json({ success: true, data: await getFeed(null, query) });
+});
+
 router.get("/", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const query = feedQuerySchema.parse(req.query);
   res.status(200).json({ success: true, data: await getFeed(req.auth!.userId, query) });

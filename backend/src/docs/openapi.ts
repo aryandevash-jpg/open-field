@@ -185,6 +185,7 @@ export const operations: Operation[] = [
   { method: "post", path: `${R}/notifications/:notificationId/read`, tag: "Notifications", summary: "Mark one as read", access: "user", status: 204 },
   { method: "post", path: `${R}/uploads`, tag: "Uploads", summary: "Get a signed photo upload URL", description: "PUT the file to `uploadUrl` with the same Content-Type within 5 minutes, then send `{ key }` in a report's or completion's `media`. 503 `STORAGE_NOT_CONFIGURED` when no bucket is set up.", access: "user", body: createUploadSchema, status: 201, returns: "`{ key, uploadUrl, contentType, expiresInSeconds, maxBytes }`." },
   { method: "get", path: `${R}/feed`, tag: "Feed", summary: "What is happening near a point", description: "Reports updated in the last 30 days within the radius (summaries), area stats, organizations covering the point and active events.", access: "user", query: feedQuerySchema },
+  { method: "get", path: `${R}/feed/public`, tag: "Feed", summary: "Nearby activity without logging in", description: "The feed for visitors: same shape, locations rounded to ~100 m, distances to 50 m, nothing openable (canView false).", access: "public", query: feedQuerySchema },
 ];
 
 // ------------------------------------

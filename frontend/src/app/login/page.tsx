@@ -15,7 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user) router.replace("/feed");
   }, [user, router]);
 
   return (

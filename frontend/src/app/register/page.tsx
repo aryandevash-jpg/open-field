@@ -14,7 +14,7 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   useEffect(() => {
-    if (user) router.replace("/");
+    if (user) router.replace("/feed");
   }, [user, router]);
 
   return (

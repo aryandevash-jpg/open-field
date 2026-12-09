@@ -84,3 +84,20 @@ test("a larger radius includes farther reports", async () => {
 test("validates the query", async () => {
   assertError(await api("GET", `/feed?lat=${HOME.lat}&lng=${HOME.lng}&radiusMeters=100`, neighbour.token), 422, "VALIDATION_FAILED");
 });
+
+test("visitors without a login get the same items, anonymised and not openable", async () => {
+  const response = await request(server.baseUrl, "GET", `/api/v1/feed/public?lat=${HOME.lat}&lng=${HOME.lng}&radiusMeters=5000`);
+  const result = dataOf<Feed & { items: { location: { lat: number; lng: number } }[] }>(response);
+  assert.deepEqual(
+    result.items.map((item) => item.title),
+    (await feed(neighbour)).items.map((item) => item.title)
+  );
+  for (const item of result.items) {
+    assert.equal(item.isMine, false);
+    assert.equal(item.canView, false);
+    assert.equal(item.distanceMeters % 50, 0);
+    assert.ok(Math.abs(item.location.lat * 1000 - Math.round(item.location.lat * 1000)) < 1e-6);
+  }
+  // NEAR is ~222 m away, rounded to 200.
+  assert.ok(result.items.some((item) => item.distanceMeters === 200));
+});

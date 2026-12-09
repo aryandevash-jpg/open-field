@@ -14,3 +14,45 @@ body {
   font: inherit;
   z-index: 0;
 }
+
+/* ---- Landing page ---- */
+html {
+  scroll-behavior: smooth;
+}
+
+.dot-grid-light {
+  background-image: radial-gradient(rgb(255 255 255 / 0.25) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.marquee {
+  animation: marquee 40s linear infinite;
+}
+.marquee-mask:hover .marquee {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
+}
+@keyframes marquee {
+  to { transform: translateX(calc(-50% - 0.375rem)); }
+}
+
+/* Fade and rise into view as sections scroll in (browsers without
+   scroll-driven animations just show them). */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 45%;
+  }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(48px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .marquee, .reveal { animation: none; }
+}

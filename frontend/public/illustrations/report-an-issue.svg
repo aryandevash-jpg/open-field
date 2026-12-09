@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 320" role="img" aria-labelledby="title">
+  <title id="title">Phone reporting a pothole with a photo, category and map location</title>
+  <defs>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#78350f" flood-opacity=".18"/>
+    </filter>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fcd34d"/>
+    </linearGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#94a3b8"/><stop offset="1" stop-color="#64748b"/>
+    </linearGradient>
+    <style>
+      text { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+      .flash { transform-box: fill-box; transform-origin: center; animation: flash 3s ease-in-out infinite; }
+      .drop { animation: drop 3s ease-in-out infinite; }
+      @keyframes flash { 0%, 70%, 100% { opacity: 0; transform: scale(.6); } 78% { opacity: 1; transform: scale(1); } }
+      @keyframes drop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+      @media (prefers-reduced-motion: reduce) { .flash, .drop { animation: none; } }
+    </style>
+  </defs>
+
+  <circle cx="210" cy="170" r="140" fill="#fffbeb"/>
+  <circle cx="82" cy="78" r="6" fill="#fcd34d"/><circle cx="352" cy="250" r="8" fill="#fde68a"/>
+  <circle cx="356" cy="66" r="4" fill="#f59e0b"/>
+
+  <!-- phone -->
+  <g filter="url(#shadow)">
+    <rect x="138" y="28" width="148" height="276" rx="28" fill="#0f172a"/>
+  </g>
+  <rect x="146" y="36" width="132" height="260" rx="21" fill="#fff"/>
+  <rect x="190" y="42" width="44" height="8" rx="4" fill="#0f172a"/>
+
+  <!-- photo -->
+  <g>
+    <clipPath id="photo"><rect x="154" y="58" width="116" height="94" rx="12"/></clipPath>
+    <g clip-path="url(#photo)">
+      <rect x="154" y="58" width="116" height="94" fill="url(#sky)"/>
+      <circle cx="248" cy="78" r="11" fill="#fff7ed"/>
+      <path d="M154 104l30-16 26 12 30-18 30 14v56H154z" fill="#86efac"/>
+      <path d="M182 152l22-48h16l22 48z" fill="url(#road)"/>
+      <path d="M210 108v8M210 124v9M210 141v10" stroke="#f8fafc" stroke-width="2.5" stroke-linecap="round"/>
+      <ellipse cx="221" cy="136" rx="13" ry="5" fill="#334155"/>
+      <ellipse cx="221" cy="135" rx="9" ry="3" fill="#1e293b"/>
+    </g>
+  </g>
+  <!-- category chip -->
+  <rect x="154" y="162" width="76" height="22" rx="11" fill="#fef3c7"/>
+  <text x="192" y="177" font-size="11" font-weight="700" fill="#b45309" text-anchor="middle">Roads</text>
+  <!-- text lines -->
+  <rect x="154" y="194" width="100" height="8" rx="4" fill="#cbd5e1"/>
+  <rect x="154" y="208" width="72" height="8" rx="4" fill="#e2e8f0"/>
+  <!-- mini map -->
+  <rect x="154" y="226" width="116" height="34" rx="10" fill="#ecfdf5"/>
+  <path d="M154 248c30-6 50 6 80-4s30-10 36-8" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="222" cy="241" r="5" fill="#f59e0b" stroke="#fff" stroke-width="2"/>
+  <!-- submit -->
+  <rect x="154" y="268" width="116" height="20" rx="10" fill="#047857"/>
+  <text x="212" y="282" font-size="11" font-weight="700" fill="#fff" text-anchor="middle">Submit report</text>
+
+  <!-- camera badge -->
+  <g class="drop">
+    <g filter="url(#shadow)"><circle cx="314" cy="104" r="34" fill="#f59e0b"/></g>
+    <rect x="297" y="94" width="34" height="24" rx="6" fill="none" stroke="#fff" stroke-width="3.5"/>
+    <path d="M306 94l4-6h8l4 6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>
+    <circle cx="314" cy="106" r="6" fill="none" stroke="#fff" stroke-width="3.5"/>
+  </g>
+  <path class="flash" d="M300 52l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fbbf24"/>
+
+  <!-- location badge -->
+  <g filter="url(#shadow)"><rect x="52" y="196" width="104" height="44" rx="22" fill="#fff"/></g>
+  <path d="M76 206c-6 0-10 4.5-10 10 0 7.5 10 16 10 16s10-8.5 10-16c0-5.5-4-10-10-10z" fill="#f59e0b"/>
+  <circle cx="76" cy="216" r="3.5" fill="#fff"/>
+  <text x="94" y="223" font-size="13" font-weight="700" fill="#0f172a">Pinned</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-labelledby="title">
+  <title id="title">Neighbours standing together in front of their city skyline</title>
+  <defs>
+    <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#fbbf24"/>
+    </linearGradient>
+    <style>
+      .wave { transform-box: fill-box; transform-origin: 10% 90%; animation: wave 2.4s ease-in-out infinite; }
+      .glow { animation: glow 4s ease-in-out infinite; }
+      @keyframes wave { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-16deg); } }
+      @keyframes glow { 0%, 100% { opacity: .35; } 50% { opacity: .6; } }
+      @media (prefers-reduced-motion: reduce) { .wave, .glow { animation: none; } }
+    </style>
+  </defs>
+  <circle class="glow" cx="330" cy="110" r="90" fill="#fde68a"/>
+  <circle cx="330" cy="110" r="52" fill="url(#sun)"/>
+  <!-- skyline -->
+  <g fill="#6ee7b7" opacity=".5">
+    <rect x="20" y="120" width="56" height="140" rx="6"/><rect x="84" y="90" width="44" height="170" rx="6"/>
+    <rect x="136" y="140" width="60" height="120" rx="6"/><rect x="380" y="100" width="50" height="160" rx="6"/>
+    <rect x="436" y="150" width="40" height="110" rx="6"/>
+  </g>
+  <g fill="#a7f3d0" opacity=".55">
+    <rect x="200" y="160" width="48" height="100" rx="6"/><rect x="254" y="130" width="40" height="130" rx="6"/>
+  </g>
+  <g fill="#ecfdf5" opacity=".7">
+    <rect x="94" y="104" width="8" height="10" rx="2"/><rect x="110" y="104" width="8" height="10" rx="2"/>
+    <rect x="94" y="124" width="8" height="10" rx="2"/><rect x="110" y="144" width="8" height="10" rx="2"/>
+    <rect x="392" y="116" width="8" height="10" rx="2"/><rect x="410" y="136" width="8" height="10" rx="2"/>
+    <rect x="30" y="136" width="8" height="10" rx="2"/><rect x="46" y="156" width="8" height="10" rx="2"/>
+  </g>
+  <!-- ground -->
+  <path d="M0 250c80-16 160-18 240-10s160 8 240-6v66H0z" fill="#34d399" opacity=".55"/>
+  <!-- people -->
+  <g>
+    <circle cx="92" cy="196" r="15" fill="#fdba74"/><path d="M66 290c0-34 12-64 26-64s26 30 26 64z" fill="#f472b6"/>
+    <circle cx="160" cy="184" r="17" fill="#92400e"/><path d="M132 290c0-38 13-72 28-72s28 34 28 72z" fill="#facc15"/>
+    <g class="wave"><path d="M184 236l22-38" stroke="#facc15" stroke-width="10" stroke-linecap="round"/></g>
+    <circle cx="232" cy="190" r="16" fill="#fcd34d"/><path d="M205 290c0-36 12-68 27-68s27 32 27 68z" fill="#38bdf8"/>
+    <circle cx="302" cy="182" r="17" fill="#fdba74"/><path d="M274 290c0-38 13-72 28-72s28 34 28 72z" fill="#a78bfa"/>
+    <path d="M326 234l18-26" stroke="#a78bfa" stroke-width="10" stroke-linecap="round"/>
+    <path d="M344 208v-46" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+    <path d="M346 162l40 10-40 12z" fill="#fff"/>
+    <circle cx="378" cy="200" r="14" fill="#78350f"/><path d="M354 290c0-32 11-60 24-60s24 28 24 60z" fill="#fb923c"/>
+  </g>
+  <!-- hearts -->
+  <path d="M200 120c-6-10-22-4-16 8l16 14 16-14c6-12-10-18-16-8z" fill="#fb7185"/>
+  <path d="M126 70c-4-7-15-3-11 5l11 10 11-10c4-8-7-12-11-5z" fill="#fda4af"/>
+</svg>
