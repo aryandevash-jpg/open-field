@@ -8,10 +8,12 @@ import {
   listReportsSchema,
   markDuplicateSchema,
   nearbyReportsSchema,
+  opportunityParamsSchema,
   optionalReasonSchema,
   reportParamsSchema,
   requiredReasonSchema,
 } from "./report.schema.js";
+import { requireOrganizationMember } from "../organizations/organization.service.js";
 import * as reportService from "./report.service.js";
 
 // Errors propagate to the central error handler.
@@ -24,6 +26,13 @@ export const createReport = async (req: AuthenticatedRequest, res: Response) => 
 export const listReports = async (req: AuthenticatedRequest, res: Response) => {
   const filter = listReportsSchema.parse(req.query);
   res.status(200).json({ success: true, data: await reportService.listReports(req.auth!.userId, filter) });
+};
+
+export const declineOpportunity = async (req: AuthenticatedRequest, res: Response) => {
+  const { reportId, organizationId } = opportunityParamsSchema.parse(req.params);
+  await requireOrganizationMember(req.auth!.userId, organizationId);
+  const opportunity = await reportService.declineOpportunity(reportId, organizationId);
+  res.status(200).json({ success: true, data: opportunity });
 };
 
 export const getNearbyReports = async (req: AuthenticatedRequest, res: Response) => {

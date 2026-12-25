@@ -62,6 +62,9 @@ export const correctReportSchema = z
 
 export const reportParamsSchema = z.object({ reportId: z.uuid() });
 
+// Decline an opportunity: /opportunities/:reportId/:organizationId/decline
+export const opportunityParamsSchema = z.object({ reportId: z.uuid(), organizationId: z.uuid() });
+
 export const listReportsSchema = z.object({
   status: z.enum(ReportStatus).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),

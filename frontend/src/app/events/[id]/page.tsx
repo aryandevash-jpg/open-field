@@ -3,6 +3,7 @@
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import { OverviewMap } from "@/components/maps";
+import { directionsUrl, MeetingPointField, type MeetingPoint } from "@/components/MeetingPointField";
 import { ReportList } from "@/components/ReportList";
 import { Badge, Button, Card, Empty, ErrorText, Field, LinkButton, Loading, PageHeader, Select } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -17,22 +18,42 @@ export default function EventPage() {
   const myOrgs = useApi<MyOrganization[]>(user ? "/organizations" : null);
   const { busy, error, run } = useAction();
   const [requestOrg, setRequestOrg] = useState("");
+  const [editingPlace, setEditingPlace] = useState<MeetingPoint | null>(null);
 
   const hostMembership = myOrgs.data?.find((m) => m.organization.id === event.data?.hostOrganizationId);
   const isHostManager = !!hostMembership && MANAGER_ROLES.includes(hostMembership.role);
   const participations = useApi<Participation[]>(hostMembership ? `/events/${id}/participations` : null);
+  // Where the user's own organizations stand (pending, approved, left…).
+  const mine = useApi<Participation[]>(user ? `/events/${id}/my-participations` : null);
   // Visible to host members and approved participants; others get 403, shown as a hint.
   const reports = useApi<Report[]>(user ? `/events/${id}/reports` : null);
 
   if (!user || (event.loading && !event.data)) return <Loading />;
   if (event.error || !event.data) return <ErrorText>{event.error ?? "Event not found"}</ErrorText>;
   const e = event.data;
-  const requestable = (myOrgs.data ?? []).filter((m) => MANAGER_ROLES.includes(m.role) && m.organization.id !== e.hostOrganizationId);
+  const isActiveParticipant = (organizationId: string) =>
+    mine.data?.some((p) => p.organizationId === organizationId && (p.status === "PENDING" || p.status === "APPROVED"));
+  const managesOrg = (organizationId: string) =>
+    (myOrgs.data ?? []).some((m) => m.organization.id === organizationId && MANAGER_ROLES.includes(m.role));
+  const requestable = (myOrgs.data ?? []).filter(
+    (m) => MANAGER_ROLES.includes(m.role) && m.organization.id !== e.hostOrganizationId && !isActiveParticipant(m.organization.id)
+  );
+  const placeEditable = isHostManager && (e.status === "DRAFT" || e.status === "ACTIVE");
 
   const act = (path: string, body?: unknown) =>
     run(async () => {
       await api("POST", path, body);
-      await Promise.all([event.reload(), participations.reload(), reports.reload()]);
+      await Promise.all([event.reload(), participations.reload(), mine.reload(), reports.reload()]);
+    });
+
+  const savePlace = (place: MeetingPoint) =>
+    run(async () => {
+      await api("PATCH", `/events/${e.id}`, {
+        location: place.location,
+        ...(place.location ? { locationName: place.name.trim() || null } : {}),
+      });
+      setEditingPlace(null);
+      await event.reload();
     });
 
   return (
@@ -81,6 +102,79 @@ export default function EventPage() {
         </Card>
 
         <div className="space-y-4">
+          {(e.location || placeEditable) && (
+            <Card
+              title="Meeting point"
+              actions={
+                placeEditable &&
+                !editingPlace && (
+                  <Button variant="ghost" onClick={() => setEditingPlace({ location: e.location, name: e.locationName ?? "" })}>
+                    {e.location ? "Edit" : "Add"}
+                  </Button>
+                )
+              }
+            >
+              {editingPlace ? (
+                <form
+                  className="space-y-3"
+                  onSubmit={(ev) => {
+                    ev.preventDefault();
+                    void savePlace(editingPlace);
+                  }}
+                >
+                  <MeetingPointField value={editingPlace} onChange={setEditingPlace} />
+                  <div className="flex gap-2">
+                    <Button type="submit" disabled={busy}>
+                      Save
+                    </Button>
+                    <Button type="button" variant="secondary" onClick={() => setEditingPlace(null)}>
+                      Cancel
+                    </Button>
+                  </div>
+                </form>
+              ) : e.location ? (
+                <div className="space-y-2">
+                  <OverviewMap height={200} points={[{ id: e.id, label: e.locationName ?? e.title, location: e.location, color: "#047857" }]} />
+                  {e.locationName && <p className="text-sm font-medium text-slate-800">📍 {e.locationName}</p>}
+                  <a href={directionsUrl(e.location)} target="_blank" rel="noreferrer" className="text-sm font-medium text-emerald-800 hover:underline">
+                    Get directions ↗
+                  </a>
+                </div>
+              ) : (
+                <Empty>No meeting point yet. Add one so volunteers know where to go.</Empty>
+              )}
+            </Card>
+          )}
+
+          {!!mine.data?.length && (
+            <Card title="Your organizations">
+              <ul className="divide-y divide-slate-100">
+                {mine.data.map((p) => (
+                  <li key={p.organizationId} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                    <span>{p.organization?.name}</span>
+                    <span className="flex items-center gap-1">
+                      <Badge status={p.status} />
+                      {(p.status === "PENDING" || p.status === "APPROVED") && managesOrg(p.organizationId) && (
+                        <Button
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() => {
+                            const what = p.status === "PENDING" ? "Withdraw the request" : "Leave the event";
+                            if (confirm(`${what} for ${p.organization?.name ?? "this organization"}? You lose access to the event's reports.`)) {
+                              void act(`/events/${e.id}/participations/${p.organizationId}/withdraw`);
+                            }
+                          }}
+                        >
+                          {p.status === "PENDING" ? "Withdraw" : "Leave event"}
+                        </Button>
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           {requestable.length > 0 && e.status === "ACTIVE" && (
             <Card title="Join this event">
               <form

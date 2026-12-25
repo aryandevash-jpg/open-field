@@ -28,12 +28,14 @@ export const errorResponses: Record<string, { status: number; message: string }>
   EVENT_NOT_FOUND: { status: 404, message: "Event not found" },
   EVENT_NOT_ACTIVE: { status: 409, message: "Event is not active" },
   EVENT_INVALID_DATES: { status: 422, message: "An event cannot end before it starts" },
+  EVENT_LOCATION_NAME_WITHOUT_LOCATION: { status: 422, message: "Set a location on the map before naming the place" },
   EVENT_HOST_CANNOT_PARTICIPATE: { status: 422, message: "The host organization already takes part in its event" },
   PARTICIPATION_NOT_FOUND: { status: 404, message: "Participation request not found" },
   PARTICIPATION_NOT_PENDING: { status: 409, message: "Participation request has already been reviewed" },
 
   // Reports
   REPORT_NOT_FOUND: { status: 404, message: "Report not found" },
+  OPPORTUNITY_NOT_FOUND: { status: 404, message: "That report is not offered to this organization" },
   REPORT_INVALID_TRANSITION: { status: 409, message: "This action is not allowed in the report's current status" },
   DUPLICATE_TARGET_INVALID: { status: 422, message: "The canonical report does not exist or is this report" },
   STORAGE_NOT_CONFIGURED: { status: 503, message: "Photo uploads are not configured on this server" },
@@ -47,7 +49,7 @@ export const errorResponses: Record<string, { status: number; message: string }>
   EVENT_NOT_EDITABLE: { status: 409, message: "Completed or cancelled events cannot be edited" },
   EVENT_NOT_DRAFT: { status: 409, message: "Only a draft event can be published" },
   EVENT_NOT_CANCELLABLE: { status: 409, message: "Only draft or active events can be cancelled" },
-  PARTICIPATION_NOT_ACTIVE: { status: 409, message: "Only pending or approved participants can be removed" },
+  PARTICIPATION_NOT_ACTIVE: { status: 409, message: "Only pending or approved participations can be removed or withdrawn" },
   REPORT_NOT_EDITABLE: { status: 409, message: "The report can only be edited while it is waiting for review" },
   REPORT_VERSION_CONFLICT: { status: 409, message: "The report was changed by someone else; reload it and try again" },
   REPORT_NOT_CORRECTABLE: { status: 409, message: "Category and location can only be corrected before the report is verified" },
@@ -55,6 +57,7 @@ export const errorResponses: Record<string, { status: number; message: string }>
   SESSION_EXPIRED: { status: 401, message: "Your session has expired; please sign in again" },
   SESSION_REVOKED: { status: 401, message: "This session was signed out; please sign in again" },
   INVALID_PASSWORD: { status: 403, message: "The current password is not correct" },
+  INVITATION_EMAIL_MISMATCH: { status: 403, message: "This invitation was sent to a different email address; sign in with that address to accept it" },
   TOKEN_INVALID: { status: 400, message: "This link is invalid, already used or expired; ask for a new one" },
   EMAIL_ALREADY_VERIFIED: { status: 409, message: "This email address is already verified" },
   EMAIL_UNCHANGED: { status: 422, message: "That is already your email address" },
@@ -62,6 +65,7 @@ export const errorResponses: Record<string, { status: number; message: string }>
 
   // Assignments
   TEAM_NOT_AVAILABLE: { status: 422, message: "Team not found or not active" },
+  TEAM_CAPACITY_EXCEEDED: { status: 409, message: "Team already has its maximum number of active assignments" },
   REPORT_NOT_CLAIMABLE: { status: 409, message: "Only verified reports can be claimed" },
   REPORT_ALREADY_CLAIMED: { status: 409, message: "Another team is already working on this report" },
   ASSIGNMENT_NOT_FOUND: { status: 404, message: "Assignment not found" },

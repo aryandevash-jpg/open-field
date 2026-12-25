@@ -18,6 +18,7 @@ import {
   type Category,
   type Collaboration,
   type Event,
+  type Invitation,
   type LatLng,
   type OrganizationDetail,
   type Report,
@@ -78,10 +79,12 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
   const [teamName, setTeamName] = useState("");
   const [teamPick, setTeamPick] = useState<Record<string, string>>({});
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [invited, setInvited] = useState<string | null>(null);
+  const invitations = useApi<Invitation[]>(isManager ? `/organizations/${org.id}/invitations` : null);
   const isOwner = org.myRole === "OWNER";
   const act = (fn: () => Promise<unknown>) => run(async () => {
     await fn();
-    await onChanged();
+    await Promise.all([onChanged(), invitations.reload()]);
   });
 
   return (
@@ -154,13 +157,14 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
             onSubmit={(event) => {
               event.preventDefault();
               void act(async () => {
-                await api("POST", `/organizations/${org.id}/members`, { email, role });
+                await api("POST", `/organizations/${org.id}/invitations`, { email, role });
+                setInvited(email);
                 setEmail("");
               });
             }}
           >
             <div className="min-w-48 flex-1">
-              <Field label="Add member by email" hint="They need an OpenField account first.">
+              <Field label="Invite by email" hint="Works even if they don't have an account yet.">
                 <Input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
               </Field>
             </div>
@@ -174,9 +178,34 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
               </Field>
             </div>
             <Button type="submit" disabled={busy}>
-              Add
+              Send invite
             </Button>
           </form>
+        )}
+        {invited && <p className="mt-2 text-sm text-emerald-800">Invitation sent to {invited}.</p>}
+        {isManager && !!invitations.data?.length && (
+          <div className="mt-4 border-t border-slate-100 pt-3">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">Waiting to accept</p>
+            <ul className="divide-y divide-slate-100">
+              {invitations.data.map((invitation) => (
+                <li key={invitation.id} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                  <span className="min-w-0">
+                    <span className="block truncate text-slate-800">{invitation.email}</span>
+                    <span className="block text-xs text-slate-500">
+                      {invitation.role.toLowerCase()} · invited by {invitation.invitedBy.name} · expires {formatDate(invitation.expiresAt)}
+                    </span>
+                  </span>
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => void act(() => api("DELETE", `/organizations/${org.id}/invitations/${invitation.id}`))}
+                  >
+                    Revoke
+                  </Button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </Card>
       <Card title={`Teams (${org.teams.length})`}>

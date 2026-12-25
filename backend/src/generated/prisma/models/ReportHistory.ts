@@ -54,6 +54,7 @@ export type ReportHistoryCountAggregateOutputType = {
   fromStatus: number
   toStatus: number
   reason: number
+  details: number
   createdAt: number
   _all: number
 }
@@ -89,6 +90,7 @@ export type ReportHistoryCountAggregateInputType = {
   fromStatus?: true
   toStatus?: true
   reason?: true
+  details?: true
   createdAt?: true
   _all?: true
 }
@@ -173,6 +175,7 @@ export type ReportHistoryGroupByOutputType = {
   fromStatus: $Enums.ReportStatus | null
   toStatus: $Enums.ReportStatus | null
   reason: string | null
+  details: runtime.JsonValue | null
   createdAt: Date
   _count: ReportHistoryCountAggregateOutputType | null
   _min: ReportHistoryMinAggregateOutputType | null
@@ -205,6 +208,7 @@ export type ReportHistoryWhereInput = {
   fromStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   toStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   reason?: Prisma.StringNullableFilter<"ReportHistory"> | string | null
+  details?: Prisma.JsonNullableFilter<"ReportHistory">
   createdAt?: Prisma.DateTimeFilter<"ReportHistory"> | Date | string
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
   actor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -218,6 +222,7 @@ export type ReportHistoryOrderByWithRelationInput = {
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   report?: Prisma.ReportOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
@@ -234,6 +239,7 @@ export type ReportHistoryWhereUniqueInput = Prisma.AtLeast<{
   fromStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   toStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   reason?: Prisma.StringNullableFilter<"ReportHistory"> | string | null
+  details?: Prisma.JsonNullableFilter<"ReportHistory">
   createdAt?: Prisma.DateTimeFilter<"ReportHistory"> | Date | string
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
   actor?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -247,6 +253,7 @@ export type ReportHistoryOrderByWithAggregationInput = {
   fromStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   toStatus?: Prisma.SortOrderInput | Prisma.SortOrder
   reason?: Prisma.SortOrderInput | Prisma.SortOrder
+  details?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ReportHistoryCountOrderByAggregateInput
   _max?: Prisma.ReportHistoryMaxOrderByAggregateInput
@@ -264,6 +271,7 @@ export type ReportHistoryScalarWhereWithAggregatesInput = {
   fromStatus?: Prisma.EnumReportStatusNullableWithAggregatesFilter<"ReportHistory"> | $Enums.ReportStatus | null
   toStatus?: Prisma.EnumReportStatusNullableWithAggregatesFilter<"ReportHistory"> | $Enums.ReportStatus | null
   reason?: Prisma.StringNullableWithAggregatesFilter<"ReportHistory"> | string | null
+  details?: Prisma.JsonNullableWithAggregatesFilter<"ReportHistory">
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReportHistory"> | Date | string
 }
 
@@ -273,6 +281,7 @@ export type ReportHistoryCreateInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   report: Prisma.ReportCreateNestedOneWithoutHistoryInput
   actor: Prisma.UserCreateNestedOneWithoutReportHistoryInput
@@ -286,6 +295,7 @@ export type ReportHistoryUncheckedCreateInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -295,6 +305,7 @@ export type ReportHistoryUpdateInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   report?: Prisma.ReportUpdateOneRequiredWithoutHistoryNestedInput
   actor?: Prisma.UserUpdateOneRequiredWithoutReportHistoryNestedInput
@@ -308,6 +319,7 @@ export type ReportHistoryUncheckedUpdateInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -319,6 +331,7 @@ export type ReportHistoryCreateManyInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -328,6 +341,7 @@ export type ReportHistoryUpdateManyMutationInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -339,6 +353,7 @@ export type ReportHistoryUncheckedUpdateManyInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -360,6 +375,7 @@ export type ReportHistoryCountOrderByAggregateInput = {
   fromStatus?: Prisma.SortOrder
   toStatus?: Prisma.SortOrder
   reason?: Prisma.SortOrder
+  details?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -465,6 +481,7 @@ export type ReportHistoryCreateWithoutActorInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   report: Prisma.ReportCreateNestedOneWithoutHistoryInput
 }
@@ -476,6 +493,7 @@ export type ReportHistoryUncheckedCreateWithoutActorInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -516,6 +534,7 @@ export type ReportHistoryScalarWhereInput = {
   fromStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   toStatus?: Prisma.EnumReportStatusNullableFilter<"ReportHistory"> | $Enums.ReportStatus | null
   reason?: Prisma.StringNullableFilter<"ReportHistory"> | string | null
+  details?: Prisma.JsonNullableFilter<"ReportHistory">
   createdAt?: Prisma.DateTimeFilter<"ReportHistory"> | Date | string
 }
 
@@ -525,6 +544,7 @@ export type ReportHistoryCreateWithoutReportInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
   actor: Prisma.UserCreateNestedOneWithoutReportHistoryInput
 }
@@ -536,6 +556,7 @@ export type ReportHistoryUncheckedCreateWithoutReportInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -572,6 +593,7 @@ export type ReportHistoryCreateManyActorInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -581,6 +603,7 @@ export type ReportHistoryUpdateWithoutActorInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   report?: Prisma.ReportUpdateOneRequiredWithoutHistoryNestedInput
 }
@@ -592,6 +615,7 @@ export type ReportHistoryUncheckedUpdateWithoutActorInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -602,6 +626,7 @@ export type ReportHistoryUncheckedUpdateManyWithoutActorInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -611,6 +636,7 @@ export type ReportHistoryUpdateWithoutReportInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   actor?: Prisma.UserUpdateOneRequiredWithoutReportHistoryNestedInput
 }
@@ -622,6 +648,7 @@ export type ReportHistoryUncheckedUpdateWithoutReportInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -632,6 +659,7 @@ export type ReportHistoryCreateManyReportInput = {
   fromStatus?: $Enums.ReportStatus | null
   toStatus?: $Enums.ReportStatus | null
   reason?: string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Date | string
 }
 
@@ -642,6 +670,7 @@ export type ReportHistoryUncheckedUpdateManyWithoutReportInput = {
   fromStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   toStatus?: Prisma.NullableEnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus | null
   reason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  details?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -655,6 +684,7 @@ export type ReportHistorySelect<ExtArgs extends runtime.Types.Extensions.Interna
   fromStatus?: boolean
   toStatus?: boolean
   reason?: boolean
+  details?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -668,6 +698,7 @@ export type ReportHistorySelectCreateManyAndReturn<ExtArgs extends runtime.Types
   fromStatus?: boolean
   toStatus?: boolean
   reason?: boolean
+  details?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -681,6 +712,7 @@ export type ReportHistorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   fromStatus?: boolean
   toStatus?: boolean
   reason?: boolean
+  details?: boolean
   createdAt?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -694,10 +726,11 @@ export type ReportHistorySelectScalar = {
   fromStatus?: boolean
   toStatus?: boolean
   reason?: boolean
+  details?: boolean
   createdAt?: boolean
 }
 
-export type ReportHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "actorUserId" | "action" | "fromStatus" | "toStatus" | "reason" | "createdAt", ExtArgs["result"]["reportHistory"]>
+export type ReportHistoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "reportId" | "actorUserId" | "action" | "fromStatus" | "toStatus" | "reason" | "details" | "createdAt", ExtArgs["result"]["reportHistory"]>
 export type ReportHistoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   actor?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -725,6 +758,7 @@ export type $ReportHistoryPayload<ExtArgs extends runtime.Types.Extensions.Inter
     fromStatus: $Enums.ReportStatus | null
     toStatus: $Enums.ReportStatus | null
     reason: string | null
+    details: runtime.JsonValue | null
     createdAt: Date
   }, ExtArgs["result"]["reportHistory"]>
   composites: {}
@@ -1158,6 +1192,7 @@ export interface ReportHistoryFieldRefs {
   readonly fromStatus: Prisma.FieldRef<"ReportHistory", 'ReportStatus'>
   readonly toStatus: Prisma.FieldRef<"ReportHistory", 'ReportStatus'>
   readonly reason: Prisma.FieldRef<"ReportHistory", 'String'>
+  readonly details: Prisma.FieldRef<"ReportHistory", 'Json'>
   readonly createdAt: Prisma.FieldRef<"ReportHistory", 'DateTime'>
 }
     

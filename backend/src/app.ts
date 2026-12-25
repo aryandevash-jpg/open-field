@@ -11,6 +11,7 @@ import organizationRoutes from "./modules/organizations/organization.routes.js";
 import reportRoutes from "./modules/reports/report.routes.js";
 import uploadRoutes from "./modules/uploads/upload.routes.js";
 import feedRoutes from "./modules/feed/feed.routes.js";
+import invitationRoutes from "./modules/invitations/invitation.routes.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 
 const app = express();
@@ -38,6 +39,7 @@ export const apiRouters = [
   ["/api/v1/notifications", notificationRoutes],
   ["/api/v1/uploads", uploadRoutes],
   ["/api/v1/feed", feedRoutes],
+  ["/api/v1/invitations", invitationRoutes],
 ] as const;
 for (const [prefix, router] of apiRouters) app.use(prefix, router);
 

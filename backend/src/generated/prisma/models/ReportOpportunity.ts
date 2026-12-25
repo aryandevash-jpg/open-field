@@ -28,18 +28,21 @@ export type ReportOpportunityMinAggregateOutputType = {
   reportId: string | null
   organizationId: string | null
   createdAt: Date | null
+  status: $Enums.OpportunityStatus | null
 }
 
 export type ReportOpportunityMaxAggregateOutputType = {
   reportId: string | null
   organizationId: string | null
   createdAt: Date | null
+  status: $Enums.OpportunityStatus | null
 }
 
 export type ReportOpportunityCountAggregateOutputType = {
   reportId: number
   organizationId: number
   createdAt: number
+  status: number
   _all: number
 }
 
@@ -48,18 +51,21 @@ export type ReportOpportunityMinAggregateInputType = {
   reportId?: true
   organizationId?: true
   createdAt?: true
+  status?: true
 }
 
 export type ReportOpportunityMaxAggregateInputType = {
   reportId?: true
   organizationId?: true
   createdAt?: true
+  status?: true
 }
 
 export type ReportOpportunityCountAggregateInputType = {
   reportId?: true
   organizationId?: true
   createdAt?: true
+  status?: true
   _all?: true
 }
 
@@ -139,6 +145,7 @@ export type ReportOpportunityGroupByOutputType = {
   reportId: string
   organizationId: string
   createdAt: Date
+  status: $Enums.OpportunityStatus
   _count: ReportOpportunityCountAggregateOutputType | null
   _min: ReportOpportunityMinAggregateOutputType | null
   _max: ReportOpportunityMaxAggregateOutputType | null
@@ -166,6 +173,7 @@ export type ReportOpportunityWhereInput = {
   reportId?: Prisma.StringFilter<"ReportOpportunity"> | string
   organizationId?: Prisma.StringFilter<"ReportOpportunity"> | string
   createdAt?: Prisma.DateTimeFilter<"ReportOpportunity"> | Date | string
+  status?: Prisma.EnumOpportunityStatusFilter<"ReportOpportunity"> | $Enums.OpportunityStatus
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }
@@ -174,6 +182,7 @@ export type ReportOpportunityOrderByWithRelationInput = {
   reportId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   report?: Prisma.ReportOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
 }
@@ -186,6 +195,7 @@ export type ReportOpportunityWhereUniqueInput = Prisma.AtLeast<{
   reportId?: Prisma.StringFilter<"ReportOpportunity"> | string
   organizationId?: Prisma.StringFilter<"ReportOpportunity"> | string
   createdAt?: Prisma.DateTimeFilter<"ReportOpportunity"> | Date | string
+  status?: Prisma.EnumOpportunityStatusFilter<"ReportOpportunity"> | $Enums.OpportunityStatus
   report?: Prisma.XOR<Prisma.ReportScalarRelationFilter, Prisma.ReportWhereInput>
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
 }, "reportId_organizationId">
@@ -194,6 +204,7 @@ export type ReportOpportunityOrderByWithAggregationInput = {
   reportId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   _count?: Prisma.ReportOpportunityCountOrderByAggregateInput
   _max?: Prisma.ReportOpportunityMaxOrderByAggregateInput
   _min?: Prisma.ReportOpportunityMinOrderByAggregateInput
@@ -206,10 +217,12 @@ export type ReportOpportunityScalarWhereWithAggregatesInput = {
   reportId?: Prisma.StringWithAggregatesFilter<"ReportOpportunity"> | string
   organizationId?: Prisma.StringWithAggregatesFilter<"ReportOpportunity"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReportOpportunity"> | Date | string
+  status?: Prisma.EnumOpportunityStatusWithAggregatesFilter<"ReportOpportunity"> | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateInput = {
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
   report: Prisma.ReportCreateNestedOneWithoutOpportunitiesInput
   organization: Prisma.OrganizationCreateNestedOneWithoutReportOpportunitiesInput
 }
@@ -218,10 +231,12 @@ export type ReportOpportunityUncheckedCreateInput = {
   reportId: string
   organizationId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
   report?: Prisma.ReportUpdateOneRequiredWithoutOpportunitiesNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutReportOpportunitiesNestedInput
 }
@@ -230,22 +245,26 @@ export type ReportOpportunityUncheckedUpdateInput = {
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateManyInput = {
   reportId: string
   organizationId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUpdateManyMutationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUncheckedUpdateManyInput = {
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityListRelationFilter = {
@@ -267,18 +286,21 @@ export type ReportOpportunityCountOrderByAggregateInput = {
   reportId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ReportOpportunityMaxOrderByAggregateInput = {
   reportId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ReportOpportunityMinOrderByAggregateInput = {
   reportId?: Prisma.SortOrder
   organizationId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  status?: Prisma.SortOrder
 }
 
 export type ReportOpportunityCreateNestedManyWithoutOrganizationInput = {
@@ -351,14 +373,20 @@ export type ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput = {
   deleteMany?: Prisma.ReportOpportunityScalarWhereInput | Prisma.ReportOpportunityScalarWhereInput[]
 }
 
+export type EnumOpportunityStatusFieldUpdateOperationsInput = {
+  set?: $Enums.OpportunityStatus
+}
+
 export type ReportOpportunityCreateWithoutOrganizationInput = {
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
   report: Prisma.ReportCreateNestedOneWithoutOpportunitiesInput
 }
 
 export type ReportOpportunityUncheckedCreateWithoutOrganizationInput = {
   reportId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateOrConnectWithoutOrganizationInput = {
@@ -394,16 +422,19 @@ export type ReportOpportunityScalarWhereInput = {
   reportId?: Prisma.StringFilter<"ReportOpportunity"> | string
   organizationId?: Prisma.StringFilter<"ReportOpportunity"> | string
   createdAt?: Prisma.DateTimeFilter<"ReportOpportunity"> | Date | string
+  status?: Prisma.EnumOpportunityStatusFilter<"ReportOpportunity"> | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateWithoutReportInput = {
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
   organization: Prisma.OrganizationCreateNestedOneWithoutReportOpportunitiesInput
 }
 
 export type ReportOpportunityUncheckedCreateWithoutReportInput = {
   organizationId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateOrConnectWithoutReportInput = {
@@ -435,41 +466,49 @@ export type ReportOpportunityUpdateManyWithWhereWithoutReportInput = {
 export type ReportOpportunityCreateManyOrganizationInput = {
   reportId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUpdateWithoutOrganizationInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
   report?: Prisma.ReportUpdateOneRequiredWithoutOpportunitiesNestedInput
 }
 
 export type ReportOpportunityUncheckedUpdateWithoutOrganizationInput = {
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUncheckedUpdateManyWithoutOrganizationInput = {
   reportId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUpdateWithoutReportInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutReportOpportunitiesNestedInput
 }
 
 export type ReportOpportunityUncheckedUpdateWithoutReportInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityCreateManyReportInput = {
   organizationId: string
   createdAt?: Date | string
+  status?: $Enums.OpportunityStatus
 }
 
 export type ReportOpportunityUncheckedUpdateManyWithoutReportInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumOpportunityStatusFieldUpdateOperationsInput | $Enums.OpportunityStatus
 }
 
 
@@ -478,6 +517,7 @@ export type ReportOpportunitySelect<ExtArgs extends runtime.Types.Extensions.Int
   reportId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  status?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reportOpportunity"]>
@@ -486,6 +526,7 @@ export type ReportOpportunitySelectCreateManyAndReturn<ExtArgs extends runtime.T
   reportId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  status?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reportOpportunity"]>
@@ -494,6 +535,7 @@ export type ReportOpportunitySelectUpdateManyAndReturn<ExtArgs extends runtime.T
   reportId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  status?: boolean
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["reportOpportunity"]>
@@ -502,9 +544,10 @@ export type ReportOpportunitySelectScalar = {
   reportId?: boolean
   organizationId?: boolean
   createdAt?: boolean
+  status?: boolean
 }
 
-export type ReportOpportunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"reportId" | "organizationId" | "createdAt", ExtArgs["result"]["reportOpportunity"]>
+export type ReportOpportunityOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"reportId" | "organizationId" | "createdAt" | "status", ExtArgs["result"]["reportOpportunity"]>
 export type ReportOpportunityInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   report?: boolean | Prisma.ReportDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -528,6 +571,7 @@ export type $ReportOpportunityPayload<ExtArgs extends runtime.Types.Extensions.I
     reportId: string
     organizationId: string
     createdAt: Date
+    status: $Enums.OpportunityStatus
   }, ExtArgs["result"]["reportOpportunity"]>
   composites: {}
 }
@@ -956,6 +1000,7 @@ export interface ReportOpportunityFieldRefs {
   readonly reportId: Prisma.FieldRef<"ReportOpportunity", 'String'>
   readonly organizationId: Prisma.FieldRef<"ReportOpportunity", 'String'>
   readonly createdAt: Prisma.FieldRef<"ReportOpportunity", 'DateTime'>
+  readonly status: Prisma.FieldRef<"ReportOpportunity", 'OpportunityStatus'>
 }
     
 

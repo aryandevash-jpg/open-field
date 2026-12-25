@@ -3,19 +3,53 @@ import {
   CollaborationStatus,
   EventStatus,
   MembershipStatus,
+  OpportunityStatus,
   Prisma,
   ReportStatus,
   type Report,
 } from "../../generated/prisma/client.js";
 import { decodeCursor, page } from "../../lib/cursor.js";
+import { sendMail } from "../../lib/mailer.js";
+import { env } from "../../config/env.js";
 import { prisma } from "../../lib/prisma.js";
-import { pushReportChanged, transaction } from "../../lib/realtime.js";
+import { afterCommit, pushReportChanged, transaction } from "../../lib/realtime.js";
 import { notifyReportFollowers } from "./followers.js";
 import { presentMedia, resolveMedia } from "./media.js";
 import type { MediaInput } from "./report.schema.js";
 import { canViewEventReports } from "../events/event.service.js";
 import { notify, organizationUserIds } from "../notifications/notification.service.js";
 import { findOrganizationsServing } from "../organizations/organization.service.js";
+
+// Emails the managers of the organizations matched by a verified
+// independent report (they were just offered the report). Like the report
+// update emails: sent after commit, only to verified addresses of users
+// who did not turn emails off.
+const emailMatchedOrganizations = async (organizationIds: string[], reportId: string, title: string) => {
+  if (organizationIds.length === 0) return;
+  const userIds = await organizationUserIds(prisma, organizationIds);
+  const users = await prisma.user.findMany({
+    where: { id: { in: userIds }, emailVerifiedAt: { not: null }, emailNotifications: true },
+    select: { email: true },
+  });
+  if (users.length === 0) return;
+  afterCommit(() => {
+    void Promise.all(
+      users.map((user) =>
+        sendMail({
+          to: user.email,
+          subject: `A new report near your area: ${title}`,
+          text: [
+            `A new report was verified and is now offered to your organization area: ${title}`,
+            "",
+            `See the report: ${env.APP_URL}/reports/${reportId}`,
+            "",
+            `You get these emails because your organization was matched by the report. Turn them off in your account settings: ${env.APP_URL}/settings`,
+          ].join("\n"),
+        })
+      )
+    );
+  });
+};
 
 // `location` is geography(Point, 4326), which Prisma cannot read or write, so
 // inserts and reads of full reports are raw SQL. Status updates and child
@@ -164,19 +198,47 @@ export const getReportHistory = async (userId: string, reportId: string) => {
 // Independent verified reports offered to an organization that nobody is
 // working on. A CLAIMED assignment past its start deadline counts as free
 // (it is expired lazily when someone next claims or starts).
-export const listOpportunities = (organizationId: string, limit = 100) =>
-  prisma.$queryRaw<ReportView[]>`
-    SELECT ${REPORT_COLUMNS} FROM "Report" r
-    JOIN "ReportOpportunity" o ON o."reportId" = r."id" AND o."organizationId" = ${organizationId}
-    WHERE r."status" = 'VERIFIED'
-      AND NOT EXISTS (
-        SELECT 1 FROM "Assignment" a
-        WHERE a."reportId" = r."id" AND a."endedAt" IS NULL
-          AND NOT (a."status" = 'CLAIMED' AND a."startDeadlineAt" < now())
-      )
-    ORDER BY o."createdAt" DESC
-    LIMIT ${limit}
-  `;
+// Listing an organization's opportunities is the "view" action: the rows
+// still OPEN are returned once, then they move to VIEWED.
+export const listOpportunities = async (organizationId: string, limit = 100) => {
+  return transaction(async (tx) => {
+    const rows = await tx.$queryRaw<ReportView[]>`
+      SELECT ${REPORT_COLUMNS} FROM "Report" r
+      JOIN "ReportOpportunity" o ON o."reportId" = r."id" AND o."organizationId" = ${organizationId}
+      WHERE r."status" = 'VERIFIED'
+        AND o."status" = 'OPEN'
+        AND NOT EXISTS (
+          SELECT 1 FROM "Assignment" a
+          WHERE a."reportId" = r."id" AND a."endedAt" IS NULL
+            AND NOT (a."status" = 'CLAIMED' AND a."startDeadlineAt" < now())
+        )
+      ORDER BY o."createdAt" DESC
+      LIMIT ${limit}
+    `;
+    await tx.reportOpportunity.updateMany({
+      where: { organizationId, status: OpportunityStatus.OPEN },
+      data: { status: OpportunityStatus.VIEWED },
+    });
+    return rows;
+  });
+};
+
+// An organization declines an offer. The row is kept (history) but drops out
+// of the open list.
+export const declineOpportunity = async (reportId: string, organizationId: string) => {
+  const existing = await prisma.reportOpportunity.findFirst({
+    where: { reportId, organizationId },
+    select: { reportId: true },
+  });
+  if (!existing) throw new Error("OPPORTUNITY_NOT_FOUND");
+  await prisma.reportOpportunity.updateMany({
+    where: { reportId, organizationId, status: OpportunityStatus.OPEN },
+    data: { status: OpportunityStatus.DECLINED },
+  });
+  return prisma.reportOpportunity.findUniqueOrThrow({
+    where: { reportId_organizationId: { reportId, organizationId } },
+  });
+};
 
 // Platform admins see every report (their review queue); everyone else sees
 // the reports they submitted. MVP: newest first, capped by `limit`.
@@ -330,6 +392,7 @@ export const transitionReport = async (
         title: `New report you can take on: ${current.title}`,
         reportId,
       });
+      await emailMatchedOrganizations(organizationIds, reportId, current.title);
     }
 
     await notifyReportFollowers(
@@ -398,11 +461,24 @@ export const findNearbyReports = (query: { lat: number; lng: number; categoryId:
 const EDITABLE_BY_SUBMITTER: ReportStatus[] = [ReportStatus.SUBMITTED];
 const CORRECTABLE: ReportStatus[] = [ReportStatus.SUBMITTED, ReportStatus.UNDER_REVIEW, ReportStatus.REOPENED];
 
-type LockedReport = { status: ReportStatus; version: number; submittedByUserId: string; title: string; categoryId: string };
+type LockedReport = {
+  status: ReportStatus;
+  version: number;
+  submittedByUserId: string;
+  title: string;
+  description: string;
+  categoryId: string;
+  // The geography point, as { lat, lng }; null when the report has none.
+  location: { lat: number; lng: number } | null;
+};
 
 const lockReport = async (tx: Prisma.TransactionClient, reportId: string) => {
   const [row] = await tx.$queryRaw<LockedReport[]>`
-    SELECT "status", "version", "submittedByUserId", "title", "categoryId" FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
+    SELECT "status", "version", "submittedByUserId", "title", "description", "categoryId",
+      CASE WHEN "location" IS NULL THEN NULL
+        ELSE json_build_object('lat', ST_Y("location"::geometry), 'lng', ST_X("location"::geometry))
+      END AS "location"
+    FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
   `;
   if (!row) throw new Error("REPORT_NOT_FOUND");
   return row;
@@ -453,6 +529,18 @@ export const editReport = async (
       media.length > 0 && `${media.length} photo(s)`,
     ].filter(Boolean);
 
+    // Per-field diff for the edit history: which fields actually changed
+    // and from where to where.
+    const diff: Record<string, { from: unknown; to: unknown }> = {};
+    if (data.title !== undefined && data.title !== current.title) diff.title = { from: current.title, to: data.title };
+    if (data.description !== undefined && data.description !== current.description) diff.description = { from: current.description, to: data.description };
+    if (data.categoryId !== undefined && data.categoryId !== current.categoryId) diff.category = { from: current.categoryId, to: data.categoryId };
+    if (data.location !== undefined) diff.location = { from: current.location, to: data.location };
+    if (media.length > 0) {
+      const mediaCountBefore = await tx.reportMedia.count({ where: { reportId } });
+      diff.media = { from: mediaCountBefore, to: mediaCountBefore + media.length };
+    }
+
     await tx.report.update({
       where: { id: reportId },
       data: { title: data.title, description: data.description, categoryId: data.categoryId, version: { increment: 1 } },
@@ -467,6 +555,7 @@ export const editReport = async (
         fromStatus: current.status,
         toStatus: current.status,
         reason: changed.length > 0 ? `Changed ${changed.join(", ")}` : "No changes",
+        details: diff as Prisma.InputJsonObject,
       },
     });
     pushReportChanged(reportId);

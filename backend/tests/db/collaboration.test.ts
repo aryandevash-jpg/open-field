@@ -141,6 +141,26 @@ describe("collaboration", () => {
     assert.ok(listed.some((c) => c.id === invited.id));
   });
 
+  test("collaborators can work on the assignment (complete)", async () => {
+    const { assignmentId } = await claimedByA();
+
+    // memberB is only a plain member of org B, so before the collaboration
+    // they have no relation to the assignment at all.
+    assertError(await api("POST", `/assignments/${assignmentId}/complete`, memberB.token, { media: [] }), 404, "ASSIGNMENT_NOT_FOUND");
+
+    // The lead starts the work.
+    dataOf(await api("POST", `/assignments/${assignmentId}/start`, ownerA.token));
+
+    // org B is invited, accepts and nominates its team.
+    const invited = dataOf<Collaboration>(await api("POST", `/assignments/${assignmentId}/collaborations`, ownerA.token, { organizationId: org.B }));
+    dataOf(await api("POST", `/collaborations/${invited.id}/accept`, ownerB.token));
+    dataOf(await api("POST", `/collaborations/${invited.id}/teams`, ownerB.token, { teamId: team.B }));
+
+    // Now memberB (org B, collaborator via the accepted collaboration) can complete.
+    const completed = dataOf<{ status: string }>(await api("POST", `/assignments/${assignmentId}/complete`, memberB.token, { media: [] }));
+    assert.equal(completed.status, "COMPLETED");
+  });
+
   test("invitation rules, and transfer revokes collaborator access", async () => {
     const { reportId, assignmentId } = await claimedByA();
     assertError(await api("POST", `/assignments/${assignmentId}/collaborations`, ownerA.token, { organizationId: org.A }), 422, "COLLABORATION_SELF");

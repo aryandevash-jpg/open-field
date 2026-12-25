@@ -14,6 +14,7 @@
 import bcrypt from "bcryptjs";
 import { OrganizationRole } from "../src/generated/prisma/client.js";
 import { prisma } from "../src/lib/prisma.js";
+import { createEvent } from "../src/modules/events/event.service.js";
 import { createServiceArea } from "../src/modules/organizations/organization.service.js";
 
 const PASSWORD = "openfield-demo";
@@ -73,8 +74,24 @@ try {
   const waste = await category("waste", "Waste", environment.id);
   await category("roads", "Roads");
 
-  await organization("Demo Green Pune", coordinator.id, environment.id, "Green Squad");
+  const greenPune = await organization("Demo Green Pune", coordinator.id, environment.id, "Green Squad");
   await organization("Demo Lake Trust", partner.id, waste.id, "Lake Team");
+
+  // An upcoming event with a meeting point, so "Events nearby" shows something.
+  const cleanup = "Demo Mula river cleanup";
+  if (!(await prisma.event.findFirst({ where: { title: cleanup, hostOrganizationId: greenPune.id } }))) {
+    const startsAt = new Date(Date.now() + 5 * 86_400_000);
+    startsAt.setHours(9, 0, 0, 0);
+    await createEvent(coordinator.id, {
+      organizationId: greenPune.id,
+      title: cleanup,
+      description: "Bring gloves and water; bags are provided.",
+      startsAt,
+      location: { lat: 18.5308, lng: 73.8475 },
+      locationName: "Sangam Bridge, Shivajinagar",
+      draft: false,
+    });
+  }
 
   console.log("Demo data ready. Sign in with any demo-*@openfield.test account (see scripts/seed-demo.ts).");
 } finally {

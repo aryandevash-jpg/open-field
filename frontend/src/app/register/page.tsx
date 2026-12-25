@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, ErrorText, Field, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useAction } from "@/lib/hooks";
+import { nextPath, queryParam } from "@/lib/next-path";
 
 export default function RegisterPage() {
   const { register, user } = useAuth();
@@ -14,8 +15,17 @@ export default function RegisterPage() {
   const [form, setForm] = useState({ name: "", email: "", password: "" });
 
   useEffect(() => {
-    if (user) router.replace("/feed");
+    if (user) router.replace(nextPath());
   }, [user, router]);
+
+  // Links from an invitation fill in the invited address (and keep `next`
+  // when switching between log in and sign up).
+  const [carry, setCarry] = useState("");
+  useEffect(() => {
+    setCarry(window.location.search);
+    const prefill = queryParam("email");
+    if (prefill) setForm((form) => ({ ...form, email: prefill }));
+  }, []);
 
   return (
     <div className="mx-auto mt-10 max-w-sm">
@@ -45,7 +55,7 @@ export default function RegisterPage() {
       </Card>
       <p className="mt-4 text-center text-sm text-slate-600">
         Already registered?{" "}
-        <Link href="/login" className="font-medium text-emerald-800 hover:underline">
+        <Link href={`/login${carry}`} className="font-medium text-emerald-800 hover:underline">
           Sign in
         </Link>
       </p>

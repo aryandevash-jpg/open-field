@@ -32,6 +32,7 @@ export type EventMinAggregateOutputType = {
   startsAt: Date | null
   endsAt: Date | null
   status: $Enums.EventStatus | null
+  locationName: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,6 +46,7 @@ export type EventMaxAggregateOutputType = {
   startsAt: Date | null
   endsAt: Date | null
   status: $Enums.EventStatus | null
+  locationName: string | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,6 +60,7 @@ export type EventCountAggregateOutputType = {
   startsAt: number
   endsAt: number
   status: number
+  locationName: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -73,6 +76,7 @@ export type EventMinAggregateInputType = {
   startsAt?: true
   endsAt?: true
   status?: true
+  locationName?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -86,6 +90,7 @@ export type EventMaxAggregateInputType = {
   startsAt?: true
   endsAt?: true
   status?: true
+  locationName?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -99,6 +104,7 @@ export type EventCountAggregateInputType = {
   startsAt?: true
   endsAt?: true
   status?: true
+  locationName?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -185,6 +191,7 @@ export type EventGroupByOutputType = {
   startsAt: Date
   endsAt: Date | null
   status: $Enums.EventStatus
+  locationName: string | null
   createdByUserId: string
   createdAt: Date
   updatedAt: Date
@@ -219,6 +226,7 @@ export type EventWhereInput = {
   startsAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  locationName?: Prisma.StringNullableFilter<"Event"> | string | null
   createdByUserId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -236,6 +244,7 @@ export type EventOrderByWithRelationInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -256,6 +265,7 @@ export type EventWhereUniqueInput = Prisma.AtLeast<{
   startsAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  locationName?: Prisma.StringNullableFilter<"Event"> | string | null
   createdByUserId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -273,6 +283,7 @@ export type EventOrderByWithAggregationInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationName?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -292,6 +303,7 @@ export type EventScalarWhereWithAggregatesInput = {
   startsAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   endsAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Event"> | Date | string | null
   status?: Prisma.EnumEventStatusWithAggregatesFilter<"Event"> | $Enums.EventStatus
+  locationName?: Prisma.StringNullableWithAggregatesFilter<"Event"> | string | null
   createdByUserId?: Prisma.StringWithAggregatesFilter<"Event"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Event"> | Date | string
@@ -304,6 +316,7 @@ export type EventCreateInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostOrganization: Prisma.OrganizationCreateNestedOneWithoutHostedEventsInput
@@ -320,6 +333,7 @@ export type EventUncheckedCreateInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -334,6 +348,7 @@ export type EventUpdateInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostOrganization?: Prisma.OrganizationUpdateOneRequiredWithoutHostedEventsNestedInput
@@ -350,6 +365,7 @@ export type EventUncheckedUpdateInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -365,6 +381,7 @@ export type EventCreateManyInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -377,6 +394,7 @@ export type EventUpdateManyMutationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -389,6 +407,7 @@ export type EventUncheckedUpdateManyInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -412,6 +431,7 @@ export type EventCountOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationName?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -425,6 +445,7 @@ export type EventMaxOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationName?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -438,6 +459,7 @@ export type EventMinOrderByAggregateInput = {
   startsAt?: Prisma.SortOrder
   endsAt?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  locationName?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -572,6 +594,7 @@ export type EventCreateWithoutCreatedByInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostOrganization: Prisma.OrganizationCreateNestedOneWithoutHostedEventsInput
@@ -587,6 +610,7 @@ export type EventUncheckedCreateWithoutCreatedByInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   participations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutEventInput
@@ -630,6 +654,7 @@ export type EventScalarWhereInput = {
   startsAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   endsAt?: Prisma.DateTimeNullableFilter<"Event"> | Date | string | null
   status?: Prisma.EnumEventStatusFilter<"Event"> | $Enums.EventStatus
+  locationName?: Prisma.StringNullableFilter<"Event"> | string | null
   createdByUserId?: Prisma.StringFilter<"Event"> | string
   createdAt?: Prisma.DateTimeFilter<"Event"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Event"> | Date | string
@@ -642,6 +667,7 @@ export type EventCreateWithoutHostOrganizationInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedEventsInput
@@ -656,6 +682,7 @@ export type EventUncheckedCreateWithoutHostOrganizationInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -696,6 +723,7 @@ export type EventCreateWithoutParticipationsInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostOrganization: Prisma.OrganizationCreateNestedOneWithoutHostedEventsInput
@@ -711,6 +739,7 @@ export type EventUncheckedCreateWithoutParticipationsInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -740,6 +769,7 @@ export type EventUpdateWithoutParticipationsInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostOrganization?: Prisma.OrganizationUpdateOneRequiredWithoutHostedEventsNestedInput
@@ -755,6 +785,7 @@ export type EventUncheckedUpdateWithoutParticipationsInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -768,6 +799,7 @@ export type EventCreateWithoutReportsInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   hostOrganization: Prisma.OrganizationCreateNestedOneWithoutHostedEventsInput
@@ -783,6 +815,7 @@ export type EventUncheckedCreateWithoutReportsInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -812,6 +845,7 @@ export type EventUpdateWithoutReportsInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostOrganization?: Prisma.OrganizationUpdateOneRequiredWithoutHostedEventsNestedInput
@@ -827,6 +861,7 @@ export type EventUncheckedUpdateWithoutReportsInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -841,6 +876,7 @@ export type EventCreateManyCreatedByInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -852,6 +888,7 @@ export type EventUpdateWithoutCreatedByInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   hostOrganization?: Prisma.OrganizationUpdateOneRequiredWithoutHostedEventsNestedInput
@@ -867,6 +904,7 @@ export type EventUncheckedUpdateWithoutCreatedByInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   participations?: Prisma.EventParticipationUncheckedUpdateManyWithoutEventNestedInput
@@ -881,6 +919,7 @@ export type EventUncheckedUpdateManyWithoutCreatedByInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -892,6 +931,7 @@ export type EventCreateManyHostOrganizationInput = {
   startsAt: Date | string
   endsAt?: Date | string | null
   status?: $Enums.EventStatus
+  locationName?: string | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -904,6 +944,7 @@ export type EventUpdateWithoutHostOrganizationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedEventsNestedInput
@@ -918,6 +959,7 @@ export type EventUncheckedUpdateWithoutHostOrganizationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -932,6 +974,7 @@ export type EventUncheckedUpdateManyWithoutHostOrganizationInput = {
   startsAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   endsAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumEventStatusFieldUpdateOperationsInput | $Enums.EventStatus
+  locationName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -985,6 +1028,7 @@ export type EventSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   startsAt?: boolean
   endsAt?: boolean
   status?: boolean
+  locationName?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1003,6 +1047,7 @@ export type EventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startsAt?: boolean
   endsAt?: boolean
   status?: boolean
+  locationName?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1018,6 +1063,7 @@ export type EventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
   startsAt?: boolean
   endsAt?: boolean
   status?: boolean
+  locationName?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1033,12 +1079,13 @@ export type EventSelectScalar = {
   startsAt?: boolean
   endsAt?: boolean
   status?: boolean
+  locationName?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hostOrganizationId" | "title" | "description" | "startsAt" | "endsAt" | "status" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
+export type EventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "hostOrganizationId" | "title" | "description" | "startsAt" | "endsAt" | "status" | "locationName" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["event"]>
 export type EventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   hostOrganization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1071,6 +1118,7 @@ export type $EventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     startsAt: Date
     endsAt: Date | null
     status: $Enums.EventStatus
+    locationName: string | null
     createdByUserId: string
     createdAt: Date
     updatedAt: Date
@@ -1508,6 +1556,7 @@ export interface EventFieldRefs {
   readonly startsAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly endsAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly status: Prisma.FieldRef<"Event", 'EventStatus'>
+  readonly locationName: Prisma.FieldRef<"Event", 'String'>
   readonly createdByUserId: Prisma.FieldRef<"Event", 'String'>
   readonly createdAt: Prisma.FieldRef<"Event", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Event", 'DateTime'>

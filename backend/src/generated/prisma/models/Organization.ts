@@ -199,6 +199,7 @@ export type OrganizationWhereInput = {
   reportOpportunities?: Prisma.ReportOpportunityListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
   collaborations?: Prisma.AssignmentCollaborationListRelationFilter
+  invitations?: Prisma.OrganizationInvitationListRelationFilter
 }
 
 export type OrganizationOrderByWithRelationInput = {
@@ -217,6 +218,7 @@ export type OrganizationOrderByWithRelationInput = {
   reportOpportunities?: Prisma.ReportOpportunityOrderByRelationAggregateInput
   assignments?: Prisma.AssignmentOrderByRelationAggregateInput
   collaborations?: Prisma.AssignmentCollaborationOrderByRelationAggregateInput
+  invitations?: Prisma.OrganizationInvitationOrderByRelationAggregateInput
 }
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -238,6 +240,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   reportOpportunities?: Prisma.ReportOpportunityListRelationFilter
   assignments?: Prisma.AssignmentListRelationFilter
   collaborations?: Prisma.AssignmentCollaborationListRelationFilter
+  invitations?: Prisma.OrganizationInvitationListRelationFilter
 }, "id">
 
 export type OrganizationOrderByWithAggregationInput = {
@@ -280,6 +283,7 @@ export type OrganizationCreateInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateInput = {
@@ -298,6 +302,7 @@ export type OrganizationUncheckedCreateInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUpdateInput = {
@@ -316,6 +321,7 @@ export type OrganizationUpdateInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateInput = {
@@ -334,6 +340,7 @@ export type OrganizationUncheckedUpdateInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateManyInput = {
@@ -519,6 +526,20 @@ export type OrganizationUpdateOneRequiredWithoutCollaborationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutCollaborationsInput, Prisma.OrganizationUpdateWithoutCollaborationsInput>, Prisma.OrganizationUncheckedUpdateWithoutCollaborationsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutInvitationsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInvitationsInput, Prisma.OrganizationUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInvitationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutInvitationsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutInvitationsInput, Prisma.OrganizationUncheckedCreateWithoutInvitationsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutInvitationsInput
+  upsert?: Prisma.OrganizationUpsertWithoutInvitationsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutInvitationsInput, Prisma.OrganizationUpdateWithoutInvitationsInput>, Prisma.OrganizationUncheckedUpdateWithoutInvitationsInput>
+}
+
 export type OrganizationCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -534,6 +555,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutMembershipsInput = {
@@ -551,6 +573,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutMembershipsInput = {
@@ -584,6 +607,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
@@ -601,6 +625,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutTeamsInput = {
@@ -618,6 +643,7 @@ export type OrganizationCreateWithoutTeamsInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutTeamsInput = {
@@ -635,6 +661,7 @@ export type OrganizationUncheckedCreateWithoutTeamsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutTeamsInput = {
@@ -668,6 +695,7 @@ export type OrganizationUpdateWithoutTeamsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutTeamsInput = {
@@ -685,6 +713,7 @@ export type OrganizationUncheckedUpdateWithoutTeamsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutOrganizationCategoriesInput = {
@@ -702,6 +731,7 @@ export type OrganizationCreateWithoutOrganizationCategoriesInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutOrganizationCategoriesInput = {
@@ -719,6 +749,7 @@ export type OrganizationUncheckedCreateWithoutOrganizationCategoriesInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutOrganizationCategoriesInput = {
@@ -752,6 +783,7 @@ export type OrganizationUpdateWithoutOrganizationCategoriesInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutOrganizationCategoriesInput = {
@@ -769,6 +801,7 @@ export type OrganizationUncheckedUpdateWithoutOrganizationCategoriesInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutServiceAreasInput = {
@@ -786,6 +819,7 @@ export type OrganizationCreateWithoutServiceAreasInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutServiceAreasInput = {
@@ -803,6 +837,7 @@ export type OrganizationUncheckedCreateWithoutServiceAreasInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutServiceAreasInput = {
@@ -836,6 +871,7 @@ export type OrganizationUpdateWithoutServiceAreasInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutServiceAreasInput = {
@@ -853,6 +889,7 @@ export type OrganizationUncheckedUpdateWithoutServiceAreasInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutHostedEventsInput = {
@@ -870,6 +907,7 @@ export type OrganizationCreateWithoutHostedEventsInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutHostedEventsInput = {
@@ -887,6 +925,7 @@ export type OrganizationUncheckedCreateWithoutHostedEventsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutHostedEventsInput = {
@@ -920,6 +959,7 @@ export type OrganizationUpdateWithoutHostedEventsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutHostedEventsInput = {
@@ -937,6 +977,7 @@ export type OrganizationUncheckedUpdateWithoutHostedEventsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutEventParticipationsInput = {
@@ -954,6 +995,7 @@ export type OrganizationCreateWithoutEventParticipationsInput = {
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutEventParticipationsInput = {
@@ -971,6 +1013,7 @@ export type OrganizationUncheckedCreateWithoutEventParticipationsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutEventParticipationsInput = {
@@ -1004,6 +1047,7 @@ export type OrganizationUpdateWithoutEventParticipationsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutEventParticipationsInput = {
@@ -1021,6 +1065,7 @@ export type OrganizationUncheckedUpdateWithoutEventParticipationsInput = {
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutReportOpportunitiesInput = {
@@ -1038,6 +1083,7 @@ export type OrganizationCreateWithoutReportOpportunitiesInput = {
   eventParticipations?: Prisma.EventParticipationCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutReportOpportunitiesInput = {
@@ -1055,6 +1101,7 @@ export type OrganizationUncheckedCreateWithoutReportOpportunitiesInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutReportOpportunitiesInput = {
@@ -1088,6 +1135,7 @@ export type OrganizationUpdateWithoutReportOpportunitiesInput = {
   eventParticipations?: Prisma.EventParticipationUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutReportOpportunitiesInput = {
@@ -1105,6 +1153,7 @@ export type OrganizationUncheckedUpdateWithoutReportOpportunitiesInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutAssignmentsInput = {
@@ -1122,6 +1171,7 @@ export type OrganizationCreateWithoutAssignmentsInput = {
   eventParticipations?: Prisma.EventParticipationCreateNestedManyWithoutOrganizationInput
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutAssignmentsInput = {
@@ -1139,6 +1189,7 @@ export type OrganizationUncheckedCreateWithoutAssignmentsInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutOrganizationInput
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutAssignmentsInput = {
@@ -1172,6 +1223,7 @@ export type OrganizationUpdateWithoutAssignmentsInput = {
   eventParticipations?: Prisma.EventParticipationUpdateManyWithoutOrganizationNestedInput
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutAssignmentsInput = {
@@ -1189,6 +1241,7 @@ export type OrganizationUncheckedUpdateWithoutAssignmentsInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutOrganizationNestedInput
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationCreateWithoutCollaborationsInput = {
@@ -1206,6 +1259,7 @@ export type OrganizationCreateWithoutCollaborationsInput = {
   eventParticipations?: Prisma.EventParticipationCreateNestedManyWithoutOrganizationInput
   reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationUncheckedCreateWithoutCollaborationsInput = {
@@ -1223,6 +1277,7 @@ export type OrganizationUncheckedCreateWithoutCollaborationsInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutOrganizationInput
   reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
   assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  invitations?: Prisma.OrganizationInvitationUncheckedCreateNestedManyWithoutOrganizationInput
 }
 
 export type OrganizationCreateOrConnectWithoutCollaborationsInput = {
@@ -1256,6 +1311,7 @@ export type OrganizationUpdateWithoutCollaborationsInput = {
   eventParticipations?: Prisma.EventParticipationUpdateManyWithoutOrganizationNestedInput
   reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUpdateManyWithoutOrganizationNestedInput
 }
 
 export type OrganizationUncheckedUpdateWithoutCollaborationsInput = {
@@ -1273,6 +1329,95 @@ export type OrganizationUncheckedUpdateWithoutCollaborationsInput = {
   eventParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutOrganizationNestedInput
   reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invitations?: Prisma.OrganizationInvitationUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutInvitationsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipCreateNestedManyWithoutOrganizationInput
+  serviceAreas?: Prisma.OrganizationServiceAreaCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamCreateNestedManyWithoutOrganizationInput
+  hostedEvents?: Prisma.EventCreateNestedManyWithoutHostOrganizationInput
+  eventParticipations?: Prisma.EventParticipationCreateNestedManyWithoutOrganizationInput
+  reportOpportunities?: Prisma.ReportOpportunityCreateNestedManyWithoutOrganizationInput
+  assignments?: Prisma.AssignmentCreateNestedManyWithoutOrganizationInput
+  collaborations?: Prisma.AssignmentCollaborationCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutInvitationsInput = {
+  id?: string
+  name: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.OrganizationMembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  serviceAreas?: Prisma.OrganizationServiceAreaUncheckedCreateNestedManyWithoutOrganizationInput
+  teams?: Prisma.TeamUncheckedCreateNestedManyWithoutOrganizationInput
+  hostedEvents?: Prisma.EventUncheckedCreateNestedManyWithoutHostOrganizationInput
+  eventParticipations?: Prisma.EventParticipationUncheckedCreateNestedManyWithoutOrganizationInput
+  reportOpportunities?: Prisma.ReportOpportunityUncheckedCreateNestedManyWithoutOrganizationInput
+  assignments?: Prisma.AssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  collaborations?: Prisma.AssignmentCollaborationUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutInvitationsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInvitationsInput, Prisma.OrganizationUncheckedCreateWithoutInvitationsInput>
+}
+
+export type OrganizationUpsertWithoutInvitationsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutInvitationsInput, Prisma.OrganizationUncheckedUpdateWithoutInvitationsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutInvitationsInput, Prisma.OrganizationUncheckedCreateWithoutInvitationsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutInvitationsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutInvitationsInput, Prisma.OrganizationUncheckedUpdateWithoutInvitationsInput>
+}
+
+export type OrganizationUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUpdateManyWithoutOrganizationNestedInput
+  serviceAreas?: Prisma.OrganizationServiceAreaUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUpdateManyWithoutOrganizationNestedInput
+  hostedEvents?: Prisma.EventUpdateManyWithoutHostOrganizationNestedInput
+  eventParticipations?: Prisma.EventParticipationUpdateManyWithoutOrganizationNestedInput
+  reportOpportunities?: Prisma.ReportOpportunityUpdateManyWithoutOrganizationNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutOrganizationNestedInput
+  collaborations?: Prisma.AssignmentCollaborationUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutInvitationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.OrganizationMembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  serviceAreas?: Prisma.OrganizationServiceAreaUncheckedUpdateManyWithoutOrganizationNestedInput
+  teams?: Prisma.TeamUncheckedUpdateManyWithoutOrganizationNestedInput
+  hostedEvents?: Prisma.EventUncheckedUpdateManyWithoutHostOrganizationNestedInput
+  eventParticipations?: Prisma.EventParticipationUncheckedUpdateManyWithoutOrganizationNestedInput
+  reportOpportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutOrganizationNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  collaborations?: Prisma.AssignmentCollaborationUncheckedUpdateManyWithoutOrganizationNestedInput
 }
 
 
@@ -1290,6 +1435,7 @@ export type OrganizationCountOutputType = {
   reportOpportunities: number
   assignments: number
   collaborations: number
+  invitations: number
 }
 
 export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1302,6 +1448,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   reportOpportunities?: boolean | OrganizationCountOutputTypeCountReportOpportunitiesArgs
   assignments?: boolean | OrganizationCountOutputTypeCountAssignmentsArgs
   collaborations?: boolean | OrganizationCountOutputTypeCountCollaborationsArgs
+  invitations?: boolean | OrganizationCountOutputTypeCountInvitationsArgs
 }
 
 /**
@@ -1377,6 +1524,13 @@ export type OrganizationCountOutputTypeCountCollaborationsArgs<ExtArgs extends r
   where?: Prisma.AssignmentCollaborationWhereInput
 }
 
+/**
+ * OrganizationCountOutputType without action
+ */
+export type OrganizationCountOutputTypeCountInvitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrganizationInvitationWhereInput
+}
+
 
 export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1394,6 +1548,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   reportOpportunities?: boolean | Prisma.Organization$reportOpportunitiesArgs<ExtArgs>
   assignments?: boolean | Prisma.Organization$assignmentsArgs<ExtArgs>
   collaborations?: boolean | Prisma.Organization$collaborationsArgs<ExtArgs>
+  invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["organization"]>
 
@@ -1435,6 +1590,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   reportOpportunities?: boolean | Prisma.Organization$reportOpportunitiesArgs<ExtArgs>
   assignments?: boolean | Prisma.Organization$assignmentsArgs<ExtArgs>
   collaborations?: boolean | Prisma.Organization$collaborationsArgs<ExtArgs>
+  invitations?: boolean | Prisma.Organization$invitationsArgs<ExtArgs>
   _count?: boolean | Prisma.OrganizationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1452,6 +1608,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     reportOpportunities: Prisma.$ReportOpportunityPayload<ExtArgs>[]
     assignments: Prisma.$AssignmentPayload<ExtArgs>[]
     collaborations: Prisma.$AssignmentCollaborationPayload<ExtArgs>[]
+    invitations: Prisma.$OrganizationInvitationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1863,6 +2020,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   reportOpportunities<T extends Prisma.Organization$reportOpportunitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$reportOpportunitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportOpportunityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignments<T extends Prisma.Organization$assignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$assignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   collaborations<T extends Prisma.Organization$collaborationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$collaborationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AssignmentCollaborationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  invitations<T extends Prisma.Organization$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationInvitationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2504,6 +2662,30 @@ export type Organization$collaborationsArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.AssignmentCollaborationScalarFieldEnum | Prisma.AssignmentCollaborationScalarFieldEnum[]
+}
+
+/**
+ * Organization.invitations
+ */
+export type Organization$invitationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrganizationInvitation
+   */
+  select?: Prisma.OrganizationInvitationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrganizationInvitation
+   */
+  omit?: Prisma.OrganizationInvitationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrganizationInvitationInclude<ExtArgs> | null
+  where?: Prisma.OrganizationInvitationWhereInput
+  orderBy?: Prisma.OrganizationInvitationOrderByWithRelationInput | Prisma.OrganizationInvitationOrderByWithRelationInput[]
+  cursor?: Prisma.OrganizationInvitationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrganizationInvitationScalarFieldEnum | Prisma.OrganizationInvitationScalarFieldEnum[]
 }
 
 /**

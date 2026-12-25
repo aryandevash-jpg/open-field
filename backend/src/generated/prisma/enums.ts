@@ -23,10 +23,20 @@ export const ParticipationStatus = {
   PENDING: 'PENDING',
   APPROVED: 'APPROVED',
   REJECTED: 'REJECTED',
-  REMOVED: 'REMOVED'
+  REMOVED: 'REMOVED',
+  WITHDRAWN: 'WITHDRAWN'
 } as const
 
 export type ParticipationStatus = (typeof ParticipationStatus)[keyof typeof ParticipationStatus]
+
+
+export const OpportunityStatus = {
+  OPEN: 'OPEN',
+  VIEWED: 'VIEWED',
+  DECLINED: 'DECLINED'
+} as const
+
+export type OpportunityStatus = (typeof OpportunityStatus)[keyof typeof OpportunityStatus]
 
 
 export const ReportStatus = {

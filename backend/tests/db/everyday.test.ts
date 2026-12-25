@@ -196,9 +196,16 @@ describe("report editing and corrections", () => {
     assertError(await api("PATCH", `/reports/${report.id}`, outsider.token, { expectedVersion: edited.version, title: "Not mine" }), 404, "REPORT_NOT_FOUND");
     assertError(await api("PATCH", `/reports/${report.id}`, reporter.token, { expectedVersion: edited.version }), 422, "VALIDATION_FAILED");
 
-    const history = dataOf<{ action: string; reason: string }[]>(await api("GET", `/reports/${report.id}/history`, reporter.token));
+    const history = dataOf<{ action: string; reason: string; details?: Record<string, { from: unknown; to: unknown }> }[]>(
+      await api("GET", `/reports/${report.id}/history`, reporter.token)
+    );
     assert.equal(history.at(-1)?.action, "EDITED");
     assert.match(history.at(-1)!.reason, /title, location/);
+    // The edit history now carries a per-field diff.
+    assert.deepEqual(history.at(-1)!.details, {
+      title: { from: "Overflowing bin", to: "Overflowing bin at gate" },
+      location: { from: { lat: 18.5204, lng: 73.8567 }, to: { lat: 18.521, lng: 73.857 } },
+    });
 
     dataOf(await api("POST", `/reports/${report.id}/start-review`, verifier.token));
     assertError(await api("PATCH", `/reports/${report.id}`, reporter.token, { expectedVersion: edited.version + 1, title: "Too late" }), 409, "REPORT_NOT_EDITABLE");

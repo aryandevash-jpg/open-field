@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Button, Card, ErrorText, Field, Input } from "@/components/ui";
 import { useAuth } from "@/lib/auth";
 import { useAction } from "@/lib/hooks";
+import { nextPath, queryParam } from "@/lib/next-path";
 
 export default function LoginPage() {
   const { login, user } = useAuth();
@@ -15,8 +16,17 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   useEffect(() => {
-    if (user) router.replace("/feed");
+    if (user) router.replace(nextPath());
   }, [user, router]);
+
+  // Links from an invitation fill in the invited address (and keep `next`
+  // when switching between log in and sign up).
+  const [carry, setCarry] = useState("");
+  useEffect(() => {
+    setCarry(window.location.search);
+    const prefill = queryParam("email");
+    if (prefill) setEmail(prefill);
+  }, []);
 
   return (
     <div className="mx-auto mt-10 max-w-sm">
@@ -49,7 +59,7 @@ export default function LoginPage() {
       </Card>
       <p className="mt-4 text-center text-sm text-slate-600">
         New here?{" "}
-        <Link href="/register" className="font-medium text-emerald-800 hover:underline">
+        <Link href={`/register${carry}`} className="font-medium text-emerald-800 hover:underline">
           Create an account
         </Link>
       </p>

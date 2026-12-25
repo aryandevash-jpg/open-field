@@ -20,8 +20,18 @@ export type TeamModel = runtime.Types.Result.DefaultSelection<Prisma.$TeamPayloa
 
 export type AggregateTeam = {
   _count: TeamCountAggregateOutputType | null
+  _avg: TeamAvgAggregateOutputType | null
+  _sum: TeamSumAggregateOutputType | null
   _min: TeamMinAggregateOutputType | null
   _max: TeamMaxAggregateOutputType | null
+}
+
+export type TeamAvgAggregateOutputType = {
+  maxActiveAssignments: number | null
+}
+
+export type TeamSumAggregateOutputType = {
+  maxActiveAssignments: number | null
 }
 
 export type TeamMinAggregateOutputType = {
@@ -29,6 +39,7 @@ export type TeamMinAggregateOutputType = {
   organizationId: string | null
   name: string | null
   isActive: boolean | null
+  maxActiveAssignments: number | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -39,6 +50,7 @@ export type TeamMaxAggregateOutputType = {
   organizationId: string | null
   name: string | null
   isActive: boolean | null
+  maxActiveAssignments: number | null
   createdByUserId: string | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -49,6 +61,7 @@ export type TeamCountAggregateOutputType = {
   organizationId: number
   name: number
   isActive: number
+  maxActiveAssignments: number
   createdByUserId: number
   createdAt: number
   updatedAt: number
@@ -56,11 +69,20 @@ export type TeamCountAggregateOutputType = {
 }
 
 
+export type TeamAvgAggregateInputType = {
+  maxActiveAssignments?: true
+}
+
+export type TeamSumAggregateInputType = {
+  maxActiveAssignments?: true
+}
+
 export type TeamMinAggregateInputType = {
   id?: true
   organizationId?: true
   name?: true
   isActive?: true
+  maxActiveAssignments?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -71,6 +93,7 @@ export type TeamMaxAggregateInputType = {
   organizationId?: true
   name?: true
   isActive?: true
+  maxActiveAssignments?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +104,7 @@ export type TeamCountAggregateInputType = {
   organizationId?: true
   name?: true
   isActive?: true
+  maxActiveAssignments?: true
   createdByUserId?: true
   createdAt?: true
   updatedAt?: true
@@ -125,6 +149,18 @@ export type TeamAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: TeamAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: TeamSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: TeamMinAggregateInputType
@@ -155,6 +191,8 @@ export type TeamGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: TeamCountAggregateInputType | true
+  _avg?: TeamAvgAggregateInputType
+  _sum?: TeamSumAggregateInputType
   _min?: TeamMinAggregateInputType
   _max?: TeamMaxAggregateInputType
 }
@@ -164,10 +202,13 @@ export type TeamGroupByOutputType = {
   organizationId: string
   name: string
   isActive: boolean
+  maxActiveAssignments: number | null
   createdByUserId: string
   createdAt: Date
   updatedAt: Date
   _count: TeamCountAggregateOutputType | null
+  _avg: TeamAvgAggregateOutputType | null
+  _sum: TeamSumAggregateOutputType | null
   _min: TeamMinAggregateOutputType | null
   _max: TeamMaxAggregateOutputType | null
 }
@@ -195,6 +236,7 @@ export type TeamWhereInput = {
   organizationId?: Prisma.StringFilter<"Team"> | string
   name?: Prisma.StringFilter<"Team"> | string
   isActive?: Prisma.BoolFilter<"Team"> | boolean
+  maxActiveAssignments?: Prisma.IntNullableFilter<"Team"> | number | null
   createdByUserId?: Prisma.StringFilter<"Team"> | string
   createdAt?: Prisma.DateTimeFilter<"Team"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Team"> | Date | string
@@ -210,6 +252,7 @@ export type TeamOrderByWithRelationInput = {
   organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  maxActiveAssignments?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -230,6 +273,7 @@ export type TeamWhereUniqueInput = Prisma.AtLeast<{
   organizationId?: Prisma.StringFilter<"Team"> | string
   name?: Prisma.StringFilter<"Team"> | string
   isActive?: Prisma.BoolFilter<"Team"> | boolean
+  maxActiveAssignments?: Prisma.IntNullableFilter<"Team"> | number | null
   createdByUserId?: Prisma.StringFilter<"Team"> | string
   createdAt?: Prisma.DateTimeFilter<"Team"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Team"> | Date | string
@@ -245,12 +289,15 @@ export type TeamOrderByWithAggregationInput = {
   organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  maxActiveAssignments?: Prisma.SortOrderInput | Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.TeamCountOrderByAggregateInput
+  _avg?: Prisma.TeamAvgOrderByAggregateInput
   _max?: Prisma.TeamMaxOrderByAggregateInput
   _min?: Prisma.TeamMinOrderByAggregateInput
+  _sum?: Prisma.TeamSumOrderByAggregateInput
 }
 
 export type TeamScalarWhereWithAggregatesInput = {
@@ -261,6 +308,7 @@ export type TeamScalarWhereWithAggregatesInput = {
   organizationId?: Prisma.StringWithAggregatesFilter<"Team"> | string
   name?: Prisma.StringWithAggregatesFilter<"Team"> | string
   isActive?: Prisma.BoolWithAggregatesFilter<"Team"> | boolean
+  maxActiveAssignments?: Prisma.IntNullableWithAggregatesFilter<"Team"> | number | null
   createdByUserId?: Prisma.StringWithAggregatesFilter<"Team"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Team"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Team"> | Date | string
@@ -270,6 +318,7 @@ export type TeamCreateInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
@@ -284,6 +333,7 @@ export type TeamUncheckedCreateInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -296,6 +346,7 @@ export type TeamUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
@@ -310,6 +361,7 @@ export type TeamUncheckedUpdateInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -323,6 +375,7 @@ export type TeamCreateManyInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -332,6 +385,7 @@ export type TeamUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -341,6 +395,7 @@ export type TeamUncheckedUpdateManyInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -371,9 +426,14 @@ export type TeamCountOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  maxActiveAssignments?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TeamAvgOrderByAggregateInput = {
+  maxActiveAssignments?: Prisma.SortOrder
 }
 
 export type TeamMaxOrderByAggregateInput = {
@@ -381,6 +441,7 @@ export type TeamMaxOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  maxActiveAssignments?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -391,9 +452,14 @@ export type TeamMinOrderByAggregateInput = {
   organizationId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
+  maxActiveAssignments?: Prisma.SortOrder
   createdByUserId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type TeamSumOrderByAggregateInput = {
+  maxActiveAssignments?: Prisma.SortOrder
 }
 
 export type TeamScalarRelationFilter = {
@@ -485,6 +551,14 @@ export type TeamUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.TeamScalarWhereInput | Prisma.TeamScalarWhereInput[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type TeamCreateNestedOneWithoutMembershipsInput = {
   create?: Prisma.XOR<Prisma.TeamCreateWithoutMembershipsInput, Prisma.TeamUncheckedCreateWithoutMembershipsInput>
   connectOrCreate?: Prisma.TeamCreateOrConnectWithoutMembershipsInput
@@ -531,6 +605,7 @@ export type TeamCreateWithoutCreatedByInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
@@ -544,6 +619,7 @@ export type TeamUncheckedCreateWithoutCreatedByInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   memberships?: Prisma.TeamMembershipUncheckedCreateNestedManyWithoutTeamInput
@@ -585,6 +661,7 @@ export type TeamScalarWhereInput = {
   organizationId?: Prisma.StringFilter<"Team"> | string
   name?: Prisma.StringFilter<"Team"> | string
   isActive?: Prisma.BoolFilter<"Team"> | boolean
+  maxActiveAssignments?: Prisma.IntNullableFilter<"Team"> | number | null
   createdByUserId?: Prisma.StringFilter<"Team"> | string
   createdAt?: Prisma.DateTimeFilter<"Team"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Team"> | Date | string
@@ -594,6 +671,7 @@ export type TeamCreateWithoutOrganizationInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   createdBy: Prisma.UserCreateNestedOneWithoutCreatedTeamsInput
@@ -606,6 +684,7 @@ export type TeamUncheckedCreateWithoutOrganizationInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -644,6 +723,7 @@ export type TeamCreateWithoutMembershipsInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
@@ -657,6 +737,7 @@ export type TeamUncheckedCreateWithoutMembershipsInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -684,6 +765,7 @@ export type TeamUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
@@ -697,6 +779,7 @@ export type TeamUncheckedUpdateWithoutMembershipsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -708,6 +791,7 @@ export type TeamCreateWithoutAssignmentsInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
@@ -721,6 +805,7 @@ export type TeamUncheckedCreateWithoutAssignmentsInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -748,6 +833,7 @@ export type TeamUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
@@ -761,6 +847,7 @@ export type TeamUncheckedUpdateWithoutAssignmentsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -772,6 +859,7 @@ export type TeamCreateWithoutCollaborationNominationsInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutTeamsInput
@@ -785,6 +873,7 @@ export type TeamUncheckedCreateWithoutCollaborationNominationsInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -812,6 +901,7 @@ export type TeamUpdateWithoutCollaborationNominationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
@@ -825,6 +915,7 @@ export type TeamUncheckedUpdateWithoutCollaborationNominationsInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -837,6 +928,7 @@ export type TeamCreateManyCreatedByInput = {
   organizationId: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -845,6 +937,7 @@ export type TeamUpdateWithoutCreatedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutTeamsNestedInput
@@ -858,6 +951,7 @@ export type TeamUncheckedUpdateWithoutCreatedByInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   memberships?: Prisma.TeamMembershipUncheckedUpdateManyWithoutTeamNestedInput
@@ -870,6 +964,7 @@ export type TeamUncheckedUpdateManyWithoutCreatedByInput = {
   organizationId?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -878,6 +973,7 @@ export type TeamCreateManyOrganizationInput = {
   id?: string
   name: string
   isActive?: boolean
+  maxActiveAssignments?: number | null
   createdByUserId: string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -887,6 +983,7 @@ export type TeamUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdBy?: Prisma.UserUpdateOneRequiredWithoutCreatedTeamsNestedInput
@@ -899,6 +996,7 @@ export type TeamUncheckedUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -911,6 +1009,7 @@ export type TeamUncheckedUpdateManyWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  maxActiveAssignments?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdByUserId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -970,6 +1069,7 @@ export type TeamSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   organizationId?: boolean
   name?: boolean
   isActive?: boolean
+  maxActiveAssignments?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -986,6 +1086,7 @@ export type TeamSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   organizationId?: boolean
   name?: boolean
   isActive?: boolean
+  maxActiveAssignments?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -998,6 +1099,7 @@ export type TeamSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   organizationId?: boolean
   name?: boolean
   isActive?: boolean
+  maxActiveAssignments?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -1010,12 +1112,13 @@ export type TeamSelectScalar = {
   organizationId?: boolean
   name?: boolean
   isActive?: boolean
+  maxActiveAssignments?: boolean
   createdByUserId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "isActive" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
+export type TeamOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "name" | "isActive" | "maxActiveAssignments" | "createdByUserId" | "createdAt" | "updatedAt", ExtArgs["result"]["team"]>
 export type TeamInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   createdBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1047,6 +1150,7 @@ export type $TeamPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     organizationId: string
     name: string
     isActive: boolean
+    maxActiveAssignments: number | null
     createdByUserId: string
     createdAt: Date
     updatedAt: Date
@@ -1482,6 +1586,7 @@ export interface TeamFieldRefs {
   readonly organizationId: Prisma.FieldRef<"Team", 'String'>
   readonly name: Prisma.FieldRef<"Team", 'String'>
   readonly isActive: Prisma.FieldRef<"Team", 'Boolean'>
+  readonly maxActiveAssignments: Prisma.FieldRef<"Team", 'Int'>
   readonly createdByUserId: Prisma.FieldRef<"Team", 'String'>
   readonly createdAt: Prisma.FieldRef<"Team", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Team", 'DateTime'>

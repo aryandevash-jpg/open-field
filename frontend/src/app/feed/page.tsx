@@ -6,7 +6,7 @@ import { FeedCard, STATUS_STYLE } from "@/components/FeedCard";
 import { OverviewMap } from "@/components/maps";
 import { Card, Empty, LinkButton, Loading } from "@/components/ui";
 import { useRequireUser } from "@/lib/auth";
-import { formatDate, timeAgo, useApi } from "@/lib/hooks";
+import { formatDate, formatDistance, timeAgo, useApi } from "@/lib/hooks";
 import { useRealtime } from "@/lib/realtime";
 import type { Feed, FeedItem, LatLng, Notification } from "@/lib/types";
 
@@ -269,7 +269,7 @@ export default function HomePage() {
             <p className="mt-3 text-xs text-slate-500">Verified reports here are offered to these organizations.</p>
           </Card>
 
-          <Card title="Community events" actions={<Link href="/events" className="text-sm font-medium text-emerald-800 hover:underline">All events</Link>}>
+          <Card title="Events nearby" actions={<Link href="/events" className="text-sm font-medium text-emerald-800 hover:underline">All events</Link>}>
             {feed.data?.events.length ? (
               <ul className="space-y-3">
                 {feed.data.events.map((event) => (
@@ -286,13 +286,17 @@ export default function HomePage() {
                         <span className="block text-xs text-slate-500">
                           {event.hostOrganization.name} · {formatDate(event.startsAt)}
                         </span>
+                        <span className="block truncate text-xs text-slate-500">
+                          📍 {event.locationName ? `${event.locationName} · ` : ""}
+                          {formatDistance(event.distanceMeters)} away
+                        </span>
                       </span>
                     </Link>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-slate-500">No active events right now.</p>
+              <p className="text-sm text-slate-500">No upcoming events in this area.</p>
             )}
           </Card>
         </aside>

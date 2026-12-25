@@ -8,12 +8,14 @@ import {
   getEvent,
   getEventReports,
   listEvents,
+  listMyParticipations,
   listParticipations,
   publishEvent,
   rejectParticipation,
   removeParticipant,
   requestParticipation,
   updateEvent,
+  withdrawParticipation,
 } from "./event.controller.js";
 
 const router = Router();
@@ -28,9 +30,11 @@ router.post("/:eventId/cancel", requireAuth, cancelEvent);
 
 router.post("/:eventId/participation-requests", requireAuth, requestParticipation);
 router.get("/:eventId/participations", requireAuth, listParticipations);
+router.get("/:eventId/my-participations", requireAuth, listMyParticipations);
 router.post("/:eventId/participations/:organizationId/approve", requireAuth, approveParticipation);
 router.post("/:eventId/participations/:organizationId/reject", requireAuth, rejectParticipation);
 router.post("/:eventId/participations/:organizationId/remove", requireAuth, removeParticipant);
+router.post("/:eventId/participations/:organizationId/withdraw", requireAuth, withdrawParticipation);
 
 router.get("/:eventId/reports", requireAuth, getEventReports);
 

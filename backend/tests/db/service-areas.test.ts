@@ -235,8 +235,24 @@ describe("findOrganizationsServing", () => {
     await prisma.organizationCategory.create({ data: { organizationId: organization.id, categoryId: category.id } });
     await addArea({ type: "Polygon", coordinates: [PUNE_SQUARE, SHIVAJINAGAR_HOLE] }, "Pune minus centre", organization.id);
 
-    assert.deepEqual(await findOrganizationsServing(SHIVAJINAGAR, category.id), []);
+    // The point is inside the square's bounding box but in the hole, so it is
+    // not covered; a zero radius keeps the distance-based match from
+    // kicking in for this test.
+    assert.deepEqual(await findOrganizationsServing(SHIVAJINAGAR, category.id, prisma, 0), []);
     assert.deepEqual(await findOrganizationsServing(KOTHRUD, category.id), [organization.id]);
+  });
+
+  test("a point within the default radius of an area matches (distance-based matching)", async () => {
+    const match = await setup("radius");
+    // East of the square: ~3 km away, outside it.
+    const eastOutside = { lng: 73.95, lat: 18.53 };
+
+    // Default radius (5 km) matches through ST_DWithin.
+    assert.deepEqual(await findOrganizationsServing(eastOutside, match.categoryId), [match.organizationId]);
+    // ...but not with a zero radius.
+    assert.deepEqual(await findOrganizationsServing(eastOutside, match.categoryId, prisma, 0), []);
+    // A point far away still matches nobody.
+    assert.deepEqual(await findOrganizationsServing(MUMBAI, match.categoryId), []);
   });
 
   test("removing the area stops matching", async () => {

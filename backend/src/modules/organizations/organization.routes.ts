@@ -23,6 +23,7 @@ import {
   updateOrganization,
   updateTeam,
 } from "./organization.controller.js";
+import { createInvitation, listInvitations, revokeInvitation } from "../invitations/invitation.controller.js";
 
 const router = Router();
 
@@ -38,6 +39,10 @@ router.post("/:organizationId/members", requireAuth, addMember);
 router.patch("/:organizationId/members/:userId", requireAuth, updateMember);
 // Managers remove others; anyone may remove themselves (leave).
 router.delete("/:organizationId/members/:userId", requireAuth, removeMember);
+// Email invitations (works for people without an account yet).
+router.get("/:organizationId/invitations", requireAuth, listInvitations);
+router.post("/:organizationId/invitations", requireAuth, createInvitation);
+router.delete("/:organizationId/invitations/:invitationId", requireAuth, revokeInvitation);
 router.post("/:organizationId/teams", requireAuth, createTeam);
 router.patch("/:organizationId/teams/:teamId", requireAuth, updateTeam);
 router.post("/:organizationId/teams/:teamId/members", requireAuth, addTeamMember);

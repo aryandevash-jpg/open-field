@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { MeetingPointField, type MeetingPoint } from "@/components/MeetingPointField";
 import { Button, Card, Empty, ErrorText, Field, Input, Loading, PageHeader, Select, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useRequireUser } from "@/lib/auth";
@@ -16,6 +17,7 @@ export default function EventsPage() {
   const myOrgs = useApi<MyOrganization[]>(user ? "/organizations" : null);
   const { busy, error, run } = useAction();
   const [form, setForm] = useState({ organizationId: "", title: "", description: "", startsAt: "", endsAt: "", draft: false });
+  const [meetingPoint, setMeetingPoint] = useState<MeetingPoint>({ location: null, name: "" });
 
   if (!user) return <Loading />;
   const hostable = (myOrgs.data ?? []).filter((m) => MANAGER_ROLES.includes(m.role));
@@ -38,6 +40,7 @@ export default function EventsPage() {
                     <p className="text-xs text-slate-500">
                       Hosted by {e.hostOrganization?.name} · starts {formatDate(e.startsAt)}
                     </p>
+                    {e.location && <p className="text-xs text-slate-500">📍 {e.locationName ?? "Meeting point on the map"}</p>}
                   </Link>
                 </li>
               ))}
@@ -59,6 +62,8 @@ export default function EventsPage() {
                     description: form.description || undefined,
                     startsAt: new Date(form.startsAt).toISOString(),
                     endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : undefined,
+                    location: meetingPoint.location ?? undefined,
+                    locationName: meetingPoint.location && meetingPoint.name.trim() ? meetingPoint.name.trim() : undefined,
                     draft: form.draft,
                   });
                   router.push(`/events/${created.id}`);
@@ -87,6 +92,7 @@ export default function EventsPage() {
               <Field label="Ends (optional)">
                 <Input type="datetime-local" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
               </Field>
+              <MeetingPointField value={meetingPoint} onChange={setMeetingPoint} />
               <label className="flex items-start gap-2 text-sm text-slate-700">
                 <input type="checkbox" className="mt-0.5 accent-emerald-700" checked={form.draft} onChange={(e) => setForm({ ...form, draft: e.target.checked })} />
                 <span>

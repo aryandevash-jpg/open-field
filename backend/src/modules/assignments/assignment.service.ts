@@ -44,6 +44,20 @@ const expireOverdueClaims = (where: { reportId: string } | { id: string }, db: P
     data: { status: AssignmentStatus.EXPIRED, endedAt: new Date() },
   });
 
+// Team capacity: maxActiveAssignments (null = unlimited). The team row is
+// locked first, so concurrent claims for the same team serialize and cannot
+// both pass the count. "Active" means the assignment has no endedAt (the
+// schema ties active statuses to a null endedAt).
+const assertTeamCapacity = async (tx: Prisma.TransactionClient, teamId: string) => {
+  const [team] = await tx.$queryRaw<{ maxActiveAssignments: number | null }[]>`
+    SELECT "maxActiveAssignments" FROM "Team" WHERE "id" = ${teamId} FOR UPDATE
+  `;
+  if (!team) throw new Error("TEAM_NOT_AVAILABLE");
+  if (team.maxActiveAssignments === null) return;
+  const active = await tx.assignment.count({ where: { teamId, endedAt: null } });
+  if (active >= team.maxActiveAssignments) throw new Error("TEAM_CAPACITY_EXCEEDED");
+};
+
 // ------------------------------------
 // Claim
 // ------------------------------------
@@ -89,6 +103,7 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
       if (report.status !== ReportStatus.VERIFIED) throw new Error("REPORT_NOT_CLAIMABLE");
 
       await expireOverdueClaims({ reportId }, tx);
+      await assertTeamCapacity(tx, teamId);
       const assignment = await tx.assignment.create({
         data: {
           reportId,
@@ -124,19 +139,40 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
 // Working on an assignment
 // ------------------------------------
 
-// The organization's coordinators (owner/admin/coordinator) and members of the
-// assigned team may work on it. Users outside the organization get 404.
+// The organization's coordinators (owner/admin/coordinator), members of
+// the assigned team, and members of organizations with an ACCEPTED
+// collaboration on this assignment may work on it. Users outside the
+// organization get 404.
 const loadForWorker = async (userId: string, assignmentId: string) => {
   const assignment = await prisma.assignment.findUnique({ where: { id: assignmentId } });
-  const membership = assignment && (await getActiveMembership(userId, assignment.organizationId));
-  if (!assignment || !membership) throw new Error("ASSIGNMENT_NOT_FOUND");
-  if (coordinators.includes(membership.role)) return assignment;
+  if (!assignment) throw new Error("ASSIGNMENT_NOT_FOUND");
+  const membership = await getActiveMembership(userId, assignment.organizationId);
+  if (membership && coordinators.includes(membership.role)) return assignment;
 
-  const onTeam = await prisma.teamMembership.count({
-    where: { teamId: assignment.teamId, membershipId: membership.id },
-  });
-  if (onTeam === 0) throw new Error("FORBIDDEN");
-  return assignment;
+  if (membership) {
+    const onTeam = await prisma.teamMembership.count({
+      where: { teamId: assignment.teamId, membershipId: membership.id },
+    });
+    if (onTeam > 0) return assignment;
+  }
+
+  // Collaborators of an accepted collaboration on this assignment may work.
+  const collaborationOrgIds = (
+    await prisma.assignmentCollaboration.findMany({
+      where: { assignmentId, status: CollaborationStatus.ACCEPTED },
+      select: { organizationId: true },
+    })
+  ).map((collaboration) => collaboration.organizationId);
+  if (collaborationOrgIds.length > 0) {
+    const membership = await prisma.organizationMembership.findFirst({
+      where: { userId, organizationId: { in: collaborationOrgIds }, status: MembershipStatus.ACTIVE },
+    });
+    if (membership) return assignment;
+  }
+
+  // No relation at all.
+  if (!membership) throw new Error("ASSIGNMENT_NOT_FOUND");
+  throw new Error("FORBIDDEN");
 };
 
 // Explains why a guarded update matched no row.
@@ -261,6 +297,7 @@ export const transferAssignment = async (userId: string, assignmentId: string, n
       `;
       if (!report) throw new Error("REPORT_NOT_FOUND");
       if (!(await canOrganizationClaim(tx, newTeam.organizationId, report))) throw new Error("TEAM_NOT_ELIGIBLE");
+      await assertTeamCapacity(tx, newTeamId);
 
       const now = new Date();
       const { count } = await tx.assignment.updateMany({

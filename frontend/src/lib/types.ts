@@ -14,7 +14,26 @@ export type AssignmentStatus = "CLAIMED" | "IN_PROGRESS" | "COMPLETED" | "EXPIRE
 
 export type LatLng = { lat: number; lng: number };
 
-export type Me = { id: string; name: string; email: string; isPlatformAdmin: boolean; emailVerifiedAt: string | null; createdAt: string };
+export type Me = {
+  id: string;
+  name: string;
+  email: string;
+  isPlatformAdmin: boolean;
+  emailVerifiedAt: string | null;
+  emailNotifications: boolean;
+  createdAt: string;
+};
+
+export type Invitation = { id: string; email: string; role: Role; expiresAt: string; createdAt: string; invitedBy: { id: string; name: string } };
+
+export type InvitationPreview = {
+  organization: { id: string; name: string };
+  role: Role;
+  email: string;
+  invitedBy: string;
+  expiresAt: string;
+  accountExists: boolean;
+};
 
 export type Session = { id: string; userAgent: string | null; signedInAt: string; lastActiveAt: string; expiresAt: string; current: boolean };
 
@@ -121,12 +140,14 @@ export type Event = {
   status: "DRAFT" | "ACTIVE" | "COMPLETED" | "CANCELLED";
   hostOrganizationId: string;
   hostOrganization?: { id: string; name: string };
+  location: LatLng | null;
+  locationName: string | null;
 };
 
 export type Participation = {
   eventId: string;
   organizationId: string;
-  status: "PENDING" | "APPROVED" | "REJECTED" | "REMOVED";
+  status: "PENDING" | "APPROVED" | "REJECTED" | "REMOVED" | "WITHDRAWN";
   organization?: { id: string; name: string };
 };
 
@@ -166,5 +187,14 @@ export type Feed = {
   stats: { reported: number; inProgress: number; resolved: number };
   items: FeedItem[];
   organizations: { id: string; name: string }[];
-  events: { id: string; title: string; startsAt: string; endsAt: string | null; hostOrganization: { name: string } }[];
+  events: {
+    id: string;
+    title: string;
+    startsAt: string;
+    endsAt: string | null;
+    locationName: string | null;
+    distanceMeters: number;
+    location: LatLng;
+    hostOrganization: { name: string };
+  }[];
 };

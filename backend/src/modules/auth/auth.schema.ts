@@ -15,7 +15,13 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
-export const updateProfileSchema = z.object({ name: z.string().trim().min(2).max(100) });
+export const updateProfileSchema = z
+  .object({
+    name: z.string().trim().min(2).max(100).optional(),
+    // Email copies of report updates (in-app notifications are always on).
+    emailNotifications: z.boolean().optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, { message: "At least one field must be provided" });
 
 export const changePasswordSchema = z
   .object({ currentPassword: z.string().min(1), newPassword: password })

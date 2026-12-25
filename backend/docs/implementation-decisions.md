@@ -37,6 +37,87 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 
 ---
 
+## 16. MVP completion: distance matching, edit diff, team capacity, opportunity status, collaborator work, org-match emails
+
+**What it does**
+- **Distance-based matching.** `findOrganizationsServing` (the report matching query) now also matches when an active service area comes within a radius of the point (`ST_DWithin`), not only when it covers the point (`ST_Covers`). Default radius 5 km, overridable with a `radiusMeters` parameter.
+- **Per-field edit diff.** `ReportHistory` has a new nullable `details` jsonb column. `EDITED` rows (report edits by the submitter) store `{ "<field>": { from, to } }` for the fields that actually changed (title, description, category, location, added media). The previous `reason` is unchanged.
+- **Team capacity.** `Team.maxActiveAssignments` (null = unlimited). Claiming or transferring an assignment into a team that already has that many active (not ended) assignments fails with `TEAM_CAPACITY_EXCEEDED` (409).
+- **Opportunity status.** `ReportOpportunity` has a new `status` (`OPEN | VIEWED | DECLINED`). Listing an organization's opportunities (`GET /reports/opportunities?organizationId=`) returns only the still-OPEN rows and then marks them VIEWED. `POST /reports/opportunities/:reportId/:organizationId/decline` (a member of that organization) marks the offer DECLINED; the row is kept.
+- **Collaborator work permissions.** Members of an organization with an ACCEPTED collaboration on an assignment may now start and complete that assignment (they could already view and comment on it).
+- **Org-match report emails.** When an independent report is verified and matched to organizations, the matched organizations' managers (via `organizationUserIds`) get an email after commit, but only if their address is verified and they did not turn emails off in account settings.
+
+**Tests:** `tests/db/service-areas.test.ts` (distance matching), `tests/db/everyday.test.ts` (edit diff), `tests/db/assignments.test.ts` (team capacity, opportunity status, org-match email), `tests/db/collaboration.test.ts` (collaborator work).
+
+---
+
+## 15. MVP core: event places, leaving events, invitations, report emails (2026-12-17)
+
+**What it does**
+- **Event meeting points.** An event can have a point on the map and a place
+  name. Hosts set it when creating the event or later; the event page shows a
+  map and a directions link. The feed (signed-in and public) now lists
+  upcoming events *near the chosen point* instead of the first five anywhere.
+- **Leaving an event.** A participating organization's owners/admins can
+  withdraw a pending request or leave an approved participation
+  (`WITHDRAWN`). The host is notified; access to the event's reports ends at
+  once. Asking again reopens the request as PENDING.
+- **Email invitations.** Owners/admins invite by email, including people with
+  no account. The link opens `/invitations/accept`, which sends new people to
+  sign up (email prefilled, then back) and lets them accept.
+- **Report update emails.** The reporter and followers get an email for the
+  updates they act on or wait for: more information requested, verified,
+  rejected, duplicate, taken on, work completed, resolved, reopened. They can
+  turn them off in Account settings.
+
+Migration `20261216090000_add_mvp_core` (additive): `Event.location`
+(geography point, GiST index) and `Event.locationName` with a CHECK that a name
+needs a point; enum value `ParticipationStatus.WITHDRAWN`; table
+`OrganizationInvitation` (CHECKs: lower-case email, never OWNER, accepted xor
+revoked); `User.emailNotifications` (default true). Rollback notes in the file;
+the enum value cannot be dropped.
+
+| Method | Path | Who |
+|---|---|---|
+| POST / PATCH | `/events`, `/events/:id` | `location`, `locationName`; `location: null` clears both |
+| POST | `/events/:id/participations/:orgId/withdraw` | managers of the participating org |
+| GET | `/events/:id/my-participations` | signed in; your organizations' rows |
+| GET / POST | `/organizations/:id/invitations` | owners/admins |
+| DELETE | `/organizations/:id/invitations/:invitationId` | owners/admins; idempotent |
+| POST | `/invitations/preview` | public; `{ token }` |
+| POST | `/invitations/accept` | signed in; email must match |
+| PATCH | `/auth/me` | now also `emailNotifications` |
+
+**Decisions**
+- **Location stays in PostGIS, like reports.** Prisma can't map geography, so
+  `event.service.ts` reads it with one raw query per list and merges it in
+  (`withLocations`), and writes it with a status-guarded raw UPDATE. The point
+  is written before the name, so the CHECK holds at every step.
+- **Events without a point never appear as "nearby".** Old events keep
+  working; hosts can add a point from the event page.
+- **Withdraw is its own status**, not REMOVED, so the history shows who ended
+  the participation. It reuses the same guarded update as removal.
+- **Invitations store only a SHA-256 hash** of the token (like account tokens).
+  Inviting the same address again revokes the earlier link. Accepting requires
+  the signed-in user's email to match, so a forwarded link is useless to
+  others; following it proves the address, so the user is marked verified.
+  `accountExists` in the preview is only visible to whoever holds the link.
+- **The web app invites instead of adding directly.** `POST .../members` still
+  works for API clients, but the UI always sends an invite, so people agree
+  to join.
+- **Emails go out after commit.** `afterCommit()` in `lib/realtime.ts` (the
+  queue behind live updates) now takes any callback, so a rolled-back change
+  never sends mail. Recipients: verified addresses with `emailNotifications`
+  on. Comments, "under review" and corrections stay in-app only, to keep
+  email rare.
+- The demo seed adds one upcoming event with a meeting point.
+
+**Upgrade later (ask first):** HTML email templates and a real provider;
+a digest instead of one email per update; email to organizations about new
+reports in their area; showing nearby events on the landing page map; event
+boundaries (areas, not just a point); resending an invitation without
+replacing it.
+
 ## 14. Public landing page (2026-12-09)
 
 **What it does:** `/` is now a public landing page (hero, the three core

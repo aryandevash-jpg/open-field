@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "leaflet/dist/leaflet.css";
 import "./globals.css";
 import { AppShell } from "@/components/AppShell";
+import { Toasts } from "@/components/Toasts";
 import { AuthProvider } from "@/lib/auth";
 import { RealtimeProvider } from "@/lib/realtime";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
@@ -30,6 +31,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body className="min-h-screen font-sans text-slate-900 antialiased">
         <AuthProvider>
           <RealtimeProvider>
+            <Toasts />
             <AppShell>{children}</AppShell>
           </RealtimeProvider>
         </AuthProvider>

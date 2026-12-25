@@ -68,11 +68,11 @@ const rethrowEmailTaken = (error: unknown): never => {
 export const getMe = (userId: string) =>
   prisma.user.findUniqueOrThrow({
     where: { id: userId },
-    select: { id: true, name: true, email: true, isPlatformAdmin: true, emailVerifiedAt: true, createdAt: true },
+    select: { id: true, name: true, email: true, isPlatformAdmin: true, emailVerifiedAt: true, emailNotifications: true, createdAt: true },
   });
 
-export const updateProfile = async (userId: string, data: { name: string }) => {
-  await prisma.user.update({ where: { id: userId }, data: { name: data.name } });
+export const updateProfile = async (userId: string, data: { name?: string; emailNotifications?: boolean }) => {
+  await prisma.user.update({ where: { id: userId }, data });
   return getMe(userId);
 };
 

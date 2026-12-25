@@ -24,6 +24,7 @@ import {
 } from "../modules/collaborations/collaboration.controller.js";
 import { createEventSchema, listEventsSchema, participationRequestSchema, updateEventSchema } from "../modules/events/event.schema.js";
 import { feedQuerySchema } from "../modules/feed/feed.routes.js";
+import { createInvitationSchema, invitationTokenSchema } from "../modules/invitations/invitation.schema.js";
 import { listSchema as listNotificationsSchema } from "../modules/notifications/notification.controller.js";
 import {
   addMemberSchema,
@@ -83,8 +84,8 @@ export const operations: Operation[] = [
   // Auth
   { method: "post", path: `${R}/auth/register`, tag: "Auth", summary: "Create an account", description: "Sends a verification email.", access: "public", body: registerSchema, status: 201, returns: "The new user (no password hash)." },
   { method: "post", path: `${R}/auth/login`, tag: "Auth", summary: "Sign in", description: "Sets the httpOnly session cookies `of_at` (15 min) and `of_rt` (30 days, path /api/v1/auth). Also returns a bearer `token` for API clients.", access: "public", body: loginSchema, returns: "`{ user, token }`." },
-  { method: "get", path: `${R}/auth/me`, tag: "Account", summary: "The signed-in user", access: "user", returns: "`{ id, name, email, isPlatformAdmin, emailVerifiedAt, createdAt }`." },
-  { method: "patch", path: `${R}/auth/me`, tag: "Account", summary: "Edit your profile", access: "user", body: updateProfileSchema },
+  { method: "get", path: `${R}/auth/me`, tag: "Account", summary: "The signed-in user", access: "user", returns: "`{ id, name, email, isPlatformAdmin, emailVerifiedAt, emailNotifications, createdAt }`." },
+  { method: "patch", path: `${R}/auth/me`, tag: "Account", summary: "Edit your profile", description: "Name and/or `emailNotifications` (email copies of report updates).", access: "user", body: updateProfileSchema },
   { method: "post", path: `${R}/auth/me/password`, tag: "Account", summary: "Change your password", description: "Needs the current password. Every other device is signed out and all older tokens stop working; this device gets fresh cookies and a new bearer `token`.", access: "user", body: changePasswordSchema, returns: "`{ token }`." },
   { method: "post", path: `${R}/auth/me/email`, tag: "Account", summary: "Change your email", description: "Needs the current password. A confirmation link goes to the new address; the change happens when it is opened.", access: "user", body: changeEmailSchema, status: 202 },
   { method: "post", path: `${R}/auth/me/verification-email`, tag: "Account", summary: "Resend the verification email", access: "user", status: 202 },
@@ -109,6 +110,11 @@ export const operations: Operation[] = [
   { method: "post", path: `${R}/organizations/:organizationId/members`, tag: "Members & teams", summary: "Add a member", description: "Owners and admins. Identify the person by `userId` or `email`. Re-adding a removed member reactivates them.", access: "user", body: addMemberSchema, status: 201 },
   { method: "patch", path: `${R}/organizations/:organizationId/members/:userId`, tag: "Members & teams", summary: "Change a member's role", description: "Owners and admins; only owners grant or remove OWNER. The last owner cannot be demoted (`LAST_OWNER`).", access: "user", body: updateMemberSchema },
   { method: "delete", path: `${R}/organizations/:organizationId/members/:userId`, tag: "Members & teams", summary: "Remove a member, or leave", description: "Managers remove others; anyone may remove themselves. Their team memberships are removed too. The last owner cannot leave.", access: "user", status: 204 },
+  { method: "get", path: `${R}/organizations/:organizationId/invitations`, tag: "Members & teams", summary: "Open email invitations", description: "Owners and admins. Not yet accepted, revoked or expired.", access: "user" },
+  { method: "post", path: `${R}/organizations/:organizationId/invitations`, tag: "Members & teams", summary: "Invite by email", description: "Owners and admins. Works for people without an account. Emails a link valid for 7 days; inviting the same address again replaces the previous link.", access: "user", body: createInvitationSchema, status: 201 },
+  { method: "delete", path: `${R}/organizations/:organizationId/invitations/:invitationId`, tag: "Members & teams", summary: "Revoke an invitation", description: "Owners and admins. Idempotent.", access: "user", status: 204 },
+  { method: "post", path: `${R}/invitations/preview`, tag: "Members & teams", summary: "Look at an invitation", description: "For the link holder: organization, role, invited email, inviter and whether that email already has an account.", access: "public", body: invitationTokenSchema },
+  { method: "post", path: `${R}/invitations/accept`, tag: "Members & teams", summary: "Accept an invitation", description: "The signed-in user's email must match the invitation (`INVITATION_EMAIL_MISMATCH`). Adds or reactivates the membership and marks the email verified.", access: "user", body: invitationTokenSchema },
   { method: "post", path: `${R}/organizations/:organizationId/teams`, tag: "Members & teams", summary: "Create a team", description: "Owners and admins.", access: "user", body: createTeamSchema, status: 201 },
   { method: "patch", path: `${R}/organizations/:organizationId/teams/:teamId`, tag: "Members & teams", summary: "Rename or (de)activate a team", description: "Owners and admins. A team with active assignments cannot be deactivated.", access: "user", body: updateTeamSchema },
   { method: "post", path: `${R}/organizations/:organizationId/teams/:teamId/members`, tag: "Members & teams", summary: "Add a member to a team", description: "Owners and admins. `membershipId` is the organization membership id.", access: "user", body: addTeamMemberSchema, status: 201 },
@@ -129,9 +135,9 @@ export const operations: Operation[] = [
 
   // Events
   { method: "get", path: `${R}/events`, tag: "Events", summary: "List events", description: "Without a filter: active events. With `organizationId`: all of that organization's events, drafts included (members only).", access: "user", query: listEventsSchema },
-  { method: "post", path: `${R}/events`, tag: "Events", summary: "Create an event", description: "Owners and admins of the host organization. `draft: true` keeps it private until published.", access: "user", body: createEventSchema, status: 201 },
+  { method: "post", path: `${R}/events`, tag: "Events", summary: "Create an event", description: "Owners and admins of the host organization. `draft: true` keeps it private until published. Optional meeting point: `location` and `locationName`.", access: "user", body: createEventSchema, status: 201 },
   { method: "get", path: `${R}/events/:eventId`, tag: "Events", summary: "Get an event", description: "Drafts are visible only to host members.", access: "user" },
-  { method: "patch", path: `${R}/events/:eventId`, tag: "Events", summary: "Edit event details", description: "Host owners and admins, while DRAFT or ACTIVE.", access: "user", body: updateEventSchema },
+  { method: "patch", path: `${R}/events/:eventId`, tag: "Events", summary: "Edit event details", description: "Host owners and admins, while DRAFT or ACTIVE. `location: null` removes the meeting point and its name.", access: "user", body: updateEventSchema },
   { method: "post", path: `${R}/events/:eventId/publish`, tag: "Events", summary: "Publish a draft", description: "DRAFT → ACTIVE.", access: "user" },
   { method: "post", path: `${R}/events/:eventId/complete`, tag: "Events", summary: "Complete an event", description: "ACTIVE → COMPLETED.", access: "user" },
   { method: "post", path: `${R}/events/:eventId/cancel`, tag: "Events", summary: "Cancel an event", description: "DRAFT or ACTIVE → CANCELLED. Participants are notified.", access: "user" },
@@ -140,13 +146,16 @@ export const operations: Operation[] = [
   { method: "post", path: `${R}/events/:eventId/participations/:organizationId/approve`, tag: "Events", summary: "Approve a participation request", access: "user" },
   { method: "post", path: `${R}/events/:eventId/participations/:organizationId/reject`, tag: "Events", summary: "Reject a participation request", access: "user" },
   { method: "post", path: `${R}/events/:eventId/participations/:organizationId/remove`, tag: "Events", summary: "Remove a participant", description: "PENDING or APPROVED → REMOVED; access to the event's reports stops at once.", access: "user" },
+  { method: "post", path: `${R}/events/:eventId/participations/:organizationId/withdraw`, tag: "Events", summary: "Leave an event", description: "Owners and admins of the participating organization. PENDING or APPROVED → WITHDRAWN; access to the event's reports stops at once. Asking again reopens it as PENDING.", access: "user" },
+  { method: "get", path: `${R}/events/:eventId/my-participations`, tag: "Events", summary: "Your organizations' participation", description: "Participation rows of organizations the user belongs to, any status.", access: "user" },
   { method: "get", path: `${R}/events/:eventId/reports`, tag: "Events", summary: "The event's reports", description: "Host members and approved participants.", access: "user" },
 
   // Reports
   { method: "post", path: `${R}/reports`, tag: "Reports", summary: "Submit a report", description: "`media` items are `{ url }` (external link) or `{ key }` (from POST /uploads).", access: "user", body: createReportSchema, status: 201 },
   { method: "get", path: `${R}/reports`, tag: "Reports", summary: "List reports", description: "Your own reports; platform admins see all. Newest first, cursor-paginated.", access: "user", query: listReportsSchema, returns: "`{ items, nextCursor }`." },
   { method: "get", path: `${R}/reports/nearby`, tag: "Reports", summary: "Nearby open reports (duplicate suggestions)", description: "Same category, within 150 m, last 30 days. Summaries only.", access: "user", query: nearbyReportsSchema },
-  { method: "get", path: `${R}/reports/opportunities`, tag: "Assignments", summary: "Reports an organization can claim", description: "Coordinators of the organization.", access: "user", query: opportunitiesQuerySchema },
+  { method: "get", path: `${R}/reports/opportunities`, tag: "Assignments", summary: "Reports an organization can claim", description: "Coordinators of the organization. Fetching the list marks the open ones VIEWED; only still-OPEN ones are returned.", access: "user", query: opportunitiesQuerySchema },
+  { method: "post", path: `${R}/reports/opportunities/:reportId/:organizationId/decline`, tag: "Assignments", summary: "Decline an opportunity", description: "A member of the organization. The row is kept but drops out of the open list.", access: "user" },
   { method: "get", path: `${R}/reports/:reportId`, tag: "Reports", summary: "Get a report", description: "Visible to the submitter, involved organizations, event viewers and admins; otherwise `REPORT_NOT_FOUND`. Uploaded photos come back as short-lived signed URLs.", access: "user", returns: "The report with `media` and `isSubscribed`." },
   { method: "patch", path: `${R}/reports/:reportId`, tag: "Reports", summary: "Edit your report", description: "Submitter only, while SUBMITTED. Send the `version` you loaded as `expectedVersion`; a stale one gives `REPORT_VERSION_CONFLICT`.", access: "user", body: editReportSchema },
   { method: "get", path: `${R}/reports/:reportId/history`, tag: "Reports", summary: "Report history", access: "user" },

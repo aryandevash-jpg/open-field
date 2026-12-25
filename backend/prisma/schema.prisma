@@ -20,6 +20,8 @@ model User {
   // Every access token carries this number; bumping it (password change or
   // reset, "sign out everywhere") invalidates all tokens issued before.
   tokenVersion            Int                       @default(0)
+  // Email copies of important report updates (verified, claimed, fixed…).
+  emailNotifications      Boolean                   @default(true)
   createdAt               DateTime                  @default(now())
   updatedAt               DateTime                  @updatedAt
   memberships             OrganizationMembership[]
@@ -36,6 +38,8 @@ model User {
   respondedCollaborations AssignmentCollaboration[] @relation("CollaborationRespondedBy")
   comments                ReportComment[]           @relation("CommentAuthor")
   notifications           Notification[]
+  sentInvitations         OrganizationInvitation[]  @relation("InvitationInvitedBy")
+  acceptedInvitations     OrganizationInvitation[]  @relation("InvitationAcceptedBy")
 }
 
 model Organization {
@@ -54,6 +58,7 @@ model Organization {
   reportOpportunities    ReportOpportunity[]
   assignments            Assignment[]
   collaborations         AssignmentCollaboration[]
+  invitations            OrganizationInvitation[]
 
   @@index([isActive])
 }
@@ -80,6 +85,8 @@ model Team {
   organizationId           String
   name                     String
   isActive                 Boolean                       @default(true)
+  // Maximum number of active (not ended) assignments; null = unlimited.
+  maxActiveAssignments     Int?
   createdByUserId          String
   createdAt                DateTime                      @default(now())
   updatedAt                DateTime                      @updatedAt
@@ -168,16 +175,20 @@ model OrganizationServiceArea {
 // participating organizations (design doc §5.1, §6.8).
 // ------------------------------------
 model Event {
-  id                 String      @id @default(uuid())
+  id                 String                                 @id @default(uuid())
   hostOrganizationId String
   title              String
   description        String?
-  startsAt           DateTime    @db.Timestamptz(3)
-  endsAt             DateTime?   @db.Timestamptz(3)
-  status             EventStatus @default(ACTIVE)
+  startsAt           DateTime                               @db.Timestamptz(3)
+  endsAt             DateTime?                              @db.Timestamptz(3)
+  status             EventStatus                            @default(ACTIVE)
+  // Optional meeting point. PostGIS point, read and written with raw SQL in
+  // event.service.ts (Prisma cannot map geography columns).
+  location           Unsupported("geography(Point, 4326)")?
+  locationName       String?
   createdByUserId    String
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  createdAt          DateTime                               @default(now())
+  updatedAt          DateTime                               @updatedAt
 
   hostOrganization Organization         @relation("EventHost", fields: [hostOrganizationId], references: [id], onDelete: Restrict)
   createdBy        User                 @relation("EventCreatedBy", fields: [createdByUserId], references: [id], onDelete: Restrict)
@@ -186,6 +197,7 @@ model Event {
 
   @@index([hostOrganizationId, status])
   @@index([status, startsAt])
+  @@index([location], type: Gist)
 }
 
 // An organization's request to take part in an event. The host is never a
@@ -274,6 +286,8 @@ model ReportHistory {
   fromStatus  ReportStatus?
   toStatus    ReportStatus?
   reason      String?
+  // Per-field diff for EDITED rows: { "<field>": { from, to }, ... }.
+  details     Json?
   createdAt   DateTime      @default(now())
 
   report Report @relation(fields: [reportId], references: [id], onDelete: Restrict)
@@ -293,6 +307,7 @@ model ReportOpportunity {
   reportId       String
   organizationId String
   createdAt      DateTime @default(now())
+  status         OpportunityStatus @default(OPEN)
 
   report       Report       @relation(fields: [reportId], references: [id], onDelete: Restrict)
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
@@ -434,6 +449,14 @@ enum ParticipationStatus {
   APPROVED
   REJECTED
   REMOVED
+  // The participating organization left on its own.
+  WITHDRAWN
+}
+
+enum OpportunityStatus {
+  OPEN
+  VIEWED
+  DECLINED
 }
 
 enum ReportStatus {
@@ -551,4 +574,27 @@ model AccountToken {
   user User @relation(fields: [userId], references: [id], onDelete: Restrict)
 
   @@index([userId, purpose])
+}
+
+// An emailed invitation to join an organization. Only the SHA-256 hash of the
+// link token is stored. Accepting needs a signed-in user whose email matches.
+model OrganizationInvitation {
+  id               String           @id @default(uuid())
+  organizationId   String
+  // Stored lower-case.
+  email            String
+  role             OrganizationRole @default(MEMBER)
+  tokenHash        String           @unique
+  invitedByUserId  String
+  expiresAt        DateTime         @db.Timestamptz(3)
+  acceptedAt       DateTime?        @db.Timestamptz(3)
+  acceptedByUserId String?
+  revokedAt        DateTime?        @db.Timestamptz(3)
+  createdAt        DateTime         @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  invitedBy    User         @relation("InvitationInvitedBy", fields: [invitedByUserId], references: [id], onDelete: Restrict)
+  acceptedBy   User?        @relation("InvitationAcceptedBy", fields: [acceptedByUserId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email])
 }

@@ -72,7 +72,8 @@ export const ModelName = {
   Notification: 'Notification',
   ReportSubscription: 'ReportSubscription',
   RefreshToken: 'RefreshToken',
-  AccountToken: 'AccountToken'
+  AccountToken: 'AccountToken',
+  OrganizationInvitation: 'OrganizationInvitation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -99,6 +100,7 @@ export const UserScalarFieldEnum = {
   isPlatformAdmin: 'isPlatformAdmin',
   emailVerifiedAt: 'emailVerifiedAt',
   tokenVersion: 'tokenVersion',
+  emailNotifications: 'emailNotifications',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -136,6 +138,7 @@ export const TeamScalarFieldEnum = {
   organizationId: 'organizationId',
   name: 'name',
   isActive: 'isActive',
+  maxActiveAssignments: 'maxActiveAssignments',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -201,6 +204,7 @@ export const EventScalarFieldEnum = {
   startsAt: 'startsAt',
   endsAt: 'endsAt',
   status: 'status',
+  locationName: 'locationName',
   createdByUserId: 'createdByUserId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -259,6 +263,7 @@ export const ReportHistoryScalarFieldEnum = {
   fromStatus: 'fromStatus',
   toStatus: 'toStatus',
   reason: 'reason',
+  details: 'details',
   createdAt: 'createdAt'
 } as const
 
@@ -268,7 +273,8 @@ export type ReportHistoryScalarFieldEnum = (typeof ReportHistoryScalarFieldEnum)
 export const ReportOpportunityScalarFieldEnum = {
   reportId: 'reportId',
   organizationId: 'organizationId',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  status: 'status'
 } as const
 
 export type ReportOpportunityScalarFieldEnum = (typeof ReportOpportunityScalarFieldEnum)[keyof typeof ReportOpportunityScalarFieldEnum]
@@ -383,12 +389,37 @@ export const AccountTokenScalarFieldEnum = {
 export type AccountTokenScalarFieldEnum = (typeof AccountTokenScalarFieldEnum)[keyof typeof AccountTokenScalarFieldEnum]
 
 
+export const OrganizationInvitationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  email: 'email',
+  role: 'role',
+  tokenHash: 'tokenHash',
+  invitedByUserId: 'invitedByUserId',
+  expiresAt: 'expiresAt',
+  acceptedAt: 'acceptedAt',
+  acceptedByUserId: 'acceptedByUserId',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type OrganizationInvitationScalarFieldEnum = (typeof OrganizationInvitationScalarFieldEnum)[keyof typeof OrganizationInvitationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -405,4 +436,13 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 

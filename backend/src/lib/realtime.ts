@@ -26,17 +26,21 @@ type RealtimeEvent = { room: string; name: "notification" | "report:changed"; pa
 let io: Server | undefined;
 let redisClients: { quit: () => Promise<unknown> }[] = [];
 
-const pending = new AsyncLocalStorage<RealtimeEvent[]>();
+// Work to run once the surrounding `transaction` commits: socket emits and
+// emails. Outside a transaction it runs right away.
+const pending = new AsyncLocalStorage<(() => void)[]>();
 
 const emit = (event: RealtimeEvent) => {
   io?.to(event.room).emit(event.name, event.payload);
 };
 
-const queue = (event: RealtimeEvent) => {
+export const afterCommit = (fn: () => void) => {
   const store = pending.getStore();
-  if (store) store.push(event);
-  else emit(event);
+  if (store) store.push(fn);
+  else fn();
 };
+
+const queue = (event: RealtimeEvent) => afterCommit(() => emit(event));
 
 export const pushNotification = (userId: string, notification: { type: string; title: string; reportId?: string }) =>
   queue({
@@ -48,12 +52,12 @@ export const pushNotification = (userId: string, notification: { type: string; t
 export const pushReportChanged = (reportId: string) =>
   queue({ room: `report:${reportId}`, name: "report:changed", payload: { reportId } });
 
-// Drop-in for prisma.$transaction(fn) that delivers queued events after commit
-// and discards them on rollback.
+// Drop-in for prisma.$transaction(fn) that runs queued work (emits, emails)
+// after commit and discards it on rollback.
 export const transaction = async <T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> => {
-  const events: RealtimeEvent[] = [];
-  const result = await pending.run(events, () => prisma.$transaction(fn));
-  events.forEach(emit);
+  const queued: (() => void)[] = [];
+  const result = await pending.run(queued, () => prisma.$transaction(fn));
+  queued.forEach((run) => run());
   return result;
 };
 

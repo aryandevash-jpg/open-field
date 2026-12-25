@@ -357,11 +357,15 @@ export const removeServiceArea = (organizationId: string, areaId: string) =>
     data: { isActive: false },
   });
 
+// Default radius for distance-based matching: an active service area also
+// matches when the point is within this distance of the area (metres).
+const MATCH_RADIUS_METERS = 5_000;
+
 // Used by report matching: ids of active organizations that have an active
 // capability for `categoryId` OR any of its ancestors (a capability for
-// "Environment" covers a "Waste" report), and an active service area covering
-// the point. ST_Covers on geography uses the GiST index and counts points on
-// the boundary as inside.
+// "Environment" covers a "Waste" report), and an active service area that
+// either covers the point (ST_Covers counts boundary points as inside) or
+// comes within `radiusMeters` of it (ST_DWithin, distance in metres).
 //
 // The ancestor walk is safe: the hierarchy triggers guarantee no cycles, and
 // "active => active parent" means every ancestor of an active category is
@@ -370,7 +374,8 @@ export const removeServiceArea = (organizationId: string, areaId: string) =>
 export const findOrganizationsServing = async (
   point: { lat: number; lng: number },
   categoryId: string,
-  db: Prisma.TransactionClient = prisma
+  db: Prisma.TransactionClient = prisma,
+  radiusMeters: number = MATCH_RADIUS_METERS
 ): Promise<string[]> => {
   const rows = await db.$queryRaw<{ id: string }[]>`
     WITH RECURSIVE lineage AS (
@@ -392,9 +397,16 @@ export const findOrganizationsServing = async (
         FROM "OrganizationServiceArea" sa
         WHERE sa."organizationId" = o."id"
           AND sa."isActive"
-          AND ST_Covers(
-            sa."area",
-            ST_SetSRID(ST_MakePoint(${point.lng}::double precision, ${point.lat}::double precision), 4326)::geography
+          AND (
+            ST_Covers(
+              sa."area",
+              ST_SetSRID(ST_MakePoint(${point.lng}::double precision, ${point.lat}::double precision), 4326)::geography
+            )
+            OR ST_DWithin(
+              sa."area",
+              ST_SetSRID(ST_MakePoint(${point.lng}::double precision, ${point.lat}::double precision), 4326)::geography,
+              ${radiusMeters}
+            )
           )
       )
     ORDER BY o."id"

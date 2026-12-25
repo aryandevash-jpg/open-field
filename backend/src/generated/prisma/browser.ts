@@ -127,3 +127,8 @@ export type RefreshToken = Prisma.RefreshTokenModel
  * 
  */
 export type AccountToken = Prisma.AccountTokenModel
+/**
+ * Model OrganizationInvitation
+ * 
+ */
+export type OrganizationInvitation = Prisma.OrganizationInvitationModel

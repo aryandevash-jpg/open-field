@@ -4,6 +4,7 @@ import { claimReport, getOpportunities, listReportAssignments } from "../assignm
 import {
   addComment,
   correctReport,
+  declineOpportunity,
   editReport,
   subscribe,
   unsubscribe,
@@ -29,6 +30,7 @@ router.post("/", requireAuth, createReport);
 router.get("/", requireAuth, listReports);
 // Before "/:reportId" so "opportunities" is not read as an id.
 router.get("/opportunities", requireAuth, getOpportunities);
+router.post("/opportunities/:reportId/:organizationId/decline", requireAuth, declineOpportunity);
 router.get("/nearby", requireAuth, getNearbyReports);
 router.get("/:reportId", requireAuth, getReport);
 // The submitter edits while the report awaits review (optimistic concurrency).

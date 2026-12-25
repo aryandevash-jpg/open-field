@@ -66,6 +66,14 @@ export const removeParticipant = async (req: AuthenticatedRequest, res: Response
   res.status(200).json({ success: true, data: participation });
 };
 
+// The participating organization leaves (its own managers only).
+export const withdrawParticipation = async (req: AuthenticatedRequest, res: Response) => {
+  const { eventId, organizationId } = participationParamsSchema.parse(req.params);
+  await requireOrganizationManager(req.auth!.userId, organizationId);
+  const participation = await eventService.withdrawParticipation(eventId, organizationId, req.auth!.userId);
+  res.status(200).json({ success: true, data: participation });
+};
+
 export const completeEvent = async (req: AuthenticatedRequest, res: Response) => {
   const { eventId } = eventParamsSchema.parse(req.params);
   await requireOrganizationManager(req.auth!.userId, await eventService.getEventHostId(eventId));
@@ -84,6 +92,11 @@ export const listParticipations = async (req: AuthenticatedRequest, res: Respons
   const { eventId } = eventParamsSchema.parse(req.params);
   await requireOrganizationMember(req.auth!.userId, await eventService.getEventHostId(eventId));
   res.status(200).json({ success: true, data: await eventService.listParticipations(eventId) });
+};
+
+export const listMyParticipations = async (req: AuthenticatedRequest, res: Response) => {
+  const { eventId } = eventParamsSchema.parse(req.params);
+  res.status(200).json({ success: true, data: await eventService.listMyParticipations(req.auth!.userId, eventId) });
 };
 
 const review = (decision: "APPROVED" | "REJECTED") => async (req: AuthenticatedRequest, res: Response) => {

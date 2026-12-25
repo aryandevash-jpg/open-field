@@ -1,6 +1,6 @@
-import { CollaborationStatus, EventStatus, MembershipStatus, Prisma, ReportStatus } from "../../generated/prisma/client.js";
+import { CollaborationStatus, MembershipStatus, Prisma, ReportStatus } from "../../generated/prisma/client.js";
 import { prisma } from "../../lib/prisma.js";
-import { canViewEventReports } from "../events/event.service.js";
+import { canViewEventReports, listNearbyEvents } from "../events/event.service.js";
 
 // Home feed: what is happening around a point. Items are summaries (title,
 // category, status, distance, latest activity, who is working on it), the
@@ -112,12 +112,8 @@ export const getFeed = async (userId: string | null, query: { lat: number; lng: 
       ORDER BY o."name"
       LIMIT 10
     `,
-    prisma.event.findMany({
-      where: { status: EventStatus.ACTIVE },
-      orderBy: { startsAt: "asc" },
-      take: 5,
-      select: { id: true, title: true, startsAt: true, endsAt: true, hostOrganization: { select: { name: true } } },
-    }),
+    // Upcoming events whose meeting point is inside the radius.
+    listNearbyEvents(query),
   ]);
 
   const visible = userId ? await viewableIds(userId, rows) : new Set<string>();

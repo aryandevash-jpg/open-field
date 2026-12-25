@@ -5,11 +5,13 @@
 
 import "dotenv/config";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { after, before, describe, test } from "node:test";
 import { OrganizationRole } from "../../src/generated/prisma/client.js";
 import { prisma } from "../../src/lib/prisma.js";
 import { createOrganization } from "../../src/modules/organizations/organization.service.js";
 import { cleanupRun } from "../helpers/cleanup.js";
+import { setMailOverride, type Mail } from "../../src/lib/mailer.js";
 import { assertError, createUser, dataOf, request, startServer, type TestUser } from "../helpers/http.js";
 
 const RUN = `test-assign-${Date.now()}`;
@@ -140,10 +142,68 @@ describe("distribution", () => {
     assertError(await api("GET", `/reports/${reportId}`, ownerC.token), 404, "REPORT_NOT_FOUND");
   });
 
+  test("opportunities are listed once (OPEN -> VIEWED) and can be declined", async () => {
+    const report1 = await verifiedReport();
+    const report2 = await verifiedReport();
+
+    // plainMemberA is a member of org A, so they may decline org A's offer.
+    const declined = dataOf<{ status: string }>(
+      await api("POST", `/reports/opportunities/${report1}/${org.A}/decline`, plainMemberA.token)
+    );
+    assert.equal(declined.status, "DECLINED");
+
+    // The open list shows only report2 (report1 is declined).
+    const first = dataOf<{ id: string }[]>(await api("GET", `/reports/opportunities?organizationId=${org.A}`, plainMemberA.token));
+    assert.deepEqual(first.map((r) => r.id), [report2]);
+
+    // A second list is empty: the open rows moved to VIEWED.
+    const second = dataOf<{ id: string }[]>(await api("GET", `/reports/opportunities?organizationId=${org.A}`, plainMemberA.token));
+    assert.deepEqual(second, []);
+
+    // The declined row is kept with status DECLINED; the listed one is VIEWED.
+    const rows = await prisma.reportOpportunity.findMany({ where: { organizationId: org.A } });
+    const byReport = new Map(rows.map((r) => [r.reportId, r.status]));
+    assert.equal(byReport.get(report1), "DECLINED");
+    assert.equal(byReport.get(report2), "VIEWED");
+
+    // Declining a non-existent opportunity fails.
+    assertError(await api("POST", `/reports/opportunities/${crypto.randomUUID()}/${org.A}/decline`, plainMemberA.token), 404, "OPPORTUNITY_NOT_FOUND");
+  });
+
   test("a report outside every service area is offered to nobody", async () => {
     const report = await submit(MUMBAI);
     await verify(report.id);
     assert.equal(await prisma.reportOpportunity.count({ where: { reportId: report.id } }), 0);
+  });
+
+  test("a verified report emails the matched organizations' managers", async () => {
+    // Make the managers of the matched organizations verified addresses.
+    const managerRows = await prisma.organizationMembership.findMany({
+      where: { organizationId: { in: [org.A, org.B] }, status: "ACTIVE", role: { in: [OrganizationRole.OWNER, OrganizationRole.ADMIN, OrganizationRole.COORDINATOR] } },
+      select: { userId: true },
+    });
+    await prisma.user.updateMany({
+      where: { id: { in: managerRows.map((row) => row.userId) } },
+      data: { emailVerifiedAt: new Date() },
+    });
+
+    const outbox: Mail[] = [];
+    setMailOverride(async (mail) => {
+      outbox.push(mail);
+    });
+    try {
+      await verifiedReport();
+      const deadline = Date.now() + 3000;
+      let found = false;
+      while (Date.now() < deadline && !found) {
+        found = outbox.some((mail) => mail.to === ownerA.email);
+        if (!found) await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+      assert.ok(found, "expected an email to the matched organization manager");
+      assert.ok(outbox.some((mail) => mail.subject.startsWith("A new report near your area:")));
+    } finally {
+      setMailOverride(undefined);
+    }
   });
 });
 
@@ -225,6 +285,22 @@ describe("claim rules", () => {
     const results = await Promise.all([claim(reportId, team.A, ownerA.token), claim(reportId, team.B, ownerB.token)]);
     assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
     assert.equal(await prisma.assignment.count({ where: { reportId, endedAt: null } }), 1);
+  });
+
+  test("a team with maxActiveAssignments can only have that many active assignments", async () => {
+    await prisma.team.update({ where: { id: team.A }, data: { maxActiveAssignments: 1 } });
+    const report1 = await verifiedReport();
+    const report2 = await verifiedReport();
+
+    // team A can take one assignment only.
+    assert.equal((await claim(report1, team.A, ownerA.token)).status, 201);
+    assertError(await claim(report2, team.A, ownerA.token), 409, "TEAM_CAPACITY_EXCEEDED");
+
+    // team B has no limit, so it can take the second report.
+    assert.equal((await claim(report2, team.B, ownerB.token)).status, 201);
+
+    // Reset for the tests that follow.
+    await prisma.team.update({ where: { id: team.A }, data: { maxActiveAssignments: null } });
   });
 
   test("the database allows only one active assignment per report", async () => {

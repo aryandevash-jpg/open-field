@@ -14,6 +14,7 @@ export const cleanupRun = async (tag: string) => {
   await prisma.refreshToken.updateMany({ where: { user: users }, data: { replacedById: null } });
   await prisma.refreshToken.deleteMany({ where: { user: users } });
   await prisma.accountToken.deleteMany({ where: { user: users } });
+  await prisma.organizationInvitation.deleteMany({ where: { OR: [{ organization: organizations }, { invitedBy: users }, { email: { startsWith: tag } }] } });
   await prisma.reportComment.deleteMany({ where: { report: reports } });
   await prisma.assignmentCollaborationTeam.deleteMany({ where: { collaboration: { assignment: { report: reports } } } });
   await prisma.assignmentCollaboration.deleteMany({ where: { assignment: { report: reports } } });

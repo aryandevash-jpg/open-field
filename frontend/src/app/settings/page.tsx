@@ -62,6 +62,7 @@ function ProfileCard({ user }: { user: Me }) {
 }
 
 function EmailCard({ user }: { user: Me }) {
+  const { reload } = useAuth();
   const { busy, error, run } = useAction();
   const [newEmail, setNewEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -87,6 +88,27 @@ function EmailCard({ user }: { user: Me }) {
           Resend confirmation email
         </Button>
       )}
+      <label className="mt-4 flex items-start gap-2 border-t border-slate-100 pt-4 text-sm text-slate-700">
+        <input
+          type="checkbox"
+          className="mt-0.5 accent-emerald-700"
+          checked={user.emailNotifications}
+          disabled={busy}
+          onChange={(event) => {
+            const emailNotifications = event.target.checked;
+            void run(async () => {
+              await api("PATCH", "/auth/me", { emailNotifications });
+              await reload();
+            });
+          }}
+        />
+        <span>
+          Email me when reports I made or follow are verified, taken on or fixed
+          <span className="block text-xs text-slate-500">
+            {user.emailVerifiedAt ? "In-app notifications stay on either way." : "Emails start once you confirm your address."}
+          </span>
+        </span>
+      </label>
       <form
         className="mt-4 space-y-3 border-t border-slate-100 pt-4"
         onSubmit={(event) => {
