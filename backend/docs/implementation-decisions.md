@@ -144,10 +144,9 @@ login / sign-up calls to action). The signed-in home feed moved to `/feed`.
 - **App pages are `noindex`.** The root layout defaults to
   `robots: noindex`; `/`, `/login` and `/register` opt back in. App pages need
   a login and have nothing to index.
-- **Signed-in visitors skip the landing page.** `middleware.ts` redirects `/`
-  to `/feed` when the `of_at` cookie is present (a hint only; the feed still
-  authenticates). The header also redirects after the auth provider refreshes
-  an expired access cookie.
+- **Home page accessible to everyone.** Signed-in and signed-out visitors
+  can both view `/`; signing out returns users to `/`. When signed in, the
+  landing header shows links to `/feed` and sign-out instead of log-in / sign-up.
 - **Illustrations are hand-written SVGs** in `public/illustrations/` (sharp at
   any size, a few KB each, with `<title>` and CSS animations that respect
   `prefers-reduced-motion`). No external image hosts.

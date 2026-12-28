@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
@@ -10,9 +10,14 @@ import { useRealtime } from "@/lib/realtime";
 export function Nav() {
   const { user, logout } = useAuth();
   const pathname = usePathname();
-  const router = useRouter();
   const [unread, setUnread] = useState(0);
   const [open, setOpen] = useState(false);
+
+  const signOut = () => {
+    setOpen(false);
+    // Full navigation clears client state and avoids useRequireUser redirecting to /login.
+    void logout().then(() => window.location.assign("/"));
+  };
 
   // Unread count: loaded on navigation (pages mark notifications read) and
   // whenever a notification is pushed over the socket.
@@ -62,10 +67,7 @@ export function Nav() {
             Account
           </Link>
           <button
-            onClick={() => {
-              setOpen(false);
-              void logout().then(() => router.push("/login"));
-            }}
+            onClick={signOut}
             className="rounded-md px-3 py-1.5 text-left text-sm text-slate-600 hover:bg-slate-100 md:hidden"
           >
             Sign out
@@ -92,7 +94,7 @@ export function Nav() {
             {user.name.slice(0, 1).toUpperCase()}
           </Link>
           <button
-            onClick={() => void logout().then(() => router.push("/login"))}
+            onClick={signOut}
             className="hidden rounded-full px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 md:inline-block"
           >
             Sign out

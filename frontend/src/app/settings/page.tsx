@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Loading, PageHeader } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -194,8 +193,6 @@ const describe = (userAgent: string | null) => {
 };
 
 function SessionsCard() {
-  const router = useRouter();
-  const { reload } = useAuth();
   const sessions = useApi<Session[]>("/auth/sessions");
   const { busy, error, run } = useAction();
   return (
@@ -240,8 +237,8 @@ function SessionsCard() {
             if (!confirm("Sign out on every device, including this one?")) return;
             void run(async () => {
               await api("POST", "/auth/sessions/revoke-all");
-              await reload();
-              router.push("/login");
+              // Full navigation avoids useRequireUser redirecting to /login after session revocation.
+              window.location.assign("/");
             });
           }}
         >

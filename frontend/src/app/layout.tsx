@@ -28,7 +28,7 @@ export const viewport: Viewport = { themeColor: "#047857" };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={inter.variable}>
-      <body className="min-h-screen font-sans text-slate-900 antialiased">
+      <body className="min-h-screen font-sans text-slate-900 antialiased" suppressHydrationWarning>
         <AuthProvider>
           <RealtimeProvider>
             <Toasts />

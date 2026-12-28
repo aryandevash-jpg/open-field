@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
 
@@ -21,18 +20,13 @@ export function Logo({ light = false }: { light?: boolean }) {
   );
 }
 
-// Glass header that turns solid once the page scrolls. Signed-in visitors are
-// sent on to their feed (the middleware usually does this before render; this
-// catches an expired access cookie that the auth provider just refreshed).
+// Glass header that turns solid once the page scrolls. Both signed-out and
+// signed-in visitors can view the home page; signed-in visitors get links to
+// their feed and sign-out.
 export function LandingHeader() {
-  const { user } = useAuth();
-  const router = useRouter();
+  const { user, logout } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    if (user) router.replace("/feed");
-  }, [user, router]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -55,15 +49,35 @@ export function LandingHeader() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-900/5 sm:inline-block">
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-emerald-700"
-          >
-            Get started
-          </Link>
+          {user ? (
+            <>
+              <button
+                type="button"
+                onClick={() => void logout()}
+                className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-900/5 sm:inline-block"
+              >
+                Sign out
+              </button>
+              <Link
+                href="/feed"
+                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              >
+                Go to feed
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href="/login" className="hidden rounded-full px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-900/5 sm:inline-block">
+                Log in
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-slate-900/20 transition hover:-translate-y-0.5 hover:bg-emerald-700"
+              >
+                Get started
+              </Link>
+            </>
+          )}
           <button
             type="button"
             className="rounded-full p-2 text-slate-700 hover:bg-slate-900/5 md:hidden"
@@ -79,11 +93,32 @@ export function LandingHeader() {
       </div>
       {open && (
         <nav aria-label="Mobile" className="flex flex-col gap-1 border-t border-slate-200 px-5 py-3 md:hidden">
-          {[...LINKS, { href: "/login", label: "Log in" }].map((link) => (
+          {LINKS.map((link) => (
             <a key={link.href} href={link.href} onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-100">
               {link.label}
             </a>
           ))}
+          {user ? (
+            <>
+              <Link href="/feed" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-100">
+                Go to feed
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  void logout();
+                }}
+                className="rounded-xl px-3 py-2.5 text-left font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Sign out
+              </button>
+            </>
+          ) : (
+            <Link href="/login" onClick={() => setOpen(false)} className="rounded-xl px-3 py-2.5 font-medium text-slate-700 hover:bg-slate-100">
+              Log in
+            </Link>
+          )}
         </nav>
       )}
     </header>

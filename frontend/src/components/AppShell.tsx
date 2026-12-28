@@ -4,9 +4,9 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { Nav } from "@/components/Nav";
 
-// Public marketing pages draw their own full-width header and layout; every
-// app page gets the signed-in nav and the centred content column.
-const FULL_BLEED = new Set(["/"]);
+// Public pages draw their own full-width layout; every app page gets the
+// signed-in nav and the centred content column.
+const FULL_BLEED = new Set(["/", "/login", "/register"]);
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
