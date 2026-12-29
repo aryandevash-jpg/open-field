@@ -64,6 +64,7 @@ export const ModelName = {
   Report: 'Report',
   ReportMedia: 'ReportMedia',
   ReportHistory: 'ReportHistory',
+  GuestReportSubmission: 'GuestReportSubmission',
   ReportOpportunity: 'ReportOpportunity',
   Assignment: 'Assignment',
   AssignmentCollaboration: 'AssignmentCollaboration',
@@ -233,6 +234,8 @@ export const ReportScalarFieldEnum = {
   categoryId: 'categoryId',
   eventId: 'eventId',
   submittedByUserId: 'submittedByUserId',
+  guestEmail: 'guestEmail',
+  guestName: 'guestName',
   status: 'status',
   version: 'version',
   duplicateOfReportId: 'duplicateOfReportId',
@@ -268,6 +271,24 @@ export const ReportHistoryScalarFieldEnum = {
 } as const
 
 export type ReportHistoryScalarFieldEnum = (typeof ReportHistoryScalarFieldEnum)[keyof typeof ReportHistoryScalarFieldEnum]
+
+
+export const GuestReportSubmissionScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  categoryId: 'categoryId',
+  media: 'media',
+  guestEmail: 'guestEmail',
+  guestName: 'guestName',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  confirmedAt: 'confirmedAt',
+  reportId: 'reportId',
+  createdAt: 'createdAt'
+} as const
+
+export type GuestReportSubmissionScalarFieldEnum = (typeof GuestReportSubmissionScalarFieldEnum)[keyof typeof GuestReportSubmissionScalarFieldEnum]
 
 
 export const ReportOpportunityScalarFieldEnum = {
@@ -420,6 +441,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {

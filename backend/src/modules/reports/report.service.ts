@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import {
   CollaborationStatus,
   EventStatus,
@@ -13,12 +13,16 @@ import { sendMail } from "../../lib/mailer.js";
 import { env } from "../../config/env.js";
 import { prisma } from "../../lib/prisma.js";
 import { afterCommit, pushReportChanged, transaction } from "../../lib/realtime.js";
+import { GUEST_UPLOAD_OWNER } from "../../lib/storage.js";
 import { notifyReportFollowers } from "./followers.js";
 import { presentMedia, resolveMedia } from "./media.js";
 import type { MediaInput } from "./report.schema.js";
 import { canViewEventReports } from "../events/event.service.js";
 import { notify, organizationUserIds } from "../notifications/notification.service.js";
 import { findOrganizationsServing } from "../organizations/organization.service.js";
+
+const GUEST_TOKEN_TTL_HOURS = 24;
+const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 // Emails the managers of the organizations matched by a verified
 // independent report (they were just offered the report). Like the report
@@ -55,10 +59,10 @@ const emailMatchedOrganizations = async (organizationIds: string[], reportId: st
 // inserts and reads of full reports are raw SQL. Status updates and child
 // tables (media, history) use the normal client inside the same transaction.
 
-export type ReportView = Report & { location: { lat: number; lng: number } };
+export type ReportView = Omit<Report, "guestEmail"> & { location: { lat: number; lng: number } };
 
 export const REPORT_COLUMNS = Prisma.sql`
-  r."id", r."title", r."description", r."categoryId", r."eventId", r."submittedByUserId",
+  r."id", r."title", r."description", r."categoryId", r."eventId", r."submittedByUserId", r."guestName",
   r."status", r."version", r."duplicateOfReportId", r."createdAt", r."updatedAt",
   json_build_object('lat', ST_Y(r."location"::geometry), 'lng', ST_X(r."location"::geometry)) AS "location"
 `;
@@ -85,6 +89,10 @@ export const createReport = async (
     media: MediaInput[];
   }
 ) => {
+  // Policy: signed-in reporters must verify their email before submitting.
+  const submitter = await prisma.user.findUnique({ where: { id: userId }, select: { emailVerifiedAt: true } });
+  if (!submitter?.emailVerifiedAt) throw new Error("EMAIL_NOT_VERIFIED");
+
   // "Only active categories / active events accept new reports" is a rule
   // about this action, checked here (same reasoning as category capabilities).
   const category = await prisma.category.findUnique({ where: { id: data.categoryId }, select: { isActive: true } });
@@ -118,6 +126,159 @@ export const createReport = async (
   });
 
   return getReportDetail(reportId);
+};
+
+// Guest reporting step 1: validate & stage the submission, then email a
+// one-time confirmation link via Resend (or SMTP/console fallback). Nothing is
+// written to Report until the guest proves they own the email address.
+export const createGuestReport = async (data: {
+  title: string;
+  description: string;
+  categoryId: string;
+  location: { lat: number; lng: number };
+  email: string;
+  name?: string;
+  media: MediaInput[];
+}) => {
+  await assertActiveCategory(data.categoryId);
+  const resolvedMedia = await resolveMedia(GUEST_UPLOAD_OWNER, data.media);
+
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + GUEST_TOKEN_TTL_HOURS * 3_600_000);
+  const submissionId = randomUUID();
+
+  await prisma.$executeRaw`
+    INSERT INTO "GuestReportSubmission" (
+      "id", "title", "description", "categoryId", "location", "media",
+      "guestEmail", "guestName", "tokenHash", "expiresAt"
+    )
+    VALUES (
+      ${submissionId}, ${data.title}, ${data.description}, ${data.categoryId},
+      ST_SetSRID(ST_MakePoint(${data.location.lng}::double precision, ${data.location.lat}::double precision), 4326)::geography,
+      ${JSON.stringify(resolvedMedia)}::jsonb,
+      ${data.email}, ${data.name ?? null}, ${hashToken(token)}, ${expiresAt}
+    )
+  `;
+
+  const confirmUrl = `${env.APP_URL}/reports/guest/confirm?token=${encodeURIComponent(token)}`;
+  await sendMail({
+    to: data.email,
+    subject: `Confirm your OpenField report: ${data.title}`,
+    text: [
+      `Hi${data.name ? ` ${data.name}` : ""},`,
+      "",
+      `Please confirm your email address to publish your report "${data.title}" (link valid for ${GUEST_TOKEN_TTL_HOURS} hours):`,
+      confirmUrl,
+      "",
+      "If you did not submit this report, ignore this email and nothing will be published.",
+    ].join("\n"),
+  });
+
+  return {
+    message: "Check your email to confirm and publish your report.",
+    expiresAt,
+  };
+};
+
+type StagedGuestMedia = { storageKey?: string; url?: string; contentType?: string | null };
+
+// Guest reporting step 2: consume the confirmation token and publish the
+// report as SUBMITTED (independent, no event, submittedByUserId = null).
+export const confirmGuestReport = async (token: string) => {
+  const tokenHash = hashToken(token);
+  const staged = await prisma.$queryRaw<
+    {
+      id: string;
+      title: string;
+      description: string;
+      categoryId: string;
+      lat: number;
+      lng: number;
+      media: StagedGuestMedia[];
+      guestEmail: string;
+      guestName: string | null;
+      expiresAt: Date;
+      confirmedAt: Date | null;
+    }[]
+  >`
+    SELECT "id", "title", "description", "categoryId",
+           ST_Y("location"::geometry) AS "lat", ST_X("location"::geometry) AS "lng",
+           "media", "guestEmail", "guestName", "expiresAt", "confirmedAt"
+    FROM "GuestReportSubmission"
+    WHERE "tokenHash" = ${tokenHash}
+  `;
+  const row = staged[0];
+  if (!row || row.confirmedAt || row.expiresAt < new Date()) throw new Error("TOKEN_INVALID");
+
+  await assertActiveCategory(row.categoryId);
+
+  const reportId = randomUUID();
+  const mediaItems = Array.isArray(row.media) ? row.media : [];
+  const storageKeys = mediaItems.flatMap((m) => (m.storageKey ? [m.storageKey] : []));
+
+  try {
+    await transaction(async (tx) => {
+      // Lock the staged row so double clicks or concurrent requests cannot
+      // both publish a report for the same confirmation link.
+      const [locked] = await tx.$queryRaw<{ confirmedAt: Date | null }[]>`
+        SELECT "confirmedAt" FROM "GuestReportSubmission" WHERE "id" = ${row.id} FOR UPDATE
+      `;
+      if (!locked || locked.confirmedAt) throw new Error("TOKEN_INVALID");
+
+      if (storageKeys.length > 0 && (await tx.reportMedia.count({ where: { storageKey: { in: storageKeys } } })) > 0) {
+        throw new Error("UPLOAD_ALREADY_USED");
+      }
+
+      await tx.$executeRaw`
+        INSERT INTO "Report" (
+          "id", "title", "description", "categoryId", "location",
+          "eventId", "submittedByUserId", "guestEmail", "guestName", "updatedAt"
+        )
+        VALUES (
+          ${reportId}, ${row.title}, ${row.description}, ${row.categoryId},
+          ST_SetSRID(ST_MakePoint(${row.lng}::double precision, ${row.lat}::double precision), 4326)::geography,
+          NULL, NULL, ${row.guestEmail}, ${row.guestName}, now()
+        )
+      `;
+
+      if (mediaItems.length > 0) {
+        await tx.reportMedia.createMany({
+          data: mediaItems.map((item) => ({
+            reportId,
+            storageKey: item.storageKey ?? null,
+            url: item.url ?? null,
+            contentType: item.contentType ?? null,
+          })),
+        });
+      }
+
+      await tx.reportHistory.create({
+        data: {
+          reportId,
+          actorUserId: null,
+          action: "SUBMITTED",
+          toStatus: ReportStatus.SUBMITTED,
+          reason: row.guestName ? `Submitted by guest (${row.guestName})` : "Submitted by guest",
+        },
+      });
+
+      // Set both columns together to satisfy GuestReportSubmission_confirmed_report_check.
+      await tx.guestReportSubmission.update({
+        where: { id: row.id },
+        data: { confirmedAt: new Date(), reportId },
+      });
+    });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      throw new Error("UPLOAD_ALREADY_USED", { cause: error });
+    }
+    throw error;
+  }
+
+  return prisma.report.findUniqueOrThrow({
+    where: { id: reportId },
+    select: { id: true, title: true, status: true, createdAt: true },
+  });
 };
 
 // ------------------------------------
@@ -165,7 +326,7 @@ const isMemberOfInvolvedOrganization = async (userId: string, reportId: string) 
 // that were offered the report or have worked on it.
 // A report the user may not see is reported as not found (§11.1).
 const assertCanView = async (userId: string, report: Pick<ReportView, "id" | "submittedByUserId" | "eventId">) => {
-  if (report.submittedByUserId === userId) return;
+  if (report.submittedByUserId !== null && report.submittedByUserId === userId) return;
   if (report.eventId && (await canViewEventReports(userId, report.eventId))) return;
   if (await isMemberOfInvolvedOrganization(userId, report.id)) return;
   if (await isPlatformAdmin(userId)) return;
@@ -346,14 +507,15 @@ export const transitionReport = async (
       {
         status: ReportStatus;
         title: string;
-        submittedByUserId: string;
+        submittedByUserId: string | null;
+        guestEmail: string | null;
         eventId: string | null;
         categoryId: string;
         lat: number;
         lng: number;
       }[]
     >`
-      SELECT "status", "title", "submittedByUserId", "eventId", "categoryId",
+      SELECT "status", "title", "submittedByUserId", "guestEmail", "eventId", "categoryId",
              ST_Y("location"::geometry) AS "lat", ST_X("location"::geometry) AS "lng"
       FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
     `;
@@ -397,7 +559,7 @@ export const transitionReport = async (
 
     await notifyReportFollowers(
       tx,
-      { id: reportId, submittedByUserId: current.submittedByUserId },
+      { id: reportId, submittedByUserId: current.submittedByUserId, guestEmail: current.guestEmail },
       {
         type: `REPORT_${to}`,
         forSubmitter: `Your report "${current.title}" ${STATUS_PHRASES[to]}`,
@@ -464,7 +626,8 @@ const CORRECTABLE: ReportStatus[] = [ReportStatus.SUBMITTED, ReportStatus.UNDER_
 type LockedReport = {
   status: ReportStatus;
   version: number;
-  submittedByUserId: string;
+  submittedByUserId: string | null;
+  guestEmail: string | null;
   title: string;
   description: string;
   categoryId: string;
@@ -474,7 +637,7 @@ type LockedReport = {
 
 const lockReport = async (tx: Prisma.TransactionClient, reportId: string) => {
   const [row] = await tx.$queryRaw<LockedReport[]>`
-    SELECT "status", "version", "submittedByUserId", "title", "description", "categoryId",
+    SELECT "status", "version", "submittedByUserId", "guestEmail", "title", "description", "categoryId",
       CASE WHEN "location" IS NULL THEN NULL
         ELSE json_build_object('lat', ST_Y("location"::geometry), 'lng', ST_X("location"::geometry))
       END AS "location"
@@ -517,7 +680,7 @@ export const editReport = async (
   await transaction(async (tx) => {
     const current = await lockReport(tx, reportId);
     // Others get the same answer as for a report that does not exist.
-    if (current.submittedByUserId !== userId) throw new Error("REPORT_NOT_FOUND");
+    if (current.submittedByUserId === null || current.submittedByUserId !== userId) throw new Error("REPORT_NOT_FOUND");
     if (!EDITABLE_BY_SUBMITTER.includes(current.status)) throw new Error("REPORT_NOT_EDITABLE");
     if (current.version !== data.expectedVersion) throw new Error("REPORT_VERSION_CONFLICT");
 
@@ -592,7 +755,7 @@ export const correctReport = async (
     });
     await notifyReportFollowers(
       tx,
-      { id: reportId, submittedByUserId: current.submittedByUserId },
+      { id: reportId, submittedByUserId: current.submittedByUserId, guestEmail: current.guestEmail },
       {
         type: "REPORT_CORRECTED",
         forSubmitter: `A reviewer corrected the ${what} of your report "${current.title}"`,

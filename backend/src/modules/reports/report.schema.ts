@@ -26,6 +26,25 @@ export const createReportSchema = z.object({
   media: z.array(mediaInputSchema).max(MAX_MEDIA_PER_REPORT).default([]),
 });
 
+// Guest reports are always independent (no eventId) and require an email that
+// must be verified via a one-time Resend link before the report is published.
+export const createGuestReportSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(1).max(5_000),
+  categoryId: z.uuid(),
+  location: z.object({
+    lat: z.number().min(-90).max(90),
+    lng: z.number().min(-180).max(180),
+  }),
+  email: z.email().trim().toLowerCase().max(254),
+  name: z.string().trim().min(1).max(100).optional(),
+  media: z.array(mediaInputSchema).max(MAX_MEDIA_PER_REPORT).default([]),
+});
+
+export const confirmGuestReportSchema = z.object({
+  token: z.string().trim().min(10).max(200),
+});
+
 // Duplicate suggestions: open reports of the same category near a point.
 export const nearbyReportsSchema = z.object({
   lat: z.coerce.number().min(-90).max(90),

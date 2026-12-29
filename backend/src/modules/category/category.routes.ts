@@ -10,6 +10,9 @@ import {
 
 const router = Router();
 
+// Public list of active categories (used by the guest reporting form).
+router.get("/public", listCategories);
+
 // Any signed-in user can browse the shared taxonomy (reporters pick from it).
 router.get("/", requireAuth, listCategories);
 router.get("/:id", requireAuth, getCategory);

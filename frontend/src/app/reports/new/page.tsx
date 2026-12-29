@@ -26,9 +26,41 @@ function NewReportForm() {
   const [location, setLocation] = useState<LatLng | null>(null);
   const [media, setMedia] = useState<MediaInput[]>([]);
   const [uploading, setUploading] = useState(false);
+  const [verificationSent, setVerificationSent] = useState(false);
   const nearby = useNearbyReports(location, categoryId);
 
   if (!user) return <Loading />;
+
+  if (!user.emailVerifiedAt) {
+    return (
+      <>
+        <PageHeader title="Report an issue" subtitle="Confirm your email address to submit reports." />
+        <Card title="Email verification required">
+          <p className="text-sm text-slate-700">
+            We require a verified email address before submitting reports. Check your inbox at{" "}
+            <span className="font-medium">{user.email}</span> for your confirmation link.
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Button
+              disabled={busy}
+              onClick={() =>
+                void run(async () => {
+                  await api("POST", "/auth/me/verification-email");
+                  setVerificationSent(true);
+                })
+              }
+            >
+              {busy ? "Sending…" : "Resend verification email"}
+            </Button>
+            {verificationSent && <span className="text-sm text-emerald-700">Verification email sent. Check your inbox.</span>}
+          </div>
+          <div className="mt-3">
+            <ErrorText>{error}</ErrorText>
+          </div>
+        </Card>
+      </>
+    );
+  }
 
   const useMyLocation = () =>
     navigator.geolocation.getCurrentPosition(

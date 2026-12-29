@@ -41,6 +41,8 @@ export type ReportMinAggregateOutputType = {
   categoryId: string | null
   eventId: string | null
   submittedByUserId: string | null
+  guestEmail: string | null
+  guestName: string | null
   status: $Enums.ReportStatus | null
   version: number | null
   duplicateOfReportId: string | null
@@ -55,6 +57,8 @@ export type ReportMaxAggregateOutputType = {
   categoryId: string | null
   eventId: string | null
   submittedByUserId: string | null
+  guestEmail: string | null
+  guestName: string | null
   status: $Enums.ReportStatus | null
   version: number | null
   duplicateOfReportId: string | null
@@ -69,6 +73,8 @@ export type ReportCountAggregateOutputType = {
   categoryId: number
   eventId: number
   submittedByUserId: number
+  guestEmail: number
+  guestName: number
   status: number
   version: number
   duplicateOfReportId: number
@@ -93,6 +99,8 @@ export type ReportMinAggregateInputType = {
   categoryId?: true
   eventId?: true
   submittedByUserId?: true
+  guestEmail?: true
+  guestName?: true
   status?: true
   version?: true
   duplicateOfReportId?: true
@@ -107,6 +115,8 @@ export type ReportMaxAggregateInputType = {
   categoryId?: true
   eventId?: true
   submittedByUserId?: true
+  guestEmail?: true
+  guestName?: true
   status?: true
   version?: true
   duplicateOfReportId?: true
@@ -121,6 +131,8 @@ export type ReportCountAggregateInputType = {
   categoryId?: true
   eventId?: true
   submittedByUserId?: true
+  guestEmail?: true
+  guestName?: true
   status?: true
   version?: true
   duplicateOfReportId?: true
@@ -221,7 +233,9 @@ export type ReportGroupByOutputType = {
   description: string
   categoryId: string
   eventId: string | null
-  submittedByUserId: string
+  submittedByUserId: string | null
+  guestEmail: string | null
+  guestName: string | null
   status: $Enums.ReportStatus
   version: number
   duplicateOfReportId: string | null
@@ -258,7 +272,9 @@ export type ReportWhereInput = {
   description?: Prisma.StringFilter<"Report"> | string
   categoryId?: Prisma.StringFilter<"Report"> | string
   eventId?: Prisma.StringNullableFilter<"Report"> | string | null
-  submittedByUserId?: Prisma.StringFilter<"Report"> | string
+  submittedByUserId?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestEmail?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestName?: Prisma.StringNullableFilter<"Report"> | string | null
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   version?: Prisma.IntFilter<"Report"> | number
   duplicateOfReportId?: Prisma.StringNullableFilter<"Report"> | string | null
@@ -266,9 +282,10 @@ export type ReportWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Report"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   event?: Prisma.XOR<Prisma.EventNullableScalarRelationFilter, Prisma.EventWhereInput> | null
-  submittedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  submittedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   duplicateOf?: Prisma.XOR<Prisma.ReportNullableScalarRelationFilter, Prisma.ReportWhereInput> | null
   duplicates?: Prisma.ReportListRelationFilter
+  guestSubmission?: Prisma.XOR<Prisma.GuestReportSubmissionNullableScalarRelationFilter, Prisma.GuestReportSubmissionWhereInput> | null
   media?: Prisma.ReportMediaListRelationFilter
   history?: Prisma.ReportHistoryListRelationFilter
   opportunities?: Prisma.ReportOpportunityListRelationFilter
@@ -283,7 +300,9 @@ export type ReportOrderByWithRelationInput = {
   description?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   eventId?: Prisma.SortOrderInput | Prisma.SortOrder
-  submittedByUserId?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   duplicateOfReportId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -294,6 +313,7 @@ export type ReportOrderByWithRelationInput = {
   submittedBy?: Prisma.UserOrderByWithRelationInput
   duplicateOf?: Prisma.ReportOrderByWithRelationInput
   duplicates?: Prisma.ReportOrderByRelationAggregateInput
+  guestSubmission?: Prisma.GuestReportSubmissionOrderByWithRelationInput
   media?: Prisma.ReportMediaOrderByRelationAggregateInput
   history?: Prisma.ReportHistoryOrderByRelationAggregateInput
   opportunities?: Prisma.ReportOpportunityOrderByRelationAggregateInput
@@ -311,7 +331,9 @@ export type ReportWhereUniqueInput = Prisma.AtLeast<{
   description?: Prisma.StringFilter<"Report"> | string
   categoryId?: Prisma.StringFilter<"Report"> | string
   eventId?: Prisma.StringNullableFilter<"Report"> | string | null
-  submittedByUserId?: Prisma.StringFilter<"Report"> | string
+  submittedByUserId?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestEmail?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestName?: Prisma.StringNullableFilter<"Report"> | string | null
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   version?: Prisma.IntFilter<"Report"> | number
   duplicateOfReportId?: Prisma.StringNullableFilter<"Report"> | string | null
@@ -319,9 +341,10 @@ export type ReportWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Report"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   event?: Prisma.XOR<Prisma.EventNullableScalarRelationFilter, Prisma.EventWhereInput> | null
-  submittedBy?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  submittedBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   duplicateOf?: Prisma.XOR<Prisma.ReportNullableScalarRelationFilter, Prisma.ReportWhereInput> | null
   duplicates?: Prisma.ReportListRelationFilter
+  guestSubmission?: Prisma.XOR<Prisma.GuestReportSubmissionNullableScalarRelationFilter, Prisma.GuestReportSubmissionWhereInput> | null
   media?: Prisma.ReportMediaListRelationFilter
   history?: Prisma.ReportHistoryListRelationFilter
   opportunities?: Prisma.ReportOpportunityListRelationFilter
@@ -336,7 +359,9 @@ export type ReportOrderByWithAggregationInput = {
   description?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   eventId?: Prisma.SortOrderInput | Prisma.SortOrder
-  submittedByUserId?: Prisma.SortOrder
+  submittedByUserId?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  guestName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   duplicateOfReportId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -358,7 +383,9 @@ export type ReportScalarWhereWithAggregatesInput = {
   description?: Prisma.StringWithAggregatesFilter<"Report"> | string
   categoryId?: Prisma.StringWithAggregatesFilter<"Report"> | string
   eventId?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
-  submittedByUserId?: Prisma.StringWithAggregatesFilter<"Report"> | string
+  submittedByUserId?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  guestEmail?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
+  guestName?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
   status?: Prisma.EnumReportStatusWithAggregatesFilter<"Report"> | $Enums.ReportStatus
   version?: Prisma.IntWithAggregatesFilter<"Report"> | number
   duplicateOfReportId?: Prisma.StringNullableWithAggregatesFilter<"Report"> | string | null
@@ -370,15 +397,18 @@ export type ReportUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -393,13 +423,16 @@ export type ReportUncheckedUpdateInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -412,6 +445,8 @@ export type ReportUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -424,7 +459,9 @@ export type ReportUncheckedUpdateManyInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -454,6 +491,8 @@ export type ReportCountOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
+  guestEmail?: Prisma.SortOrder
+  guestName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   duplicateOfReportId?: Prisma.SortOrder
@@ -472,6 +511,8 @@ export type ReportMaxOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
+  guestEmail?: Prisma.SortOrder
+  guestName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   duplicateOfReportId?: Prisma.SortOrder
@@ -486,6 +527,8 @@ export type ReportMinOrderByAggregateInput = {
   categoryId?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
   submittedByUserId?: Prisma.SortOrder
+  guestEmail?: Prisma.SortOrder
+  guestName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   version?: Prisma.SortOrder
   duplicateOfReportId?: Prisma.SortOrder
@@ -635,6 +678,13 @@ export type ReportUpdateOneRequiredWithoutHistoryNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ReportUpdateToOneWithWhereWithoutHistoryInput, Prisma.ReportUpdateWithoutHistoryInput>, Prisma.ReportUncheckedUpdateWithoutHistoryInput>
 }
 
+export type ReportUpdateOneWithoutGuestSubmissionNestedInput = {
+  disconnect?: Prisma.ReportWhereInput | boolean
+  delete?: Prisma.ReportWhereInput | boolean
+  connect?: Prisma.ReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ReportUpdateToOneWithWhereWithoutGuestSubmissionInput, Prisma.ReportUpdateWithoutGuestSubmissionInput>, Prisma.ReportUncheckedUpdateWithoutGuestSubmissionInput>
+}
+
 export type ReportCreateNestedOneWithoutOpportunitiesInput = {
   connect?: Prisma.ReportWhereUniqueInput
 }
@@ -690,7 +740,9 @@ export type ReportScalarWhereInput = {
   description?: Prisma.StringFilter<"Report"> | string
   categoryId?: Prisma.StringFilter<"Report"> | string
   eventId?: Prisma.StringNullableFilter<"Report"> | string | null
-  submittedByUserId?: Prisma.StringFilter<"Report"> | string
+  submittedByUserId?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestEmail?: Prisma.StringNullableFilter<"Report"> | string | null
+  guestName?: Prisma.StringNullableFilter<"Report"> | string | null
   status?: Prisma.EnumReportStatusFilter<"Report"> | $Enums.ReportStatus
   version?: Prisma.IntFilter<"Report"> | number
   duplicateOfReportId?: Prisma.StringNullableFilter<"Report"> | string | null
@@ -727,14 +779,17 @@ export type ReportUpdateWithoutDuplicatesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -749,12 +804,15 @@ export type ReportUncheckedUpdateWithoutDuplicatesInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -782,15 +840,18 @@ export type ReportUpdateWithoutMediaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
@@ -804,13 +865,16 @@ export type ReportUncheckedUpdateWithoutMediaInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
@@ -827,15 +891,18 @@ export type ReportUpdateWithoutHistoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
@@ -849,7 +916,60 @@ export type ReportUncheckedUpdateWithoutHistoryInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
+  media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
+  opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
+  assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
+  comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUncheckedUpdateManyWithoutReportNestedInput
+}
+
+export type ReportUpdateToOneWithWhereWithoutGuestSubmissionInput = {
+  where?: Prisma.ReportWhereInput
+  data: Prisma.XOR<Prisma.ReportUpdateWithoutGuestSubmissionInput, Prisma.ReportUncheckedUpdateWithoutGuestSubmissionInput>
+}
+
+export type ReportUpdateWithoutGuestSubmissionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
+  version?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
+  event?: Prisma.EventUpdateOneWithoutReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
+  duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
+  duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
+  history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
+  opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
+  assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
+  comments?: Prisma.ReportCommentUpdateManyWithoutReportNestedInput
+  subscriptions?: Prisma.ReportSubscriptionUpdateManyWithoutReportNestedInput
+}
+
+export type ReportUncheckedUpdateWithoutGuestSubmissionInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.StringFieldUpdateOperationsInput | string
+  eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -857,6 +977,7 @@ export type ReportUncheckedUpdateWithoutHistoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
+  history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
   comments?: Prisma.ReportCommentUncheckedUpdateManyWithoutReportNestedInput
@@ -872,15 +993,18 @@ export type ReportUpdateWithoutOpportunitiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUpdateManyWithoutReportNestedInput
@@ -894,13 +1018,16 @@ export type ReportUncheckedUpdateWithoutOpportunitiesInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   assignments?: Prisma.AssignmentUncheckedUpdateManyWithoutReportNestedInput
@@ -917,15 +1044,18 @@ export type ReportUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -939,13 +1069,16 @@ export type ReportUncheckedUpdateWithoutAssignmentsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -962,15 +1095,18 @@ export type ReportUpdateWithoutCommentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -984,13 +1120,16 @@ export type ReportUncheckedUpdateWithoutCommentsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1007,15 +1146,18 @@ export type ReportUpdateWithoutSubscriptionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -1029,13 +1171,16 @@ export type ReportUncheckedUpdateWithoutSubscriptionsInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1047,6 +1192,8 @@ export type ReportUpdateWithoutSubmittedByInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1055,6 +1202,7 @@ export type ReportUpdateWithoutSubmittedByInput = {
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -1069,12 +1217,15 @@ export type ReportUncheckedUpdateWithoutSubmittedByInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1089,6 +1240,8 @@ export type ReportUncheckedUpdateManyWithoutSubmittedByInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1100,14 +1253,17 @@ export type ReportUpdateWithoutCategoryInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -1121,13 +1277,16 @@ export type ReportUncheckedUpdateWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1141,7 +1300,9 @@ export type ReportUncheckedUpdateManyWithoutCategoryInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1153,14 +1314,17 @@ export type ReportUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicateOf?: Prisma.ReportUpdateOneWithoutDuplicatesNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -1174,13 +1338,16 @@ export type ReportUncheckedUpdateWithoutEventInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1194,7 +1361,9 @@ export type ReportUncheckedUpdateManyWithoutEventInput = {
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   duplicateOfReportId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1206,14 +1375,17 @@ export type ReportUpdateWithoutDuplicateOfInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutReportsNestedInput
   event?: Prisma.EventUpdateOneWithoutReportsNestedInput
-  submittedBy?: Prisma.UserUpdateOneRequiredWithoutSubmittedReportsNestedInput
+  submittedBy?: Prisma.UserUpdateOneWithoutSubmittedReportsNestedInput
   duplicates?: Prisma.ReportUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUpdateManyWithoutReportNestedInput
@@ -1228,12 +1400,15 @@ export type ReportUncheckedUpdateWithoutDuplicateOfInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   duplicates?: Prisma.ReportUncheckedUpdateManyWithoutDuplicateOfNestedInput
+  guestSubmission?: Prisma.GuestReportSubmissionUncheckedUpdateOneWithoutReportNestedInput
   media?: Prisma.ReportMediaUncheckedUpdateManyWithoutReportNestedInput
   history?: Prisma.ReportHistoryUncheckedUpdateManyWithoutReportNestedInput
   opportunities?: Prisma.ReportOpportunityUncheckedUpdateManyWithoutReportNestedInput
@@ -1248,7 +1423,9 @@ export type ReportUncheckedUpdateManyWithoutDuplicateOfInput = {
   description?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  submittedByUserId?: Prisma.StringFieldUpdateOperationsInput | string
+  submittedByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guestName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumReportStatusFieldUpdateOperationsInput | $Enums.ReportStatus
   version?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1347,6 +1524,8 @@ export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   categoryId?: boolean
   eventId?: boolean
   submittedByUserId?: boolean
+  guestEmail?: boolean
+  guestName?: boolean
   status?: boolean
   version?: boolean
   duplicateOfReportId?: boolean
@@ -1354,9 +1533,10 @@ export type ReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   event?: boolean | Prisma.Report$eventArgs<ExtArgs>
-  submittedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submittedBy?: boolean | Prisma.Report$submittedByArgs<ExtArgs>
   duplicateOf?: boolean | Prisma.Report$duplicateOfArgs<ExtArgs>
   duplicates?: boolean | Prisma.Report$duplicatesArgs<ExtArgs>
+  guestSubmission?: boolean | Prisma.Report$guestSubmissionArgs<ExtArgs>
   media?: boolean | Prisma.Report$mediaArgs<ExtArgs>
   history?: boolean | Prisma.Report$historyArgs<ExtArgs>
   opportunities?: boolean | Prisma.Report$opportunitiesArgs<ExtArgs>
@@ -1374,6 +1554,8 @@ export type ReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   categoryId?: boolean
   eventId?: boolean
   submittedByUserId?: boolean
+  guestEmail?: boolean
+  guestName?: boolean
   status?: boolean
   version?: boolean
   duplicateOfReportId?: boolean
@@ -1381,7 +1563,7 @@ export type ReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   event?: boolean | Prisma.Report$eventArgs<ExtArgs>
-  submittedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submittedBy?: boolean | Prisma.Report$submittedByArgs<ExtArgs>
   duplicateOf?: boolean | Prisma.Report$duplicateOfArgs<ExtArgs>
 }, ExtArgs["result"]["report"]>
 
@@ -1392,6 +1574,8 @@ export type ReportSelectScalar = {
   categoryId?: boolean
   eventId?: boolean
   submittedByUserId?: boolean
+  guestEmail?: boolean
+  guestName?: boolean
   status?: boolean
   version?: boolean
   duplicateOfReportId?: boolean
@@ -1399,13 +1583,14 @@ export type ReportSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "categoryId" | "eventId" | "submittedByUserId" | "status" | "version" | "duplicateOfReportId" | "createdAt" | "updatedAt", ExtArgs["result"]["report"]>
+export type ReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "description" | "categoryId" | "eventId" | "submittedByUserId" | "guestEmail" | "guestName" | "status" | "version" | "duplicateOfReportId" | "createdAt" | "updatedAt", ExtArgs["result"]["report"]>
 export type ReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   event?: boolean | Prisma.Report$eventArgs<ExtArgs>
-  submittedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submittedBy?: boolean | Prisma.Report$submittedByArgs<ExtArgs>
   duplicateOf?: boolean | Prisma.Report$duplicateOfArgs<ExtArgs>
   duplicates?: boolean | Prisma.Report$duplicatesArgs<ExtArgs>
+  guestSubmission?: boolean | Prisma.Report$guestSubmissionArgs<ExtArgs>
   media?: boolean | Prisma.Report$mediaArgs<ExtArgs>
   history?: boolean | Prisma.Report$historyArgs<ExtArgs>
   opportunities?: boolean | Prisma.Report$opportunitiesArgs<ExtArgs>
@@ -1417,7 +1602,7 @@ export type ReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 export type ReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   event?: boolean | Prisma.Report$eventArgs<ExtArgs>
-  submittedBy?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  submittedBy?: boolean | Prisma.Report$submittedByArgs<ExtArgs>
   duplicateOf?: boolean | Prisma.Report$duplicateOfArgs<ExtArgs>
 }
 
@@ -1426,9 +1611,10 @@ export type $ReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   objects: {
     category: Prisma.$CategoryPayload<ExtArgs>
     event: Prisma.$EventPayload<ExtArgs> | null
-    submittedBy: Prisma.$UserPayload<ExtArgs>
+    submittedBy: Prisma.$UserPayload<ExtArgs> | null
     duplicateOf: Prisma.$ReportPayload<ExtArgs> | null
     duplicates: Prisma.$ReportPayload<ExtArgs>[]
+    guestSubmission: Prisma.$GuestReportSubmissionPayload<ExtArgs> | null
     media: Prisma.$ReportMediaPayload<ExtArgs>[]
     history: Prisma.$ReportHistoryPayload<ExtArgs>[]
     opportunities: Prisma.$ReportOpportunityPayload<ExtArgs>[]
@@ -1442,7 +1628,9 @@ export type $ReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     description: string
     categoryId: string
     eventId: string | null
-    submittedByUserId: string
+    submittedByUserId: string | null
+    guestEmail: string | null
+    guestName: string | null
     status: $Enums.ReportStatus
     version: number
     duplicateOfReportId: string | null
@@ -1773,9 +1961,10 @@ export interface Prisma__ReportClient<T, Null = never, ExtArgs extends runtime.T
   readonly [Symbol.toStringTag]: "PrismaPromise"
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   event<T extends Prisma.Report$eventArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$eventArgs<ExtArgs>>): Prisma.Prisma__EventClient<runtime.Types.Result.GetResult<Prisma.$EventPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-  submittedBy<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  submittedBy<T extends Prisma.Report$submittedByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$submittedByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   duplicateOf<T extends Prisma.Report$duplicateOfArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$duplicateOfArgs<ExtArgs>>): Prisma.Prisma__ReportClient<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   duplicates<T extends Prisma.Report$duplicatesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$duplicatesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  guestSubmission<T extends Prisma.Report$guestSubmissionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$guestSubmissionArgs<ExtArgs>>): Prisma.Prisma__GuestReportSubmissionClient<runtime.Types.Result.GetResult<Prisma.$GuestReportSubmissionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   media<T extends Prisma.Report$mediaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$mediaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportMediaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   history<T extends Prisma.Report$historyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$historyArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportHistoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   opportunities<T extends Prisma.Report$opportunitiesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Report$opportunitiesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportOpportunityPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1817,6 +2006,8 @@ export interface ReportFieldRefs {
   readonly categoryId: Prisma.FieldRef<"Report", 'String'>
   readonly eventId: Prisma.FieldRef<"Report", 'String'>
   readonly submittedByUserId: Prisma.FieldRef<"Report", 'String'>
+  readonly guestEmail: Prisma.FieldRef<"Report", 'String'>
+  readonly guestName: Prisma.FieldRef<"Report", 'String'>
   readonly status: Prisma.FieldRef<"Report", 'ReportStatus'>
   readonly version: Prisma.FieldRef<"Report", 'Int'>
   readonly duplicateOfReportId: Prisma.FieldRef<"Report", 'String'>
@@ -2156,6 +2347,25 @@ export type Report$eventArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 }
 
 /**
+ * Report.submittedBy
+ */
+export type Report$submittedByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+}
+
+/**
  * Report.duplicateOf
  */
 export type Report$duplicateOfArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2196,6 +2406,25 @@ export type Report$duplicatesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * Report.guestSubmission
+ */
+export type Report$guestSubmissionArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GuestReportSubmission
+   */
+  select?: Prisma.GuestReportSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GuestReportSubmission
+   */
+  omit?: Prisma.GuestReportSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GuestReportSubmissionInclude<ExtArgs> | null
+  where?: Prisma.GuestReportSubmissionWhereInput
 }
 
 /**

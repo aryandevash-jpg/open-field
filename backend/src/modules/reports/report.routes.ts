@@ -3,7 +3,9 @@ import { requireAuth, requirePlatformAdmin } from "../../middleware/auth.js";
 import { claimReport, getOpportunities, listReportAssignments } from "../assignments/assignment.controller.js";
 import {
   addComment,
+  confirmGuestReport,
   correctReport,
+  createGuestReport,
   declineOpportunity,
   editReport,
   subscribe,
@@ -27,6 +29,10 @@ import {
 const router = Router();
 
 router.post("/", requireAuth, createReport);
+// Guest reporting: stage + email verification link (no sign-in required).
+// Declared before "/:reportId" so "guest" is not treated as an id.
+router.post("/guest", createGuestReport);
+router.post("/guest/confirm", confirmGuestReport);
 router.get("/", requireAuth, listReports);
 // Before "/:reportId" so "opportunities" is not read as an id.
 router.get("/opportunities", requireAuth, getOpportunities);

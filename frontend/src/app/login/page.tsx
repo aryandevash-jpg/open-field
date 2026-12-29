@@ -100,6 +100,12 @@ export default function LoginPage() {
             </>
           )}
         </button>
+        <p className="text-center text-xs text-slate-500">
+          Just want to flag a problem?{" "}
+          <Link href="/reports/guest" className="font-semibold text-emerald-700 hover:underline">
+            Report an issue as a guest
+          </Link>
+        </p>
       </form>
     </AuthShell>
   );

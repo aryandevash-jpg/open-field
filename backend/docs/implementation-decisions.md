@@ -37,6 +37,21 @@ PostGIS 3.6, Prisma 7 with `@prisma/adapter-pg`, zod 4, `node:test` + tsx.
 
 ---
 
+## 17. Resend email, verified-email report gate, and guest reporting (2026-12-30)
+
+**What it does**
+- **Resend email provider.** `src/lib/mailer.ts` sends outgoing mail (verification links, password resets, invitations, report updates, guest confirmations) via the Resend REST API (`fetch` to `https://api.resend.com/emails`, zero new dependencies) when `RESEND_API_KEY` is set. Falls back to `SMTP_URL` and then the server console for local dev. `Mail` now also accepts optional `html`.
+- **Verified email required for signed-in reports.** `POST /api/v1/reports` rejects signed-in users whose `emailVerifiedAt` is null with 403 `EMAIL_NOT_VERIFIED`. `/reports/new` shows a verification-required notice with a resend button instead of the form.
+- **Guest reporting with email verification.** Guests submit independent reports (no `eventId`) at `/reports/guest` (`POST /api/v1/reports/guest`), including direct-to-storage image uploads via public `POST /api/v1/uploads/guest` (isolated under `uploads/guest/`). Submissions are staged in `GuestReportSubmission` and nothing enters `Report` until the guest opens the emailed confirmation link (`POST /api/v1/reports/guest/confirm`). Published guest reports have `submittedByUserId = NULL`, `eventId = NULL`, `guestEmail`, optional `guestName`, and `ReportHistory.actorUserId = NULL`. Subsequent `EMAILED` status updates go straight to `guestEmail`.
+
+Migration `20261230010000_add_guest_reporting`: makes `Report.submittedByUserId` and `ReportHistory.actorUserId` nullable, adds `Report.guestEmail` / `Report.guestName` and table `GuestReportSubmission`, with CHECK constraints (`Report_reporter_check`, `Report_guest_independent_check`, `Report_guest_email_lowercase_check`, `GuestReportSubmission_email_lowercase_check`, `GuestReportSubmission_confirmed_report_check`).
+
+Public endpoints added: `GET /api/v1/categories/public`, `POST /api/v1/uploads/guest`, `POST /api/v1/reports/guest`, `POST /api/v1/reports/guest/confirm`.
+
+**Tests:** `tests/unit/mailer.test.ts` (Resend payload/errors), `tests/unit/storage.test.ts` (guest key isolation), `tests/db/reports.test.ts` (`EMAIL_NOT_VERIFIED`), `tests/db/guest-reports.test.ts` (staging, confirmation, single-use, expiry, update emails, spoofed user key).
+
+---
+
 ## 16. MVP completion: distance matching, edit diff, team capacity, opportunity status, collaborator work, org-match emails
 
 **What it does**

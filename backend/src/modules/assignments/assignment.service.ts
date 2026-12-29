@@ -93,9 +93,9 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
     return await transaction(async (tx) => {
       // Lock the report so a concurrent verifier action or claim waits.
       const [report] = await tx.$queryRaw<
-        { id: string; status: ReportStatus; eventId: string | null; title: string; submittedByUserId: string }[]
+        { id: string; status: ReportStatus; eventId: string | null; title: string; submittedByUserId: string | null; guestEmail: string | null }[]
       >`
-        SELECT "id", "status", "eventId", "title", "submittedByUserId" FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
+        SELECT "id", "status", "eventId", "title", "submittedByUserId", "guestEmail" FROM "Report" WHERE "id" = ${reportId} FOR UPDATE
       `;
       if (!report || !(await canOrganizationClaim(tx, team.organizationId, report))) {
         throw new Error("REPORT_NOT_FOUND");
@@ -115,7 +115,7 @@ export const claimReport = async (userId: string, reportId: string, teamId: stri
       });
       await notifyReportFollowers(
         tx,
-        { id: reportId, submittedByUserId: report.submittedByUserId },
+        { id: reportId, submittedByUserId: report.submittedByUserId, guestEmail: report.guestEmail },
         {
           type: "REPORT_CLAIMED",
           forSubmitter: `A team is taking on your report "${report.title}"`,
@@ -219,7 +219,7 @@ export const completeAssignment = async (
     if (reportCount === 0) throw new Error("REPORT_INVALID_TRANSITION");
     const report = await tx.report.findUniqueOrThrow({
       where: { id: assignment.reportId },
-      select: { id: true, title: true, submittedByUserId: true },
+      select: { id: true, title: true, submittedByUserId: true, guestEmail: true },
     });
     await notifyReportFollowers(
       tx,

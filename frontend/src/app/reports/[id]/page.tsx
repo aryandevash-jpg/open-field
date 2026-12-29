@@ -144,7 +144,7 @@ export default function ReportDetailPage() {
                 <li key={h.id} className="text-sm">
                   <p className="font-medium text-slate-800">{h.action.replaceAll("_", " ").toLowerCase()}</p>
                   <p className="text-xs text-slate-500">
-                    {h.actor.name} · {formatDate(h.createdAt)}
+                    {h.actor?.name ?? (r.guestName ? `${r.guestName} (guest)` : "Guest")} · {formatDate(h.createdAt)}
                   </p>
                   {h.reason && <p className="text-xs text-slate-700">“{h.reason}”</p>}
                 </li>

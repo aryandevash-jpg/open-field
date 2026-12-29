@@ -210,6 +210,7 @@ export type CategoryWhereInput = {
   children?: Prisma.CategoryListRelationFilter
   organizationCategories?: Prisma.OrganizationCategoryListRelationFilter
   reports?: Prisma.ReportListRelationFilter
+  guestSubmissions?: Prisma.GuestReportSubmissionListRelationFilter
 }
 
 export type CategoryOrderByWithRelationInput = {
@@ -225,6 +226,7 @@ export type CategoryOrderByWithRelationInput = {
   children?: Prisma.CategoryOrderByRelationAggregateInput
   organizationCategories?: Prisma.OrganizationCategoryOrderByRelationAggregateInput
   reports?: Prisma.ReportOrderByRelationAggregateInput
+  guestSubmissions?: Prisma.GuestReportSubmissionOrderByRelationAggregateInput
 }
 
 export type CategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -243,6 +245,7 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   children?: Prisma.CategoryListRelationFilter
   organizationCategories?: Prisma.OrganizationCategoryListRelationFilter
   reports?: Prisma.ReportListRelationFilter
+  guestSubmissions?: Prisma.GuestReportSubmissionListRelationFilter
 }, "id" | "slug">
 
 export type CategoryOrderByWithAggregationInput = {
@@ -285,6 +288,7 @@ export type CategoryCreateInput = {
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateInput = {
@@ -299,6 +303,7 @@ export type CategoryUncheckedCreateInput = {
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUpdateInput = {
@@ -313,6 +318,7 @@ export type CategoryUpdateInput = {
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateInput = {
@@ -327,6 +333,7 @@ export type CategoryUncheckedUpdateInput = {
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateManyInput = {
@@ -494,6 +501,14 @@ export type CategoryUpdateOneRequiredWithoutReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutReportsInput, Prisma.CategoryUpdateWithoutReportsInput>, Prisma.CategoryUncheckedUpdateWithoutReportsInput>
 }
 
+export type CategoryUpdateOneRequiredWithoutGuestSubmissionsNestedInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutGuestSubmissionsInput, Prisma.CategoryUncheckedCreateWithoutGuestSubmissionsInput>
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutGuestSubmissionsInput
+  upsert?: Prisma.CategoryUpsertWithoutGuestSubmissionsInput
+  connect?: Prisma.CategoryWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CategoryUpdateToOneWithWhereWithoutGuestSubmissionsInput, Prisma.CategoryUpdateWithoutGuestSubmissionsInput>, Prisma.CategoryUncheckedUpdateWithoutGuestSubmissionsInput>
+}
+
 export type CategoryCreateWithoutChildrenInput = {
   id?: string
   name: string
@@ -505,6 +520,7 @@ export type CategoryCreateWithoutChildrenInput = {
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
   organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutChildrenInput = {
@@ -518,6 +534,7 @@ export type CategoryUncheckedCreateWithoutChildrenInput = {
   updatedAt?: Date | string
   organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutChildrenInput = {
@@ -536,6 +553,7 @@ export type CategoryCreateWithoutParentInput = {
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutParentInput = {
@@ -549,6 +567,7 @@ export type CategoryUncheckedCreateWithoutParentInput = {
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutCategoryInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutParentInput = {
@@ -583,6 +602,7 @@ export type CategoryUpdateWithoutChildrenInput = {
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutChildrenInput = {
@@ -596,6 +616,7 @@ export type CategoryUncheckedUpdateWithoutChildrenInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUpsertWithWhereUniqueWithoutParentInput = {
@@ -639,6 +660,7 @@ export type CategoryCreateWithoutOrganizationCategoriesInput = {
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
   reports?: Prisma.ReportCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutOrganizationCategoriesInput = {
@@ -652,6 +674,7 @@ export type CategoryUncheckedCreateWithoutOrganizationCategoriesInput = {
   updatedAt?: Date | string
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
   reports?: Prisma.ReportUncheckedCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutOrganizationCategoriesInput = {
@@ -681,6 +704,7 @@ export type CategoryUpdateWithoutOrganizationCategoriesInput = {
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
   reports?: Prisma.ReportUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutOrganizationCategoriesInput = {
@@ -694,6 +718,7 @@ export type CategoryUncheckedUpdateWithoutOrganizationCategoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateWithoutReportsInput = {
@@ -707,6 +732,7 @@ export type CategoryCreateWithoutReportsInput = {
   parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
   children?: Prisma.CategoryCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryUncheckedCreateWithoutReportsInput = {
@@ -720,6 +746,7 @@ export type CategoryUncheckedCreateWithoutReportsInput = {
   updatedAt?: Date | string
   children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutCategoryInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedCreateNestedManyWithoutCategoryInput
 }
 
 export type CategoryCreateOrConnectWithoutReportsInput = {
@@ -749,6 +776,7 @@ export type CategoryUpdateWithoutReportsInput = {
   parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutReportsInput = {
@@ -762,6 +790,79 @@ export type CategoryUncheckedUpdateWithoutReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedUpdateManyWithoutCategoryNestedInput
+}
+
+export type CategoryCreateWithoutGuestSubmissionsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  parent?: Prisma.CategoryCreateNestedOneWithoutChildrenInput
+  children?: Prisma.CategoryCreateNestedManyWithoutParentInput
+  organizationCategories?: Prisma.OrganizationCategoryCreateNestedManyWithoutCategoryInput
+  reports?: Prisma.ReportCreateNestedManyWithoutCategoryInput
+}
+
+export type CategoryUncheckedCreateWithoutGuestSubmissionsInput = {
+  id?: string
+  name: string
+  slug: string
+  description?: string | null
+  isActive?: boolean
+  parentId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.CategoryUncheckedCreateNestedManyWithoutParentInput
+  organizationCategories?: Prisma.OrganizationCategoryUncheckedCreateNestedManyWithoutCategoryInput
+  reports?: Prisma.ReportUncheckedCreateNestedManyWithoutCategoryInput
+}
+
+export type CategoryCreateOrConnectWithoutGuestSubmissionsInput = {
+  where: Prisma.CategoryWhereUniqueInput
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutGuestSubmissionsInput, Prisma.CategoryUncheckedCreateWithoutGuestSubmissionsInput>
+}
+
+export type CategoryUpsertWithoutGuestSubmissionsInput = {
+  update: Prisma.XOR<Prisma.CategoryUpdateWithoutGuestSubmissionsInput, Prisma.CategoryUncheckedUpdateWithoutGuestSubmissionsInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutGuestSubmissionsInput, Prisma.CategoryUncheckedCreateWithoutGuestSubmissionsInput>
+  where?: Prisma.CategoryWhereInput
+}
+
+export type CategoryUpdateToOneWithWhereWithoutGuestSubmissionsInput = {
+  where?: Prisma.CategoryWhereInput
+  data: Prisma.XOR<Prisma.CategoryUpdateWithoutGuestSubmissionsInput, Prisma.CategoryUncheckedUpdateWithoutGuestSubmissionsInput>
+}
+
+export type CategoryUpdateWithoutGuestSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  parent?: Prisma.CategoryUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
+  organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutCategoryNestedInput
+  reports?: Prisma.ReportUpdateManyWithoutCategoryNestedInput
+}
+
+export type CategoryUncheckedUpdateWithoutGuestSubmissionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
+  organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutCategoryNestedInput
+  reports?: Prisma.ReportUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryCreateManyParentInput = {
@@ -785,6 +886,7 @@ export type CategoryUpdateWithoutParentInput = {
   children?: Prisma.CategoryUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutParentInput = {
@@ -798,6 +900,7 @@ export type CategoryUncheckedUpdateWithoutParentInput = {
   children?: Prisma.CategoryUncheckedUpdateManyWithoutParentNestedInput
   organizationCategories?: Prisma.OrganizationCategoryUncheckedUpdateManyWithoutCategoryNestedInput
   reports?: Prisma.ReportUncheckedUpdateManyWithoutCategoryNestedInput
+  guestSubmissions?: Prisma.GuestReportSubmissionUncheckedUpdateManyWithoutCategoryNestedInput
 }
 
 export type CategoryUncheckedUpdateManyWithoutParentInput = {
@@ -819,12 +922,14 @@ export type CategoryCountOutputType = {
   children: number
   organizationCategories: number
   reports: number
+  guestSubmissions: number
 }
 
 export type CategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | CategoryCountOutputTypeCountChildrenArgs
   organizationCategories?: boolean | CategoryCountOutputTypeCountOrganizationCategoriesArgs
   reports?: boolean | CategoryCountOutputTypeCountReportsArgs
+  guestSubmissions?: boolean | CategoryCountOutputTypeCountGuestSubmissionsArgs
 }
 
 /**
@@ -858,6 +963,13 @@ export type CategoryCountOutputTypeCountReportsArgs<ExtArgs extends runtime.Type
   where?: Prisma.ReportWhereInput
 }
 
+/**
+ * CategoryCountOutputType without action
+ */
+export type CategoryCountOutputTypeCountGuestSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.GuestReportSubmissionWhereInput
+}
+
 
 export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -872,6 +984,7 @@ export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   children?: boolean | Prisma.Category$childrenArgs<ExtArgs>
   organizationCategories?: boolean | Prisma.Category$organizationCategoriesArgs<ExtArgs>
   reports?: boolean | Prisma.Category$reportsArgs<ExtArgs>
+  guestSubmissions?: boolean | Prisma.Category$guestSubmissionsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
@@ -916,6 +1029,7 @@ export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   children?: boolean | Prisma.Category$childrenArgs<ExtArgs>
   organizationCategories?: boolean | Prisma.Category$organizationCategoriesArgs<ExtArgs>
   reports?: boolean | Prisma.Category$reportsArgs<ExtArgs>
+  guestSubmissions?: boolean | Prisma.Category$guestSubmissionsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -932,6 +1046,7 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     children: Prisma.$CategoryPayload<ExtArgs>[]
     organizationCategories: Prisma.$OrganizationCategoryPayload<ExtArgs>[]
     reports: Prisma.$ReportPayload<ExtArgs>[]
+    guestSubmissions: Prisma.$GuestReportSubmissionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1340,6 +1455,7 @@ export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime
   children<T extends Prisma.Category$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organizationCategories<T extends Prisma.Category$organizationCategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$organizationCategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrganizationCategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reports<T extends Prisma.Category$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  guestSubmissions<T extends Prisma.Category$guestSubmissionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$guestSubmissionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GuestReportSubmissionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1866,6 +1982,30 @@ export type Category$reportsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.ReportScalarFieldEnum | Prisma.ReportScalarFieldEnum[]
+}
+
+/**
+ * Category.guestSubmissions
+ */
+export type Category$guestSubmissionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the GuestReportSubmission
+   */
+  select?: Prisma.GuestReportSubmissionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the GuestReportSubmission
+   */
+  omit?: Prisma.GuestReportSubmissionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.GuestReportSubmissionInclude<ExtArgs> | null
+  where?: Prisma.GuestReportSubmissionWhereInput
+  orderBy?: Prisma.GuestReportSubmissionOrderByWithRelationInput | Prisma.GuestReportSubmissionOrderByWithRelationInput[]
+  cursor?: Prisma.GuestReportSubmissionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.GuestReportSubmissionScalarFieldEnum | Prisma.GuestReportSubmissionScalarFieldEnum[]
 }
 
 /**

@@ -107,6 +107,11 @@ export type ReportMedia = Prisma.ReportMediaModel
  */
 export type ReportHistory = Prisma.ReportHistoryModel
 /**
+ * Model GuestReportSubmission
+ * 
+ */
+export type GuestReportSubmission = Prisma.GuestReportSubmissionModel
+/**
  * Model ReportOpportunity
  * 
  */

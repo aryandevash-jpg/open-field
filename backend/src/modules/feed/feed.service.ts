@@ -17,7 +17,7 @@ type FeedRow = {
   status: ReportStatus;
   categoryName: string;
   eventId: string | null;
-  submittedByUserId: string;
+  submittedByUserId: string | null;
   createdAt: Date;
   updatedAt: Date;
   distanceMeters: number;

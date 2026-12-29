@@ -14,7 +14,9 @@ export const env = {
   REDIS_URL: process.env.REDIS_URL,
   // The web app's address, used in links sent by email.
   APP_URL: (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, ""),
-  // Optional: without SMTP_URL emails are printed to the server console (dev).
+  // Optional: with RESEND_API_KEY mail goes through Resend (REST API);
+  // else with SMTP_URL through SMTP; else printed to the server console (dev).
+  RESEND_API_KEY: process.env.RESEND_API_KEY,
   SMTP_URL: process.env.SMTP_URL,
   MAIL_FROM: process.env.MAIL_FROM || "OpenField <no-reply@openfield.local>",
   // Optional: without S3_BUCKET photo uploads are disabled (URL media still works).

@@ -23,13 +23,17 @@ const s3 = () => {
 };
 
 // Keys are namespaced by uploader so a user can only attach their own uploads.
-export const uploadKeyPrefix = (userId: string) => `uploads/${userId}/`;
-export const isOwnUploadKey = (userId: string, key: string) =>
-  key.startsWith(uploadKeyPrefix(userId)) && /^uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(key);
+// Guests share `uploads/guest/` and can never reference a user's namespace.
+export const GUEST_UPLOAD_OWNER = "guest";
+export const uploadKeyPrefix = (ownerId: string) => `uploads/${ownerId}/`;
+export const isOwnUploadKey = (ownerId: string, key: string) =>
+  ownerId === GUEST_UPLOAD_OWNER
+    ? /^uploads\/guest\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(key)
+    : key.startsWith(uploadKeyPrefix(ownerId)) && /^uploads\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/.test(key);
 
-export const createUploadUrl = async (userId: string, contentType: ImageType) => {
+export const createUploadUrl = async (ownerId: string, contentType: ImageType) => {
   const { client, bucket } = s3();
-  const key = `${uploadKeyPrefix(userId)}${randomUUID()}.${ALLOWED_IMAGE_TYPES[contentType]}`;
+  const key = `${uploadKeyPrefix(ownerId)}${randomUUID()}.${ALLOWED_IMAGE_TYPES[contentType]}`;
   // Content-Type is signed, so the PUT must send exactly the declared type.
   const uploadUrl = await getSignedUrl(client, new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType }), {
     expiresIn: UPLOAD_URL_TTL_SECONDS,
@@ -38,10 +42,12 @@ export const createUploadUrl = async (userId: string, contentType: ImageType) =>
   return { key, uploadUrl, contentType, expiresInSeconds: UPLOAD_URL_TTL_SECONDS, maxBytes: MAX_UPLOAD_BYTES };
 };
 
+export const createGuestUploadUrl = (contentType: ImageType) => createUploadUrl(GUEST_UPLOAD_OWNER, contentType);
+
 // A signed PUT cannot cap the size, so the size and type are checked here,
 // before the key is attached to a report.
-export const assertUploadedImage = async (userId: string, key: string) => {
-  if (!isOwnUploadKey(userId, key)) throw new Error("UPLOAD_INVALID");
+export const assertUploadedImage = async (ownerId: string, key: string) => {
+  if (!isOwnUploadKey(ownerId, key)) throw new Error("UPLOAD_INVALID");
   const { client, bucket } = s3();
   const head = await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key })).catch(() => undefined);
   if (!head) throw new Error("UPLOAD_INVALID");

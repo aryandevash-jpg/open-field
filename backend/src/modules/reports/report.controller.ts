@@ -1,8 +1,10 @@
-import type { Response } from "express";
+import type { Request, Response } from "express";
 import type { AuthenticatedRequest } from "../../middleware/auth.js";
 import {
   commentSchema,
+  confirmGuestReportSchema,
   correctReportSchema,
+  createGuestReportSchema,
   editReportSchema,
   createReportSchema,
   listReportsSchema,
@@ -21,6 +23,16 @@ import * as reportService from "./report.service.js";
 export const createReport = async (req: AuthenticatedRequest, res: Response) => {
   const data = createReportSchema.parse(req.body);
   res.status(201).json({ success: true, data: await reportService.createReport(req.auth!.userId, data) });
+};
+
+export const createGuestReport = async (req: Request, res: Response) => {
+  const data = createGuestReportSchema.parse(req.body);
+  res.status(202).json({ success: true, data: await reportService.createGuestReport(data) });
+};
+
+export const confirmGuestReport = async (req: Request, res: Response) => {
+  const { token } = confirmGuestReportSchema.parse(req.body);
+  res.status(201).json({ success: true, data: await reportService.confirmGuestReport(token) });
 };
 
 export const listReports = async (req: AuthenticatedRequest, res: Response) => {

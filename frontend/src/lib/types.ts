@@ -55,7 +55,8 @@ export type Report = {
   description: string;
   categoryId: string;
   eventId: string | null;
-  submittedByUserId: string;
+  submittedByUserId: string | null;
+  guestName?: string | null;
   status: ReportStatus;
   version: number;
   isSubscribed?: boolean;
@@ -72,7 +73,7 @@ export type HistoryEntry = {
   toStatus: ReportStatus | null;
   reason: string | null;
   createdAt: string;
-  actor: { id: string; name: string };
+  actor: { id: string; name: string } | null;
 };
 
 export type Comment = { id: string; body: string; createdAt: string; author: { id: string; name: string } };

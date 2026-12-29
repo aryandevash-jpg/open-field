@@ -14,7 +14,13 @@ const MAX_BYTES = 10 * 1024 * 1024;
 // Uploads photos straight to the storage bucket with signed URLs from
 // POST /uploads, and also accepts pasted links. Reports the media list to
 // send via onChange; `busy` is true while any upload is still running.
-export function PhotoUploader({ onChange }: { onChange: (media: MediaInput[], busy: boolean) => void }) {
+export function PhotoUploader({
+  onChange,
+  uploadEndpoint = "/uploads",
+}: {
+  onChange: (media: MediaInput[], busy: boolean) => void;
+  uploadEndpoint?: string;
+}) {
   const [uploads, setUploads] = useState<Upload[]>([]);
   const [links, setLinks] = useState("");
   const [disabled, setDisabled] = useState<string | null>(null);
@@ -34,7 +40,7 @@ export function PhotoUploader({ onChange }: { onChange: (media: MediaInput[], bu
     if (!ACCEPT.includes(file.type)) return update(name, { error: "Only JPEG, PNG or WebP" });
     if (file.size > MAX_BYTES) return update(name, { error: "Larger than 10 MB" });
     try {
-      const target = await api<{ key: string; uploadUrl: string }>("POST", "/uploads", { contentType: file.type });
+      const target = await api<{ key: string; uploadUrl: string }>("POST", uploadEndpoint, { contentType: file.type });
       const response = await fetch(target.uploadUrl, { method: "PUT", headers: { "content-type": file.type }, body: file });
       if (!response.ok) throw new Error(`Upload failed (${response.status})`);
       update(name, { key: target.key });

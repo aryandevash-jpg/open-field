@@ -32,7 +32,7 @@ after asking).
   notifications and the report-update emails.
 - Organization ownership transfer flow.
 - Digest instead of one email per report update.
-- Real email provider / HTML email templates (dev falls back to console).
+- Real email provider / HTML email templates — Resend REST API integration added (`RESEND_API_KEY`, fallback to `SMTP_URL` / console). HTML templates remain optional.
 
 ## Frontend
 
@@ -50,7 +50,8 @@ after asking).
 
 ## Product decisions (ask first)
 
-- Requiring a verified email before reports (or anything else).
+- Requiring a verified email before reports — done: signed-in users receive 403 `EMAIL_NOT_VERIFIED` until verified; guest reports require confirming the emailed link before publishing.
+- Guest reporting — done: independent reports with direct object-storage uploads (`uploads/guest/`) and email verification before publishing.
 - Geography caveats: great-circle edges and planar `ST_IsValid` for large
   country-scale shapes.
 

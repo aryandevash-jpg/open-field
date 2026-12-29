@@ -60,6 +60,7 @@ export const errorResponses: Record<string, { status: number; message: string }>
   INVITATION_EMAIL_MISMATCH: { status: 403, message: "This invitation was sent to a different email address; sign in with that address to accept it" },
   TOKEN_INVALID: { status: 400, message: "This link is invalid, already used or expired; ask for a new one" },
   EMAIL_ALREADY_VERIFIED: { status: 409, message: "This email address is already verified" },
+  EMAIL_NOT_VERIFIED: { status: 403, message: "Please verify your email address before submitting a report" },
   EMAIL_UNCHANGED: { status: 422, message: "That is already your email address" },
   TEAM_NAME_TAKEN: { status: 409, message: "Another team in this organization already has that name" },
 

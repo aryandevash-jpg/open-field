@@ -663,10 +663,12 @@ export type UserUpdateOneWithoutReviewedParticipationsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReviewedParticipationsInput, Prisma.UserUpdateWithoutReviewedParticipationsInput>, Prisma.UserUncheckedUpdateWithoutReviewedParticipationsInput>
 }
 
-export type UserUpdateOneRequiredWithoutSubmittedReportsNestedInput = {
+export type UserUpdateOneWithoutSubmittedReportsNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutSubmittedReportsInput, Prisma.UserUncheckedCreateWithoutSubmittedReportsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutSubmittedReportsInput
   upsert?: Prisma.UserUpsertWithoutSubmittedReportsInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSubmittedReportsInput, Prisma.UserUpdateWithoutSubmittedReportsInput>, Prisma.UserUncheckedUpdateWithoutSubmittedReportsInput>
 }
@@ -677,10 +679,12 @@ export type UserCreateNestedOneWithoutReportHistoryInput = {
   connect?: Prisma.UserWhereUniqueInput
 }
 
-export type UserUpdateOneRequiredWithoutReportHistoryNestedInput = {
+export type UserUpdateOneWithoutReportHistoryNestedInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReportHistoryInput, Prisma.UserUncheckedCreateWithoutReportHistoryInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReportHistoryInput
   upsert?: Prisma.UserUpsertWithoutReportHistoryInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReportHistoryInput, Prisma.UserUpdateWithoutReportHistoryInput>, Prisma.UserUncheckedUpdateWithoutReportHistoryInput>
 }

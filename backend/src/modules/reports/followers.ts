@@ -49,19 +49,38 @@ const emailUpdate = (userIds: string[], reportId: string, title: string) => {
   });
 };
 
+// Sends a status update email directly to a guest reporter (no account, so no
+// account settings or auth-gated report link).
+const emailGuestUpdate = (guestEmail: string, title: string) => {
+  afterCommit(() => {
+    void sendMail({
+      to: guestEmail,
+      subject: title,
+      text: [
+        title,
+        "",
+        "You get these emails because you submitted this issue as a guest on OpenField.",
+      ].join("\n"),
+    });
+  });
+};
+
 // Tells everyone following a report about a change: the submitter (always)
-// with `forSubmitter`, and users who subscribed with `forFollowers`. The
-// person who made the change is skipped. Important updates are also emailed.
+// with `forSubmitter` (or `guestEmail` for guest reports), and users who
+// subscribed with `forFollowers`. The person who made the change is skipped.
+// Important updates are also emailed.
 export const notifyReportFollowers = async (
   tx: Prisma.TransactionClient,
-  report: { id: string; submittedByUserId: string },
+  report: { id: string; submittedByUserId: string | null; guestEmail?: string | null },
   message: { type: string; forSubmitter: string; forFollowers: string },
   actorUserId: string
 ) => {
-  const submitter = report.submittedByUserId === actorUserId ? [] : [report.submittedByUserId];
+  const submitter =
+    report.submittedByUserId && report.submittedByUserId !== actorUserId ? [report.submittedByUserId] : [];
   await notify(tx, submitter, { type: message.type, title: message.forSubmitter, reportId: report.id });
+  const excludeIds = [actorUserId, ...(report.submittedByUserId ? [report.submittedByUserId] : [])];
   const subscribers = await tx.reportSubscription.findMany({
-    where: { reportId: report.id, userId: { notIn: [report.submittedByUserId, actorUserId] } },
+    where: { reportId: report.id, userId: { notIn: excludeIds } },
     select: { userId: true },
   });
   const followers = subscribers.map((s) => s.userId);
@@ -69,6 +88,9 @@ export const notifyReportFollowers = async (
 
   if (EMAILED.has(message.type)) {
     emailUpdate(submitter, report.id, message.forSubmitter);
+    if (!report.submittedByUserId && report.guestEmail) {
+      emailGuestUpdate(report.guestEmail, message.forSubmitter);
+    }
     emailUpdate(followers, report.id, message.forFollowers);
   }
 };

@@ -410,6 +410,7 @@ export const ModelName = {
   Report: 'Report',
   ReportMedia: 'ReportMedia',
   ReportHistory: 'ReportHistory',
+  GuestReportSubmission: 'GuestReportSubmission',
   ReportOpportunity: 'ReportOpportunity',
   Assignment: 'Assignment',
   AssignmentCollaboration: 'AssignmentCollaboration',
@@ -435,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "organization" | "organizationMembership" | "team" | "teamMembership" | "category" | "organizationCategory" | "organizationServiceArea" | "event" | "eventParticipation" | "report" | "reportMedia" | "reportHistory" | "reportOpportunity" | "assignment" | "assignmentCollaboration" | "assignmentCollaborationTeam" | "reportComment" | "notification" | "reportSubscription" | "refreshToken" | "accountToken" | "organizationInvitation"
+    modelProps: "user" | "organization" | "organizationMembership" | "team" | "teamMembership" | "category" | "organizationCategory" | "organizationServiceArea" | "event" | "eventParticipation" | "report" | "reportMedia" | "reportHistory" | "guestReportSubmission" | "reportOpportunity" | "assignment" | "assignmentCollaboration" | "assignmentCollaborationTeam" | "reportComment" | "notification" | "reportSubscription" | "refreshToken" | "accountToken" | "organizationInvitation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1369,6 +1370,64 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    GuestReportSubmission: {
+      payload: Prisma.$GuestReportSubmissionPayload<ExtArgs>
+      fields: Prisma.GuestReportSubmissionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.GuestReportSubmissionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.GuestReportSubmissionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>
+        }
+        findFirst: {
+          args: Prisma.GuestReportSubmissionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.GuestReportSubmissionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>
+        }
+        findMany: {
+          args: Prisma.GuestReportSubmissionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>[]
+        }
+        delete: {
+          args: Prisma.GuestReportSubmissionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>
+        }
+        update: {
+          args: Prisma.GuestReportSubmissionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>
+        }
+        deleteMany: {
+          args: Prisma.GuestReportSubmissionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.GuestReportSubmissionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.GuestReportSubmissionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$GuestReportSubmissionPayload>[]
+        }
+        aggregate: {
+          args: Prisma.GuestReportSubmissionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateGuestReportSubmission>
+        }
+        groupBy: {
+          args: Prisma.GuestReportSubmissionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuestReportSubmissionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.GuestReportSubmissionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.GuestReportSubmissionCountAggregateOutputType> | number
+        }
+      }
+    }
     ReportOpportunity: {
       payload: Prisma.$ReportOpportunityPayload<ExtArgs>
       fields: Prisma.ReportOpportunityFieldRefs
@@ -2289,6 +2348,8 @@ export const ReportScalarFieldEnum = {
   categoryId: 'categoryId',
   eventId: 'eventId',
   submittedByUserId: 'submittedByUserId',
+  guestEmail: 'guestEmail',
+  guestName: 'guestName',
   status: 'status',
   version: 'version',
   duplicateOfReportId: 'duplicateOfReportId',
@@ -2324,6 +2385,24 @@ export const ReportHistoryScalarFieldEnum = {
 } as const
 
 export type ReportHistoryScalarFieldEnum = (typeof ReportHistoryScalarFieldEnum)[keyof typeof ReportHistoryScalarFieldEnum]
+
+
+export const GuestReportSubmissionScalarFieldEnum = {
+  id: 'id',
+  title: 'title',
+  description: 'description',
+  categoryId: 'categoryId',
+  media: 'media',
+  guestEmail: 'guestEmail',
+  guestName: 'guestName',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  confirmedAt: 'confirmedAt',
+  reportId: 'reportId',
+  createdAt: 'createdAt'
+} as const
+
+export type GuestReportSubmissionScalarFieldEnum = (typeof GuestReportSubmissionScalarFieldEnum)[keyof typeof GuestReportSubmissionScalarFieldEnum]
 
 
 export const ReportOpportunityScalarFieldEnum = {
@@ -2476,6 +2555,13 @@ export const NullableJsonNullValueInput = {
 } as const
 
 export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2875,6 +2961,7 @@ export type GlobalOmitConfig = {
   report?: Prisma.ReportOmit
   reportMedia?: Prisma.ReportMediaOmit
   reportHistory?: Prisma.ReportHistoryOmit
+  guestReportSubmission?: Prisma.GuestReportSubmissionOmit
   reportOpportunity?: Prisma.ReportOpportunityOmit
   assignment?: Prisma.AssignmentOmit
   assignmentCollaboration?: Prisma.AssignmentCollaborationOmit

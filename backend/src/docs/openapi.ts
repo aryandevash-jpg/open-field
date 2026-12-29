@@ -38,7 +38,9 @@ import {
 } from "../modules/organizations/organization.schema.js";
 import {
   commentSchema,
+  confirmGuestReportSchema,
   correctReportSchema,
+  createGuestReportSchema,
   createReportSchema,
   editReportSchema,
   listReportsSchema,
@@ -127,6 +129,7 @@ export const operations: Operation[] = [
   { method: "delete", path: `${R}/organizations/:organizationId/service-areas/:areaId`, tag: "Capabilities & areas", summary: "Remove a service area", description: "Owners and admins. Soft and idempotent.", access: "user", status: 204 },
 
   // Categories
+  { method: "get", path: `${R}/categories/public`, tag: "Categories", summary: "List active categories (public)", description: "Used by the guest reporting form.", access: "public", query: listCategoriesSchema },
   { method: "get", path: `${R}/categories`, tag: "Categories", summary: "List categories", access: "user", query: listCategoriesSchema },
   { method: "get", path: `${R}/categories/:id`, tag: "Categories", summary: "Get a category", access: "user" },
   { method: "post", path: `${R}/categories`, tag: "Categories", summary: "Create a category", access: "admin", body: createCategorySchema, status: 201 },
@@ -151,7 +154,9 @@ export const operations: Operation[] = [
   { method: "get", path: `${R}/events/:eventId/reports`, tag: "Events", summary: "The event's reports", description: "Host members and approved participants.", access: "user" },
 
   // Reports
-  { method: "post", path: `${R}/reports`, tag: "Reports", summary: "Submit a report", description: "`media` items are `{ url }` (external link) or `{ key }` (from POST /uploads).", access: "user", body: createReportSchema, status: 201 },
+  { method: "post", path: `${R}/reports`, tag: "Reports", summary: "Submit a report", description: "Requires a verified email (`EMAIL_NOT_VERIFIED`). `media` items are `{ url }` (external link) or `{ key }` (from POST /uploads).", access: "user", body: createReportSchema, status: 201 },
+  { method: "post", path: `${R}/reports/guest`, tag: "Reports", summary: "Submit a guest report (pending email verification)", description: "Independent reports only (no `eventId`). `media` items are `{ url }` or `{ key }` from `POST /uploads/guest`. Stages the report and emails a confirmation link; nothing enters the queue until confirmed.", access: "public", body: createGuestReportSchema, status: 202, returns: "`{ message, expiresAt }`." },
+  { method: "post", path: `${R}/reports/guest/confirm`, tag: "Reports", summary: "Confirm a guest report email link", description: "Publishes the staged guest report as `SUBMITTED`.", access: "public", body: confirmGuestReportSchema, status: 201, returns: "`{ id, title, status, createdAt }`." },
   { method: "get", path: `${R}/reports`, tag: "Reports", summary: "List reports", description: "Your own reports; platform admins see all. Newest first, cursor-paginated.", access: "user", query: listReportsSchema, returns: "`{ items, nextCursor }`." },
   { method: "get", path: `${R}/reports/nearby`, tag: "Reports", summary: "Nearby open reports (duplicate suggestions)", description: "Same category, within 150 m, last 30 days. Summaries only.", access: "user", query: nearbyReportsSchema },
   { method: "get", path: `${R}/reports/opportunities`, tag: "Assignments", summary: "Reports an organization can claim", description: "Coordinators of the organization. Fetching the list marks the open ones VIEWED; only still-OPEN ones are returned.", access: "user", query: opportunitiesQuerySchema },
@@ -193,6 +198,7 @@ export const operations: Operation[] = [
   { method: "post", path: `${R}/notifications/read-all`, tag: "Notifications", summary: "Mark all as read", access: "user", status: 204 },
   { method: "post", path: `${R}/notifications/:notificationId/read`, tag: "Notifications", summary: "Mark one as read", access: "user", status: 204 },
   { method: "post", path: `${R}/uploads`, tag: "Uploads", summary: "Get a signed photo upload URL", description: "PUT the file to `uploadUrl` with the same Content-Type within 5 minutes, then send `{ key }` in a report's or completion's `media`. 503 `STORAGE_NOT_CONFIGURED` when no bucket is set up.", access: "user", body: createUploadSchema, status: 201, returns: "`{ key, uploadUrl, contentType, expiresInSeconds, maxBytes }`." },
+  { method: "post", path: `${R}/uploads/guest`, tag: "Uploads", summary: "Get a signed photo upload URL for a guest report", description: "Public upload scoped to `uploads/guest/`. PUT the file to `uploadUrl` with the same Content-Type within 5 minutes, then send `{ key }` in `POST /reports/guest`.", access: "public", body: createUploadSchema, status: 201, returns: "`{ key, uploadUrl, contentType, expiresInSeconds, maxBytes }`." },
   { method: "get", path: `${R}/feed`, tag: "Feed", summary: "What is happening near a point", description: "Reports updated in the last 30 days within the radius (summaries), area stats, organizations covering the point and active events.", access: "user", query: feedQuerySchema },
   { method: "get", path: `${R}/feed/public`, tag: "Feed", summary: "Nearby activity without logging in", description: "The feed for visitors: same shape, locations rounded to ~100 m, distances to 50 m, nothing openable (canView false).", access: "public", query: feedQuerySchema },
 ];

@@ -1,6 +1,6 @@
-import { Router, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import { z } from "zod";
-import { ALLOWED_IMAGE_TYPES, createUploadUrl, type ImageType } from "../../lib/storage.js";
+import { ALLOWED_IMAGE_TYPES, createGuestUploadUrl, createUploadUrl, type ImageType } from "../../lib/storage.js";
 import { requireAuth, type AuthenticatedRequest } from "../../middleware/auth.js";
 
 export const createUploadSchema = z.object({
@@ -14,6 +14,13 @@ const router = Router();
 router.post("/", requireAuth, async (req: AuthenticatedRequest, res: Response) => {
   const { contentType } = createUploadSchema.parse(req.body);
   res.status(201).json({ success: true, data: await createUploadUrl(req.auth!.userId, contentType) });
+});
+
+// Guest photo upload URL: scoped to uploads/guest/ so guests cannot touch
+// signed-in users' uploaded objects.
+router.post("/guest", async (req: Request, res: Response) => {
+  const { contentType } = createUploadSchema.parse(req.body);
+  res.status(201).json({ success: true, data: await createGuestUploadUrl(contentType) });
 });
 
 export default router;

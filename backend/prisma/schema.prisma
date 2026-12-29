@@ -128,6 +128,7 @@ model Category {
 
   organizationCategories OrganizationCategory[]
   reports                Report[]
+  guestSubmissions       GuestReportSubmission[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -231,7 +232,12 @@ model Report {
   categoryId          String
   location            Unsupported("geography(Point, 4326)")
   eventId             String?
-  submittedByUserId   String
+  // Set for signed-in reports; null for verified guest reports (CHECK ensures
+  // exactly one of submittedByUserId / guestEmail is set, and guest reports
+  // are always independent with eventId NULL).
+  submittedByUserId   String?
+  guestEmail          String?
+  guestName           String?
   status              ReportStatus                          @default(SUBMITTED)
   // Incremented on every change; basis for optimistic concurrency later.
   version             Int                                   @default(1)
@@ -240,12 +246,13 @@ model Report {
   createdAt           DateTime                              @default(now())
   updatedAt           DateTime                              @updatedAt
 
-  category      Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  event         Event?               @relation(fields: [eventId], references: [id], onDelete: Restrict)
-  submittedBy   User                 @relation("ReportSubmittedBy", fields: [submittedByUserId], references: [id], onDelete: Restrict)
-  duplicateOf   Report?              @relation("ReportDuplicates", fields: [duplicateOfReportId], references: [id], onDelete: Restrict)
-  duplicates    Report[]             @relation("ReportDuplicates")
-  media         ReportMedia[]
+  category        Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  event           Event?                 @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  submittedBy     User?                  @relation("ReportSubmittedBy", fields: [submittedByUserId], references: [id], onDelete: Restrict)
+  duplicateOf     Report?                @relation("ReportDuplicates", fields: [duplicateOfReportId], references: [id], onDelete: Restrict)
+  duplicates      Report[]               @relation("ReportDuplicates")
+  guestSubmission GuestReportSubmission?
+  media           ReportMedia[]
   history       ReportHistory[]
   opportunities ReportOpportunity[]
   assignments   Assignment[]
@@ -281,7 +288,8 @@ model ReportMedia {
 model ReportHistory {
   id          String        @id @default(uuid())
   reportId    String
-  actorUserId String
+  // Null when a guest submits a report after confirming their email.
+  actorUserId String?
   action      String
   fromStatus  ReportStatus?
   toStatus    ReportStatus?
@@ -291,9 +299,35 @@ model ReportHistory {
   createdAt   DateTime      @default(now())
 
   report Report @relation(fields: [reportId], references: [id], onDelete: Restrict)
-  actor  User   @relation("ReportHistoryActor", fields: [actorUserId], references: [id], onDelete: Restrict)
+  actor  User?  @relation("ReportHistoryActor", fields: [actorUserId], references: [id], onDelete: Restrict)
 
   @@index([reportId, createdAt])
+}
+
+// Staged guest report awaiting email verification via a one-time link.
+// Nothing is inserted into Report until the guest confirms their email, so
+// unverified submissions never enter verifier queues, nearby search, or feeds.
+model GuestReportSubmission {
+  id          String                                @id @default(uuid())
+  title       String
+  description String
+  categoryId  String
+  location    Unsupported("geography(Point, 4326)")
+  media       Json                                  @default("[]")
+  // Stored lower-case.
+  guestEmail  String
+  guestName   String?
+  tokenHash   String                                @unique
+  expiresAt   DateTime                              @db.Timestamptz(3)
+  confirmedAt DateTime?                             @db.Timestamptz(3)
+  reportId    String?                               @unique
+  createdAt   DateTime                              @default(now())
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  report   Report?  @relation(fields: [reportId], references: [id], onDelete: Restrict)
+
+  @@index([guestEmail])
+  @@index([expiresAt])
 }
 
 // ------------------------------------
