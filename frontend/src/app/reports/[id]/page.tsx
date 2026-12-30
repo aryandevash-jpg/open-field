@@ -147,6 +147,23 @@ export default function ReportDetailPage() {
                     {h.actor?.name ?? (r.guestName ? `${r.guestName} (guest)` : "Guest")} · {formatDate(h.createdAt)}
                   </p>
                   {h.reason && <p className="text-xs text-slate-700">“{h.reason}”</p>}
+                  {h.details && Object.keys(h.details).length > 0 && (
+                    <ul className="mt-2 space-y-2 text-xs text-slate-600">
+                      {Object.entries(h.details).map(([field, change]) => (
+                        <li key={field} className="rounded-lg border border-slate-200 p-2">
+                          <span className="mb-1 block font-medium capitalize text-slate-700">{field}</span>
+                          <div className="space-y-1 whitespace-pre-wrap break-words">
+                            <p className="rounded bg-red-50 px-2 py-1 text-red-800">
+                              <span className="font-medium">Before: </span>{formatHistoryValue(field, change.from, categories.data ?? [])}
+                            </p>
+                            <p className="rounded bg-emerald-50 px-2 py-1 text-emerald-800">
+                              <span className="font-medium">After: </span>{formatHistoryValue(field, change.to, categories.data ?? [])}
+                            </p>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ol>
@@ -419,6 +436,19 @@ function VerifierPanel({ report, onChanged }: { report: Report; onChanged: () =>
 // Claiming and working on the report
 // ------------------------------------
 
+function formatHistoryValue(field: string, value: unknown, categories: Category[]): string {
+  if (value === null || value === undefined) return "none";
+  if (field === "category" && typeof value === "string") {
+    return categories.find((c) => c.id === value)?.name ?? value;
+  }
+  if (field === "location" && typeof value === "object" && value !== null && "lat" in value && "lng" in value) {
+    const loc = value as { lat: number; lng: number };
+    return `${Number(loc.lat).toFixed(4)}, ${Number(loc.lng).toFixed(4)}`;
+  }
+  if (field === "media") return `${String(value)} photo(s)`;
+  return typeof value === "string" ? value : JSON.stringify(value) ?? String(value);
+}
+
 function WorkPanel({
   report,
   active,
@@ -435,6 +465,9 @@ function WorkPanel({
   const invitedCollaborations = (active?.collaborations ?? []).filter((c) =>
     coordinatorOrgs.some((m) => m.organization.id === c.organizationId)
   );
+  const acceptedCollab = (active?.collaborations ?? []).find(
+    (c) => c.status === "ACCEPTED" && myOrgs.some((m) => m.organization.id === c.organizationId)
+  );
 
   if (report.status === "VERIFIED" && !active && coordinatorOrgs.length > 0) {
     return <ClaimPanel report={report} coordinatorOrgs={coordinatorOrgs} onChanged={onChanged} />;
@@ -442,9 +475,12 @@ function WorkPanel({
   if (active && inLeadOrg) {
     return <AssignmentPanel assignment={active} membership={inLeadOrg} onChanged={onChanged} />;
   }
-  if (invitedCollaborations.length > 0) {
+  if (active && (invitedCollaborations.length > 0 || acceptedCollab)) {
     return (
       <>
+        {acceptedCollab && (
+          <CollaboratorWorkPanel assignment={active} collaborationOrgName={acceptedCollab.organization.name} onChanged={onChanged} />
+        )}
         {invitedCollaborations.map((c) => (
           <CollaborationPanel key={c.id} collaboration={c} onChanged={onChanged} />
         ))}
@@ -452,6 +488,64 @@ function WorkPanel({
     );
   }
   return null;
+}
+
+function CollaboratorWorkPanel({
+  assignment,
+  collaborationOrgName,
+  onChanged,
+}: {
+  assignment: Assignment;
+  collaborationOrgName: string;
+  onChanged: () => Promise<void>;
+}) {
+  const { busy, error, run } = useAction();
+  const [note, setNote] = useState("");
+  const [media, setMedia] = useState<MediaInput[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const act = (path: string, body?: unknown) =>
+    run(async () => {
+      await api("POST", path, body);
+      await onChanged();
+    });
+
+  return (
+    <Card title={`Collaborator work · ${collaborationOrgName}`} actions={<Badge status={assignment.status} />}>
+      {assignment.status === "CLAIMED" && (
+        <div className="space-y-2">
+          <p className="text-sm text-slate-600">
+            Your organization is an accepted collaborator on this assignment. Start before {formatDate(assignment.startDeadlineAt)}.
+          </p>
+          <Button disabled={busy} onClick={() => void act(`/assignments/${assignment.id}/start`)}>
+            Start work
+          </Button>
+        </div>
+      )}
+      {assignment.status === "IN_PROGRESS" && (
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void act(`/assignments/${assignment.id}/complete`, { note: note || undefined, media });
+          }}
+        >
+          <Field label="Completion note">
+            <Textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="What was done?" />
+          </Field>
+          <Field label="Evidence photos (optional)">
+            <PhotoUploader onChange={(next, pending) => { setMedia(next); setUploading(pending); }} />
+          </Field>
+          <Button type="submit" disabled={busy || uploading}>
+            {uploading ? "Waiting for uploads…" : "Mark complete"}
+          </Button>
+        </form>
+      )}
+      <div className="mt-3">
+        <ErrorText>{error}</ErrorText>
+      </div>
+    </Card>
+  );
 }
 
 function ClaimPanel({ report, coordinatorOrgs, onChanged }: { report: Report; coordinatorOrgs: MyOrganization[]; onChanged: () => Promise<void> }) {
@@ -494,7 +588,7 @@ function ClaimPanel({ report, coordinatorOrgs, onChanged }: { report: Report; co
               <option value="">Choose a team…</option>
               {detail.data?.teams.map((t) => (
                 <option key={t.id} value={t.id}>
-                  {t.name}
+                  {t.name}{t.maxActiveAssignments != null ? ` · limit ${t.maxActiveAssignments}` : " · unlimited"}
                 </option>
               ))}
             </Select>

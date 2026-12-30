@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenField | Architecture &amp; lifecycles</title>
+<style>
+:root{color-scheme:light;--ink:#18332c;--muted:#53675f;--green:#087457;--line:#d4e2da;--paper:#f3f7f3;--white:#fff;--soft:#e3f2e8;--blue:#e6effa;--amber:#fff2d8}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:24px}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}a{color:var(--green)}header{background:#123e32;color:#fff;padding:48px max(5vw,24px) 40px}header small,.eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:750}header small{color:#b8dfc9}h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,5vw,62px);line-height:1.08;letter-spacing:-.055em;margin:12px 0}header p{max-width:720px;color:#d0e7da;font-size:17px}.layout{max-width:1480px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:28px;padding:28px max(3vw,18px)}nav{position:sticky;top:16px;align-self:start;max-height:95vh;overflow:auto;padding:14px 8px}nav a{display:block;text-decoration:none;color:var(--muted);padding:6px 10px;border-radius:8px;font-size:13px}nav a:hover,nav a:focus{background:var(--soft);color:var(--ink)}nav .eyebrow{padding:12px 10px 3px;color:var(--green)}main{min-width:0}section{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.5vw,32px);margin-bottom:22px;box-shadow:0 3px 12px #18332c08}h2{font-size:clamp(23px,3vw,34px);letter-spacing:-.035em;line-height:1.2;margin:4px 0 10px}h3{font-size:19px;letter-spacing:-.02em;margin:0 0 6px}.eyebrow{color:var(--green)}.muted{color:var(--muted)}.diagram{overflow-x:auto;background:#f8fbf8;border:1px solid var(--line);border-radius:12px;margin:16px 0;padding:8px}.diagram svg{display:block;width:100%;height:auto;min-width:660px}svg text{font-family:system-ui,-apple-system,Segoe UI,sans-serif;fill:var(--ink)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}.tile{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdfb}.tile b{display:block;margin-bottom:4px}.tile p,li{font-size:14px;color:var(--muted)}code{font: .88em ui-monospace,SFMono-Regular,Consolas,monospace;background:#edf3ee;border-radius:4px;padding:2px 4px;overflow-wrap:anywhere}.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:12px;height:12px;border-radius:3px;border:1px solid #91aa9b}.flow{scroll-margin-top:18px}.flow .endpoint{display:inline-block;margin-top:10px;color:var(--green);font-size:13px}.flow ol{padding-left:22px;margin:8px 0 0}.flow li{padding:2px 0}.states{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:12px 0}.state{padding:6px 10px;border:1px solid #bad5c5;background:var(--soft);border-radius:8px;font:600 12px ui-monospace,monospace}.arrow{color:var(--green);font-weight:bold}.note{padding:12px 15px;background:var(--amber);border-radius:10px;margin-top:12px;color:#654817;font-size:14px}table{border-collapse:collapse;width:100%;font-size:14px;margin-top:12px}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top}th{color:var(--green)}footer{color:var(--muted);font-size:12px;padding:0 0 24px}button{font:inherit;color:var(--green);background:white;border:1px solid var(--line);border-radius:8px;padding:7px 12px;cursor:pointer}button:hover{background:var(--soft)}
+@media(max-width:850px){.layout{display:block}nav{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:2px;padding:0 0 18px}nav .eyebrow{display:none}nav a{background:#e7f0e8}header{padding:32px 22px}}
+@media print{body{background:white;font-size:11px}header{background:white;color:var(--ink);padding:10px}header p,header small{color:var(--muted)}.layout{display:block;padding:0}nav,button{display:none}section{box-shadow:none;break-inside:avoid;padding:12px;margin:8px 0}.diagram{overflow:visible}.diagram svg{min-width:0}a{text-decoration:none}}
+</style>
+</head>
+<body>
+<header>
+<small>OpenField · Engineering guide</small>
+<h1>Architecture &amp; lifecycles</h1>
+<p>A map of the application, its major request sequences, and the state changes that take a community report from submission to resolution.</p>
+</header>
+<div class="layout">
+<nav aria-label="Contents">
+<div class="eyebrow">Overview</div>
+<a href="#hld">High level design</a><a href="#data">Data relationships</a><a href="#states">State lifecycles</a>
+<div class="eyebrow">Sequence diagrams</div>
+<div id="links"></div>
+<a href="#sources">Source map</a>
+<button onclick="window.print()">Print guide</button>
+</nav>
+<main>
+<section id="hld">
+<div class="eyebrow">01 · System design</div>
+<h2>High level design</h2>
+<p class="muted">The web app and API run as separate processes. The API is a modular monolith with shared persistence and domain services.</p>
+<div class="diagram">
+<svg viewBox="0 0 850 540" role="img" aria-label="Architecture showing browser, Next.js, Express modules, PostGIS, object storage, Redis and email">
+<defs><marker id="head" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#527568"/></marker></defs>
+<g stroke="#527568" stroke-width="1.8" fill="none" marker-end="url(#head)">
+<path d="M178 65 H222"/><path d="M384 65 H434"/><path d="M540 239 V270"/>
+<path d="M540 340 V378 H130 V420"/><path d="M540 340 V378 H335 V420"/><path d="M540 340 V420"/><path d="M540 378 H745 V420"/>
+<path d="M100 90 V160 H290 V90" stroke-dasharray="5 4"/>
+</g>
+<g font-size="12" text-anchor="middle">
+<rect x="20" y="39" width="158" height="51" rx="10" fill="#e3f2e8" stroke="#87ac99"/><text x="99" y="61" font-weight="700">Browser</text><text x="99" y="78">Community / teams</text>
+<rect x="222" y="39" width="162" height="51" rx="10" fill="#e3f2e8" stroke="#87ac99"/><text x="303" y="61" font-weight="700">Next.js web app</text><text x="303" y="78">Pages + API proxy</text>
+<text x="409" y="32" fill="#53675f">REST</text><text x="193" y="151" fill="#53675f">Socket.IO live updates</text>
+<rect x="434" y="16" width="397" height="223" rx="14" fill="#edf5ee" stroke="#87ac99"/>
+<text x="632" y="38" font-size="15" font-weight="700">Express API · Node.js</text>
+<g fill="#fff" stroke="#b7ccbe">
+<rect x="450" y="52" width="175" height="36" rx="7"/><rect x="638" y="52" width="176" height="36" rx="7"/>
+<rect x="450" y="96" width="175" height="36" rx="7"/><rect x="638" y="96" width="176" height="36" rx="7"/>
+<rect x="450" y="140" width="175" height="36" rx="7"/><rect x="638" y="140" width="176" height="36" rx="7"/>
+<rect x="450" y="184" width="364" height="36" rx="7"/>
+</g>
+<text x="537" y="75">Accounts &amp; invitations</text><text x="726" y="75">Organizations &amp; teams</text>
+<text x="537" y="119">Categories &amp; areas</text><text x="726" y="119">Events &amp; participation</text>
+<text x="537" y="163">Reports &amp; review</text><text x="726" y="163">Assignments &amp; collaboration</text>
+<text x="632" y="207">Feed · notifications · uploads · background jobs</text>
+<rect x="434" y="270" width="397" height="70" rx="11" fill="#e6effa" stroke="#9ab2ce"/>
+<text x="632" y="297" font-size="15" font-weight="700">Service layer + shared adapters</text><text x="632" y="319">Prisma · transactions · storage · mail · realtime</text>
+<g stroke="#9ab2a5" fill="#fff">
+<rect x="20" y="420" width="220" height="91" rx="10"/><rect x="248" y="420" width="174" height="91" rx="10"/>
+<rect x="435" y="420" width="210" height="91" rx="10"/><rect x="658" y="420" width="174" height="91" rx="10"/>
+</g>
+<text x="130" y="448" font-size="14" font-weight="700">PostgreSQL + PostGIS</text><text x="130" y="470">Relational and spatial data</text><text x="130" y="489">Prisma + SQL</text>
+<text x="335" y="448" font-size="14" font-weight="700">Object storage</text><text x="335" y="470">S3 compatible</text><text x="335" y="489">Photo evidence</text>
+<text x="540" y="448" font-size="14" font-weight="700">Redis (optional)</text><text x="540" y="470">Socket adapter</text><text x="540" y="489">BullMQ jobs</text>
+<text x="745" y="448" font-size="14" font-weight="700">Email provider</text><text x="745" y="470">Resend / SMTP</text><text x="745" y="489">Console fallback</text>
+<text x="130" y="402" fill="#53675f">Persistence</text><text x="335" y="402" fill="#53675f">Media</text>
+</g>
+</svg>
+</div>
+<div class="legend"><span><i class="swatch" style="background:#e3f2e8"></i>Application</span><span><i class="swatch" style="background:#e6effa"></i>Shared services</span><span>Dashed arrow · realtime connection</span></div>
+<div class="grid">
+<div class="tile"><b>Web</b><p>Next.js and React render the public explorer and signed-in workspace. REST calls use the Next.js API rewrite.</p></div>
+<div class="tile"><b>API</b><p>Express routes call controllers and domain services. Zod validates inputs. Services coordinate data changes and history.</p></div>
+<div class="tile"><b>Data</b><p>Prisma handles relational records. PostGIS supports locations, area coverage and nearby queries. Photos live in object storage.</p></div>
+<div class="tile"><b>Live updates</b><p>Socket.IO sends notification and report-change hints. Clients refetch REST data. Redis shares events and scheduled jobs across instances when configured.</p></div>
+</div>
+<div class="note">Without Redis, live events stay within one API process and claim maintenance runs on an in-process timer. Photo uploads require configured object storage.</div>
+</section>
+<section id="data">
+<div class="eyebrow">02 · Domain model</div><h2>Core data relationships</h2>
+<p class="muted">A report is the central record. An assignment records which team is responsible for work, while collaborations connect additional organizations.</p>
+<div class="diagram">
+<svg viewBox="0 0 850 380" role="img" aria-label="Domain relationships between users, organizations, teams, events, reports and assignments">
+<defs><marker id="rel" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#527568"/></marker></defs>
+<g fill="none" stroke="#527568" stroke-width="1.6" marker-end="url(#rel)">
+<path d="M152 44 H186"/><path d="M322 44 H356"/><path d="M254 70 V114 H424 V138"/>
+<path d="M152 164 H356"/><path d="M492 164 H526"/><path d="M662 164 H696"/>
+<path d="M424 190 V238 H254 V270"/><path d="M424 190 V270"/><path d="M594 190 V270"/>
+<path d="M424 70 V94 H594 V138"/>
+</g>
+<g font-size="13" text-anchor="middle">
+<g fill="#e3f2e8" stroke="#9abca7">
+<rect x="16" y="18" width="136" height="52" rx="9"/><rect x="186" y="18" width="136" height="52" rx="9"/><rect x="356" y="18" width="136" height="52" rx="9"/>
+<rect x="16" y="138" width="136" height="52" rx="9"/><rect x="356" y="138" width="136" height="52" rx="9"/><rect x="526" y="138" width="136" height="52" rx="9"/><rect x="696" y="138" width="136" height="52" rx="9"/>
+<rect x="186" y="270" width="136" height="52" rx="9"/><rect x="356" y="270" width="136" height="52" rx="9"/><rect x="526" y="270" width="136" height="52" rx="9"/>
+</g>
+<text x="84" y="49">User</text><text x="254" y="40">Organization</text><text x="254" y="56">membership</text><text x="424" y="49">Team</text>
+<text x="84" y="169">Event</text><text x="424" y="169" font-weight="700">Report</text><text x="594" y="169" font-weight="700">Assignment</text><text x="764" y="169">Collaboration</text>
+<text x="254" y="301">Opportunities</text><text x="424" y="293">History · comments</text><text x="424" y="310">media</text><text x="594" y="301">Nominated teams</text>
+<text x="84" y="211" fill="#53675f">Optional link</text><text x="254" y="251" fill="#53675f">Offers to orgs</text>
+</g>
+</svg>
+</div>
+<p class="muted">Arrows show selected logical relationships. Organizations also own service areas and category capabilities. Event participation records track each requesting organization. An assignment belongs to a report and a lead team. A report can retain multiple past assignments.</p>
+</section>
+<section id="states">
+<div class="eyebrow">03 · State machines</div><h2>Important lifecycles</h2>
+<h3>Report</h3>
+<div class="states"><span class="state">SUBMITTED</span><span class="arrow">→</span><span class="state">UNDER_REVIEW</span><span class="arrow">→</span><span class="state">VERIFIED</span><span class="arrow">→</span><span class="state">RESOLUTION_PENDING</span><span class="arrow">→</span><span class="state">RESOLVED</span></div>
+<ul><li>Request information returns <code>UNDER_REVIEW</code> to <code>SUBMITTED</code>.</li><li>Review can end in <code>REJECTED</code> or <code>DUPLICATE</code>.</li><li>Completing work moves a verified report to <code>RESOLUTION_PENDING</code>. A reviewer resolves it or returns it to <code>VERIFIED</code>.</li><li>A resolved report can be <code>REOPENED</code> and reviewed or verified again.</li></ul>
+<h3>Assignment</h3>
+<div class="states"><span class="state">CLAIMED</span><span class="arrow">→</span><span class="state">IN_PROGRESS</span><span class="arrow">→</span><span class="state">COMPLETED</span></div>
+<p class="muted">A claim expires if work does not start within 24 hours. Active work can be cancelled or transferred. Transfer ends the old assignment and creates a new claim. Cancellation leaves the report available for another claim.</p>
+<h3>Opportunity and collaboration</h3>
+<div class="states"><span class="state">OPEN</span><span class="arrow">→</span><span class="state">VIEWED</span><span class="arrow">→</span><span class="state">DECLINED</span></div>
+<p class="muted">An organization may decline an open or viewed offer. Offers are matched when a report is verified.</p>
+<div class="states"><span class="state">INVITED</span><span class="arrow">→</span><span class="state">ACCEPTED / DECLINED</span></div>
+<p class="muted">Accepted organizations may nominate teams. Transfer revokes invitations and accepted collaborations on the previous assignment.</p>
+<h3>Event and participation</h3>
+<div class="states"><span class="state">DRAFT</span><span class="arrow">→</span><span class="state">ACTIVE</span><span class="arrow">→</span><span class="state">COMPLETED / CANCELLED</span></div>
+<p class="muted">Events can also be created active. Participation starts <code>PENDING</code> and may become <code>APPROVED</code> or <code>REJECTED</code>. A participant can withdraw and a host can remove a participant.</p>
+</section>
+<section id="sequence-intro">
+<div class="eyebrow">04 · Interactions</div><h2>Sequence diagrams</h2>
+<p class="muted">Read each diagram from top to bottom. Solid arrows are requests or actions. Dashed arrows are responses or asynchronous updates. Service and database calls are simplified.</p>
+</section>
+<div id="flows"></div>
+<section id="sources">
+<div class="eyebrow">05 · Reference</div><h2>Source map</h2>
+<table><thead><tr><th>Area</th><th>Repository location</th></tr></thead><tbody>
+<tr><td>Web routing and proxy</td><td><code>frontend/src/app</code>, <code>frontend/next.config.ts</code></td></tr>
+<tr><td>API composition</td><td><code>backend/src/app.ts</code>, <code>backend/src/server.ts</code></td></tr>
+<tr><td>Domain services</td><td><code>backend/src/modules</code></td></tr>
+<tr><td>Data model</td><td><code>backend/prisma/schema.prisma</code>, <code>backend/prisma/migrations</code></td></tr>
+<tr><td>Live updates and jobs</td><td><code>backend/src/lib/realtime.ts</code>, <code>backend/src/lib/jobs.ts</code></td></tr>
+<tr><td>Design decisions</td><td><code>backend/docs/implementation-decisions.md</code>, <code>docs/deferred-tasks.md</code></td></tr>
+</tbody></table>
+<p class="muted" style="margin-top:12px">This guide describes the current repository. It is a conceptual view, with selected calls and alternate outcomes.</p>
+</section>
+<footer>OpenField · Architecture guide · Standalone HTML</footer>
+</main>
+</div>
+<script>
+const flows = [
+{id:"account",title:"Account and sign in",actors:["User","Web app","Account API","Database","Mail"],endpoint:"POST /auth/register · /auth/verify-email · /auth/login",steps:[
+[0,1,"Register account"],[1,2,"Submit registration"],[2,3,"Create account and verification token"],[2,4,"Send verification link"],[2,1,"Registration response",1],[0,1,"Open verification link"],[1,2,"Verify email"],[2,3,"Mark email verified"],[0,1,"Sign in"],[1,2,"Submit credentials"],[2,3,"Read account and create session"],[2,1,"Session response",1],[1,0,"Open workspace",1]],note:"Session refresh and sign out are handled by the account API. Password recovery uses an emailed reset link."},
+{id:"organization",title:"Organization setup and invitations",actors:["Manager","Web app","Organization API","Database","Invitee"],endpoint:"POST /organizations · /organizations/:id/invitations · /invitations/accept",steps:[
+[0,1,"Create organization"],[1,2,"Create organization"],[2,3,"Store organization and owner"],[2,1,"Organization details",1],[0,1,"Configure teams, categories and areas"],[1,2,"Save configuration"],[2,3,"Store team and capability records"],[0,1,"Invite member"],[1,2,"Create invitation"],[2,3,"Store invitation"],[2,4,"Send invitation link"],[4,2,"Accept through invitation API"],[2,3,"Activate membership"],[2,4,"Membership confirmed",1]],note:"Team capacity is updated through the team endpoint. Service areas use GeoJSON and are stored for geographic matching."},
+{id:"event",title:"Event and participation",actors:["Host","Web app","Event API","Database","Partner org"],endpoint:"POST /events · /events/:id/participation-requests · /events/:id/participations/:orgId/approve",steps:[
+[0,1,"Create event"],[1,2,"Save event"],[2,3,"Store draft or active event"],[2,1,"Event details",1],[4,2,"Request participation"],[2,3,"Store PENDING request"],[2,0,"Notify host"],[0,1,"Approve or reject"],[1,2,"Submit decision"],[2,3,"Update participation"],[2,4,"Decision notification",1],[0,1,"Complete or cancel event"],[1,2,"Change event state"],[2,3,"Persist state"]],note:"A host can publish a draft. Approved organizations can participate in event work. Cancellation also removes pending or approved participation."},
+{id:"report",title:"Submit a report with evidence",actors:["Reporter","Web app","Upload API","Object storage","Report API","Database"],endpoint:"POST /uploads · POST /reports",steps:[
+[0,1,"Enter title, category and location"],[1,2,"Request upload URL"],[2,1,"Return signed URL and key",1],[1,3,"Upload photo directly"],[3,1,"Upload complete",1],[1,4,"Submit report and media keys"],[4,5,"Store report and SUBMITTED history"],[4,1,"Report details",1],[1,0,"Show report",1]],note:"Guest reports are staged until email confirmation through /reports/guest/confirm. Signed-in reporters need a verified email. Evidence is optional."},
+{id:"review",title:"Review, verification and matching",actors:["Reviewer","Web app","Report API","Database","Notifications"],endpoint:"POST /reports/:id/start-review · /verify · /request-information",steps:[
+[0,1,"Start review"],[1,2,"Start review command"],[2,3,"Move to UNDER_REVIEW and write history"],[2,1,"Updated report",1],[0,1,"Verify report"],[1,2,"Verify command"],[2,3,"Set VERIFIED and record history"],[2,3,"Match category and area for independent reports"],[2,3,"Create opportunities"],[2,4,"Queue updates after commit"],[2,1,"Verification result",1]],note:"A reviewer can request information, reject, or mark a duplicate. Event reports use the host and approved participants for coordination."},
+{id:"opportunity",title:"Opportunity discovery and decline",actors:["Coordinator","Web app","Report API","Database"],endpoint:"GET /reports/opportunities · POST /reports/opportunities/:reportId/:organizationId/decline",steps:[
+[0,1,"Open organization opportunities"],[1,2,"List offers for organization"],[2,3,"Find available verified reports"],[2,3,"Mark OPEN offers VIEWED"],[2,1,"Return offers",1],[0,1,"Decline an offer"],[1,2,"Decline opportunity"],[2,3,"Set offer to DECLINED"],[2,1,"Updated offer",1],[1,2,"Refresh list"],[2,3,"Read remaining offers"],[2,1,"Remaining offers",1]],note:"Declining an offer affects that organization’s opportunity. Other organizations can still claim the report."},
+{id:"claim",title:"Claim and start work",actors:["Coordinator","Web app","Assignment API","Database","Worker"],endpoint:"POST /reports/:id/assignments/claim · POST /assignments/:id/start",steps:[
+[0,1,"Choose team and claim"],[1,2,"Claim report"],[2,3,"Lock report and check state"],[2,3,"Check team capacity and create CLAIMED assignment"],[2,1,"Claim result",1],[4,1,"Open assignment"],[1,2,"Start work"],[2,3,"Check deadline and set IN_PROGRESS"],[2,1,"Updated assignment",1],[1,4,"Show work in progress",1]],note:"A team may have a maximum number of active assignments. A claim that misses its 24-hour start deadline expires. The database permits one active assignment per report."},
+{id:"complete",title:"Complete work and confirm resolution",actors:["Worker","Web app","Assignment API","Database","Reviewer"],endpoint:"POST /assignments/:id/complete · POST /reports/:id/resolve",steps:[
+[0,1,"Submit note and optional evidence"],[1,2,"Complete assignment"],[2,3,"Set COMPLETED and RESOLUTION_PENDING"],[2,3,"Write history and evidence in transaction"],[2,1,"Completion result",1],[4,1,"Review completed work"],[1,4,"Show report and evidence",1],[4,1,"Confirm resolution"],[1,2,"Resolve report via report API"],[2,3,"Set RESOLVED and write history"],[2,1,"Resolution result",1]],note:"The reviewer may return the report to VERIFIED for more work. A resolved report can later be reopened."},
+{id:"collab",title:"Cross-organization collaboration",actors:["Lead coordinator","Web app","Collaboration API","Database","Partner coordinator"],endpoint:"POST /assignments/:id/collaborations · POST /collaborations/:id/accept · /teams",steps:[
+[0,1,"Invite partner organization"],[1,2,"Create collaboration invitation"],[2,3,"Store INVITED"],[2,4,"Notify partner"],[4,1,"Accept invitation"],[1,2,"Accept collaboration"],[2,3,"Set ACCEPTED"],[2,1,"Acceptance result",1],[4,1,"Nominate team"],[1,2,"Submit team nomination"],[2,3,"Store nominated team"],[2,1,"Updated collaboration",1]],note:"The partner may decline. Members of an accepted organization can start or complete the assignment through the assignment API. Transfer revokes the old collaboration."},
+{id:"transfer",title:"Transfer, cancel and expiry",actors:["Coordinator","Web app","Assignment API","Database","Maintenance"],endpoint:"POST /assignments/:id/transfer · /cancel",steps:[
+[0,1,"Choose destination team"],[1,2,"Transfer assignment"],[2,3,"Check capacity and end old assignment"],[2,3,"Revoke old collaborations and create new claim"],[2,1,"New assignment",1],[4,2,"Run periodic claim maintenance"],[2,3,"Expire overdue claims and find reminders"],[2,1,"Report changes on next fetch",1]],note:"Cancellation ends active work without resolving the report. Maintenance runs every five minutes. Claim and start operations also handle overdue claims."},
+{id:"edit",title:"Edit report and inspect history",actors:["Reporter","Web app","Report API","Database"],endpoint:"PATCH /reports/:id · GET /reports/:id/history",steps:[
+[0,1,"Edit submitted report"],[1,2,"Submit changes and version"],[2,3,"Read current values and update report"],[2,3,"Store per-field before / after history"],[2,1,"Updated report",1],[0,1,"Open history"],[1,2,"Fetch history"],[2,3,"Read history details"],[2,1,"History entries",1],[1,0,"Render changes",1]],note:"Submitters edit while the report is submitted. Reviewers can correct category or location in eligible states with a recorded reason."},
+{id:"feed",title:"Nearby discovery and feed",actors:["Visitor","Web app","Feed API","PostGIS"],endpoint:"GET /feed/public · GET /feed",steps:[
+[0,1,"Choose location and radius"],[1,2,"Request nearby feed"],[2,3,"Query spatially nearby records"],[2,3,"Aggregate counts and activity"],[2,1,"Feed summaries",1],[1,0,"Display map and activity",1]],note:"The public feed provides anonymized summaries. Signed-in feeds can include personal context. Nearby report suggestions use a separate report endpoint."},
+{id:"live",title:"Live updates and notifications",actors:["Browser","Socket.IO","Domain service","Database","Redis"],endpoint:"Socket.IO · notification · report:changed",steps:[
+[0,1,"Connect and watch report"],[2,3,"Commit report change and notification"],[2,1,"Emit after commit"],[1,4,"Relay across processes if configured"],[1,0,"Report changed / notification",1],[0,2,"Refetch REST data"],[2,3,"Read current records"],[2,0,"Return latest view",1]],note:"Realtime events carry identifiers or notification summaries. A disconnected client can refresh over REST. Redis is optional for a single process."}
+];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function wrap(s,max){const words=s.split(" ");const lines=[];let line="";for(const word of words){if(line && (line+" "+word).length>max){lines.push(line);line=word}else line+=(line?" ":"")+word}if(line)lines.push(line);return lines}
+function sequence(f){
+ const width=850, margin=82, gap=(width-2*margin)/(f.actors.length-1), x=i=>margin+i*gap;
+ let y=94;const rows=[];
+ for(const [a,b,label,reply] of f.steps){
+   const span=Math.abs(x(b)-x(a)), lines=wrap(label,Math.max(16,Math.floor(span/7.1)));
+   const h=lines.length*15+23;rows.push({a,b,lines,reply,y,h});y+=h;
+ }
+ const height=y+24, id="arrow-"+f.id;
+ let svg='<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+esc(f.title)+' sequence diagram"><defs><marker id="'+id+'" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#527568"/></marker></defs>';
+ f.actors.forEach((actor,i)=>{
+   const lines=wrap(actor,19);const left=x(i)-Math.min(72,gap/2-4),w=2*(x(i)-left);
+   svg+='<line x1="'+x(i)+'" y1="62" x2="'+x(i)+'" y2="'+(height-12)+'" stroke="#a9bfb0" stroke-dasharray="5 5"/><rect x="'+left+'" y="12" width="'+w+'" height="50" rx="8" fill="#e3f2e8" stroke="#9abca7"/>';
+   lines.forEach((l,j)=>svg+='<text x="'+x(i)+'" y="'+(39-(lines.length-1)*7+j*15)+'" text-anchor="middle" font-size="13" font-weight="650">'+esc(l)+'</text>');
+ });
+ for(const r of rows){
+   const x1=x(r.a),x2=x(r.b),mid=(x1+x2)/2,ay=r.y+r.h-8;
+   r.lines.forEach((l,j)=>svg+='<text x="'+mid+'" y="'+(r.y+12+j*15)+'" text-anchor="middle" font-size="12">'+esc(l)+'</text>');
+   svg+='<line x1="'+x1+'" y1="'+ay+'" x2="'+x2+'" y2="'+ay+'" stroke="#527568" stroke-width="1.6" '+(r.reply?'stroke-dasharray="5 4" ':'')+'marker-end="url(#'+id+')"/>';
+ }
+ return svg+'</svg>';
+}
+document.getElementById("links").innerHTML=flows.map((f,i)=>'<a href="#'+f.id+'">'+String(i+1).padStart(2,"0")+' · '+esc(f.title)+'</a>').join("");
+document.getElementById("flows").innerHTML=flows.map((f,i)=>'<section class="flow" id="'+f.id+'"><div class="eyebrow">Sequence '+String(i+1).padStart(2,"0")+'</div><h2>'+esc(f.title)+'</h2><div class="endpoint">'+esc(f.endpoint)+'</div><div class="diagram">'+sequence(f)+'</div><p class="muted">'+esc(f.note)+'</p></section>').join("");
+</script>
+</body>
+</html>

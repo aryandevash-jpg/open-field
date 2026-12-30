@@ -225,9 +225,13 @@ export const removeMember = (actorUserId: string, organizationId: string, userId
     await tx.organizationMembership.update({ where: { id: target.id }, data: { status: MembershipStatus.REMOVED } });
   });
 
-// Rename and/or (de)activate. A team with an active assignment cannot be
-// deactivated: transfer or finish the work first.
-export const updateTeam = async (organizationId: string, teamId: string, data: { name?: string; isActive?: boolean }) => {
+// Rename, update capacity, and/or (de)activate. A team with an active
+// assignment cannot be deactivated: transfer or finish the work first.
+export const updateTeam = async (
+  organizationId: string,
+  teamId: string,
+  data: { name?: string; isActive?: boolean; maxActiveAssignments?: number | null }
+) => {
   const team = await prisma.team.findFirst({ where: { id: teamId, organizationId } });
   if (!team) throw new Error("TEAM_NOT_FOUND");
   if (data.isActive === false) {

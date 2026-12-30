@@ -360,14 +360,14 @@ export const getReportHistory = async (userId: string, reportId: string) => {
 // working on. A CLAIMED assignment past its start deadline counts as free
 // (it is expired lazily when someone next claims or starts).
 // Listing an organization's opportunities is the "view" action: the rows
-// still OPEN are returned once, then they move to VIEWED.
+// OPEN offers move to VIEWED when listed and remain available until declined.
 export const listOpportunities = async (organizationId: string, limit = 100) => {
   return transaction(async (tx) => {
     const rows = await tx.$queryRaw<ReportView[]>`
       SELECT ${REPORT_COLUMNS} FROM "Report" r
       JOIN "ReportOpportunity" o ON o."reportId" = r."id" AND o."organizationId" = ${organizationId}
       WHERE r."status" = 'VERIFIED'
-        AND o."status" = 'OPEN'
+        AND o."status" IN ('OPEN', 'VIEWED')
         AND NOT EXISTS (
           SELECT 1 FROM "Assignment" a
           WHERE a."reportId" = r."id" AND a."endedAt" IS NULL
@@ -393,7 +393,7 @@ export const declineOpportunity = async (reportId: string, organizationId: strin
   });
   if (!existing) throw new Error("OPPORTUNITY_NOT_FOUND");
   await prisma.reportOpportunity.updateMany({
-    where: { reportId, organizationId, status: OpportunityStatus.OPEN },
+    where: { reportId, organizationId, status: { in: [OpportunityStatus.OPEN, OpportunityStatus.VIEWED] } },
     data: { status: OpportunityStatus.DECLINED },
   });
   return prisma.reportOpportunity.findUniqueOrThrow({

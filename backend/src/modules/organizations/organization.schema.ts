@@ -37,7 +37,11 @@ export const updateMemberSchema = z.object({ role: z.enum(["OWNER", "ADMIN", "CO
 export const memberParamsSchema = z.object({ organizationId: z.uuid(), userId: z.uuid() });
 
 export const updateTeamSchema = z
-  .object({ name: z.string().trim().min(2).max(120).optional(), isActive: z.boolean().optional() })
+  .object({
+    name: z.string().trim().min(2).max(120).optional(),
+    isActive: z.boolean().optional(),
+    maxActiveAssignments: z.number().int().min(1).max(1_000).nullable().optional(),
+  })
   .refine((data) => Object.keys(data).length > 0, { message: "At least one field must be provided" });
 
 export const teamMemberParamsSchema = z.object({ organizationId: z.uuid(), teamId: z.uuid(), membershipId: z.uuid() });

@@ -78,7 +78,7 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
   const [role, setRole] = useState("MEMBER");
   const [teamName, setTeamName] = useState("");
   const [teamPick, setTeamPick] = useState<Record<string, string>>({});
-  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [renaming, setRenaming] = useState<{ id: string; name: string; maxActive: string } | null>(null);
   const [invited, setInvited] = useState<string | null>(null);
   const invitations = useApi<Invitation[]>(isManager ? `/organizations/${org.id}/invitations` : null);
   const isOwner = org.myRole === "OWNER";
@@ -219,16 +219,41 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   {renaming?.id === t.id ? (
                     <form
-                      className="flex flex-1 gap-2"
+                      className="flex flex-1 flex-wrap items-center gap-2"
                       onSubmit={(event) => {
                         event.preventDefault();
+                        const parsed = renaming.maxActive.trim() === "" ? null : Number(renaming.maxActive);
                         void act(async () => {
-                          await api("PATCH", `/organizations/${org.id}/teams/${t.id}`, { name: renaming.name });
+                          await api("PATCH", `/organizations/${org.id}/teams/${t.id}`, {
+                            name: renaming.name,
+                            maxActiveAssignments: parsed,
+                          });
                           setRenaming(null);
                         });
                       }}
                     >
-                      <Input required minLength={2} value={renaming.name} onChange={(e) => setRenaming({ id: t.id, name: e.target.value })} />
+                      <div className="min-w-40 flex-1">
+                        <Input
+                          required
+                          minLength={2}
+                          value={renaming.name}
+                          onChange={(e) => setRenaming({ ...renaming, name: e.target.value })}
+                          placeholder="Team name"
+                        />
+                      </div>
+                      <div className="w-36">
+                        <Field label="Active limit" hint="Blank means unlimited.">
+                          <Input
+                          type="number"
+                          min={1}
+                          max={1000}
+                          value={renaming.maxActive}
+                          onChange={(e) => setRenaming({ ...renaming, maxActive: e.target.value })}
+                          placeholder="Max active"
+                          aria-label="Max active assignments"
+                          />
+                        </Field>
+                      </div>
                       <Button type="submit" variant="secondary" disabled={busy}>
                         Save
                       </Button>
@@ -237,12 +262,26 @@ function PeopleTab({ org, myUserId, isManager, onChanged }: { org: OrganizationD
                       </Button>
                     </form>
                   ) : (
-                    <p className="font-medium text-slate-900">{t.name}</p>
+                    <div>
+                      <p className="font-medium text-slate-900">{t.name}</p>
+                      <p className="text-xs text-slate-500">
+                        {t.maxActiveAssignments != null ? `Max ${t.maxActiveAssignments} active` : "Unlimited active assignments"}
+                      </p>
+                    </div>
                   )}
                   {isManager && renaming?.id !== t.id && (
                     <span className="flex gap-1">
-                      <Button variant="ghost" onClick={() => setRenaming({ id: t.id, name: t.name })}>
-                        Rename
+                      <Button
+                        variant="ghost"
+                        onClick={() =>
+                          setRenaming({
+                            id: t.id,
+                            name: t.name,
+                            maxActive: t.maxActiveAssignments != null ? String(t.maxActiveAssignments) : "",
+                          })
+                        }
+                      >
+                        Edit
                       </Button>
                       <Button
                         variant="ghost"
@@ -550,19 +589,57 @@ function AreasTab({ orgId, isManager }: { orgId: string; isManager: boolean }) {
 
 function OpportunitiesTab({ orgId, isCoordinator }: { orgId: string; isCoordinator: boolean }) {
   const reports = useApi<Report[]>(`/reports/opportunities?organizationId=${orgId}`);
-  if (!reports.data) return <Loading />;
+  const { busy, error, run } = useAction();
+  const [declined, setDeclined] = useState(false);
+  if (!reports.data) return reports.error ? <ErrorText>{reports.error}</ErrorText> : <Loading />;
   return (
     <Card title="Reports offered to you">
       <p className="mb-3 text-sm text-slate-600">
         Verified reports in your service areas and categories that no team is working on.{" "}
-        {isCoordinator ? "Open one to claim it for a team." : "Coordinators can claim them."}
+        {isCoordinator ? "Open one to claim it for a team, or decline to dismiss it." : "Coordinators can claim them."}
       </p>
       {reports.data.length > 0 && (
         <div className="mb-3">
           <OverviewMap height={300} points={reports.data.map((r) => ({ id: r.id, label: r.title, location: r.location }))} />
         </div>
       )}
-      <ReportList reports={reports.data} empty="Nothing to claim right now." />
+      {reports.data.length === 0 ? (
+        <ReportList reports={[]} empty="Nothing to claim right now." />
+      ) : (
+        <ul className="divide-y divide-slate-100">
+          {reports.data.map((r) => (
+            <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5 text-sm">
+              <div className="min-w-0 flex-1">
+                <Link href={`/reports/${r.id}`} className="truncate font-medium text-emerald-800 hover:underline">
+                  {r.title}
+                </Link>
+                <p className="text-xs text-slate-500">
+                  <Badge status={r.status} /> · reported {formatDate(r.createdAt)}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {isCoordinator && <Button
+                  variant="ghost"
+                  disabled={busy}
+                  onClick={() =>
+                    void run(async () => {
+                      await api("POST", `/reports/opportunities/${r.id}/${orgId}/decline`);
+                      setDeclined(true);
+                      await reports.reload();
+                    })
+                  }
+                >
+                  Decline
+                </Button>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="mt-2">
+        <ErrorText>{error}</ErrorText>
+        {declined && !error && <p role="status" className="text-sm text-emerald-700">Opportunity declined.</p>}
+      </div>
     </Card>
   );
 }

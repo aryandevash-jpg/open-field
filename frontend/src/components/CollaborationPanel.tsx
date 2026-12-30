@@ -34,14 +34,16 @@ export function CollaborationPanel({ collaboration, onChanged }: { collaboration
           className="flex flex-wrap items-end gap-2"
           onSubmit={(event) => {
             event.preventDefault();
-            void act(`/collaborations/${collaboration.id}/teams`, { teamId });
+            void act(`/collaborations/${collaboration.id}/teams`, { teamId }).then((saved) => {
+              if (saved) setTeamId("");
+            });
           }}
         >
           <div className="min-w-48">
             <Field label="Nominate a team">
               <Select required value={teamId} onChange={(e) => setTeamId(e.target.value)}>
                 <option value="">Choose a team…</option>
-                {detail.data?.teams.map((t) => (
+                {detail.data?.teams.filter((t) => !collaboration.teams.some((n) => n.team.id === t.id)).map((t) => (
                   <option key={t.id} value={t.id}>
                     {t.name}
                   </option>
@@ -55,6 +57,7 @@ export function CollaborationPanel({ collaboration, onChanged }: { collaboration
           {collaboration.teams.length > 0 && (
             <p className="w-full text-sm text-slate-600">Nominated: {collaboration.teams.map((t) => t.team.name).join(", ")}</p>
           )}
+          {detail.error && <ErrorText>{detail.error}</ErrorText>}
         </form>
       )}
       <div className="mt-3">

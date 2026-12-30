@@ -72,6 +72,7 @@ export type HistoryEntry = {
   fromStatus: ReportStatus | null;
   toStatus: ReportStatus | null;
   reason: string | null;
+  details?: Record<string, { from: unknown; to: unknown }> | null;
   createdAt: string;
   actor: { id: string; name: string } | null;
 };
@@ -124,6 +125,7 @@ export type OrganizationDetail = {
   teams: {
     id: string;
     name: string;
+    maxActiveAssignments?: number | null;
     memberships: { id: string; organizationMembership: { id: string; user: { id: string; name: string } } }[];
   }[];
 };
